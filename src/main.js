@@ -39,7 +39,7 @@ function makeDetectors() {
 }
 
 // ---------- screens / HUD ----------
-const show = (id) => ['menu', 'calib', 'over'].forEach((p) => $(p).classList.toggle('hidden', p !== id));
+const show = (id) => ['mobile', 'menu', 'calib', 'over'].forEach((p) => $(p).classList.toggle('hidden', p !== id));
 let flashT = 0;
 function flash(text, color) {
   const a = $('action');
@@ -189,6 +189,13 @@ document.querySelectorAll('.plr').forEach((b) => (b.onclick = () => setPlayers(+
 $('playersRow').classList.toggle('hidden', !TWO_PLAYERS_ENABLED);
 setMode(playerMode);
 setPlayers(players);
+
+// ---------- phone notice ----------
+// The game is meant for a computer with a webcam. On a phone, show a notice first,
+// but let the player continue (once per visit).
+const isPhone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+if (isPhone && !sessionStorage.getItem('phoneNoticeSeen')) show('mobile');
+$('btnMobileOk').onclick = () => { sessionStorage.setItem('phoneNoticeSeen', '1'); show('menu'); };
 
 // ---------- debug log (L key) ----------
 function downloadLog() {

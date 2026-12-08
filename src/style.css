@@ -65,7 +65,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; font-family: var(--font)
 /* ---------- screens ---------- */
 #overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .panel { pointer-events: auto; background: linear-gradient(180deg, #3b2d63ee, #2b2147f2); border: 2px solid #ffffff22;
-  border-radius: 28px; padding: 26px 34px; text-align: center; max-width: 600px; box-shadow: 0 16px 50px #0009; }
+  border-radius: 28px; padding: 26px 34px; text-align: center; max-width: min(600px, calc(100vw - 92px)); box-shadow: 0 16px 50px #0009; }
 .panel h1 { margin: 0 0 6px; font-size: 52px; letter-spacing: 1px;
   background: linear-gradient(90deg, #ffd59e, #ff8fab, #b39dff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .panel h2 { margin: 6px 0 10px; font-size: 28px; }
