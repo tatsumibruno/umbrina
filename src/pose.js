@@ -1,18 +1,18 @@
-// Câmera + MediaPipe Pose Landmarker (roda 100% local no navegador).
-// O MediaPipe roda num Worker (src/pose-worker.js) pra não travar o jogo ao carregar nem a cada quadro.
-// Se o navegador não conseguir rodar o worker, cai pro modo antigo, na própria página.
+// Camera + MediaPipe Pose Landmarker (runs 100% locally in the browser).
+// MediaPipe runs in a Worker (src/pose-worker.js) so the game doesn't freeze while loading or on each frame.
+// If the browser can't run the worker, it falls back to running on the page itself.
 
 const BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0';
 const MODEL_URL =
   'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
 
-// Conexões do esqueleto (só tronco, braços, pernas)
+// Skeleton connections (torso, arms and legs only)
 const CONNECTIONS = [
   [11, 12], [11, 13], [13, 15], [12, 14], [14, 16],
   [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28],
 ];
 
-// espera a página desenhar um quadro (pra mensagem "Abrindo a câmera…" aparecer antes de trabalho pesado)
+// waits for the page to paint a frame (so the "Abrindo a câmera…" message shows up before heavy work)
 const nextPaint = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 
 export class PoseTracker {
@@ -20,15 +20,15 @@ export class PoseTracker {
     this.video = video;
     this.numPoses = numPoses;
     this.worker = null;
-    this.landmarker = null;     // só no modo sem worker
-    this.landmarks = null;      // jogador 1
-    this.landmarksList = [];    // todos, do lado esquerdo da tela pro direito
+    this.landmarker = null;     // only in no-worker mode
+    this.landmarks = null;      // player 1
+    this.landmarksList = [];    // everyone, from the left of the screen to the right
     this.lastVideoTime = -1;
     this.fps = 0;
     this._frames = 0;
     this._fpsT = performance.now();
-    this._busy = false;         // esperando resposta do worker
-    this._fresh = false;        // chegou resultado novo desde o último tick
+    this._busy = false;         // waiting for the worker's answer
+    this._fresh = false;        // a new result arrived since the last tick
     this.delegate = '';
   }
 
@@ -43,7 +43,7 @@ export class PoseTracker {
     try {
       await this._startWorker();
     } catch (e) {
-      console.warn('[Umbrina] worker de pose falhou, rodando na página', e);
+      console.warn('[Umbrina] pose worker failed, running on the page', e);
       if (this.worker) this.worker.terminate();
       this.worker = null;
       await nextPaint();
@@ -55,8 +55,8 @@ export class PoseTracker {
     return new Promise((resolve, reject) => {
       const w = new Worker(new URL('./pose-worker.js', import.meta.url));
       this.worker = w;
-      const timer = setTimeout(() => reject(new Error('worker demorou demais')), 60000);
-      w.onerror = (e) => { clearTimeout(timer); reject(new Error(e.message || 'erro no worker')); };
+      const timer = setTimeout(() => reject(new Error('worker took too long')), 60000);
+      w.onerror = (e) => { clearTimeout(timer); reject(new Error(e.message || 'worker error')); };
       w.onmessage = ({ data }) => {
         if (data.type === 'ready') {
           clearTimeout(timer);
@@ -80,7 +80,7 @@ export class PoseTracker {
     const make = (delegate) => PoseLandmarker.createFromOptions(fileset, {
       baseOptions: { modelAssetPath: MODEL_URL, delegate },
       runningMode: 'VIDEO',
-      numPoses: 2, // detecta até 2; o jogo usa quantas precisar
+      numPoses: 2, // detects up to 2; the game uses as many as it needs
       minPoseDetectionConfidence: 0.5,
       minPosePresenceConfidence: 0.5,
       minTrackingConfidence: 0.5,
@@ -89,7 +89,7 @@ export class PoseTracker {
       this.landmarker = await make('GPU');
       this.delegate = 'GPU';
     } catch (e) {
-      console.warn('GPU delegate falhou, usando CPU', e);
+      console.warn('[Umbrina] GPU delegate failed, using CPU', e);
       this.landmarker = await make('CPU');
       this.delegate = 'CPU';
     }
@@ -100,7 +100,7 @@ export class PoseTracker {
   }
 
   _setResult(list) {
-    // ordena pela posição na tela (espelhada): jogador 1 = quem está à esquerda
+    // sort by position on the (mirrored) screen: player 1 = whoever is on the left
     const cx = (lm) => 1 - (lm[11].x + lm[12].x) / 2;
     this.landmarksList = (list || []).slice().sort((a, b) => cx(a) - cx(b));
     this.landmarks = this.landmarksList[0] || null;
@@ -114,7 +114,7 @@ export class PoseTracker {
     }
   }
 
-  /** Manda o quadro novo pra análise e diz se chegou resultado novo desde a última vez. */
+  /** Sends the new frame for analysis and tells whether a new result arrived since last time. */
   tick(now) {
     if (this.video.readyState >= 2 && this.video.currentTime !== this.lastVideoTime) {
       if (this.worker && !this._busy) {
@@ -134,22 +134,22 @@ export class PoseTracker {
   }
 
   /**
-   * Desenha vídeo espelhado + esqueletos num canvas (painel de debug ou miniatura).
-   * poses: landmarks de cada jogador (null = não achado), na ordem J1, J2.
-   * detectors: um por jogador, pras linhas de referência (pulo / base / abaixar).
-   * Quem aparece na imagem mas não está jogando fica em cinza.
+   * Draws the mirrored video + skeletons on a canvas (debug panel or thumbnail).
+   * poses: landmarks for each player (null = not found), in order P1, P2.
+   * detectors: one per player, for the reference lines (jump / base / crouch).
+   * People in the picture who aren't playing are drawn in grey.
    */
   draw(ctx, { poses = [], detectors = [], lines = true, labels = true } = {}) {
     const { width: w, height: h } = ctx.canvas;
     ctx.save();
     ctx.translate(w, 0);
-    ctx.scale(-1, 1); // espelho
+    ctx.scale(-1, 1); // mirror
     ctx.drawImage(this.video, 0, 0, w, h);
     ctx.restore();
 
     const X = (p) => (1 - p.x) * w;
     const Y = (p) => p.y * h;
-    const s = w / 320; // traços proporcionais ao tamanho do canvas
+    const s = w / 320; // strokes scale with the canvas size
     const colors = ['#22d3ee', '#f472b6'];
 
     const skeleton = (lm, color, dot) => {
@@ -165,7 +165,7 @@ export class PoseTracker {
       }
     };
 
-    // pessoas na imagem que não são jogadores
+    // people in the picture who aren't players
     for (const lm of this.landmarksList) {
       if (!poses.includes(lm)) skeleton(lm, '#9ca3afaa', '#9ca3afaa');
     }
@@ -175,7 +175,7 @@ export class PoseTracker {
       const color = colors[k % 2];
       const mx = (1 - (lm[11].x + lm[12].x) / 2) * w, my = (lm[11].y + lm[12].y) / 2 * h;
 
-      // linhas de referência do detector deste jogador, só em volta dele
+      // this player's detector reference lines, only around them
       const d = detectors[k];
       if (lines && d) {
         const half = poses.length > 1 ? w * 0.18 : w / 2;

@@ -1,8 +1,8 @@
-// UMBRINA · runner 3D em Three.js
-// A sombra da criança ganhou vida e precisa correr até o Farol do Fim do Dia
-// antes do sol se pôr: pula as poças, abaixa dos morcegos e junta vaga-lumes.
-// O céu vai do entardecer à noite conforme ela avança. No farol, ela descobre
-// que no escuro não some: vira estrela.
+// UMBRINA · 3D runner in Three.js
+// The child's shadow came to life and must run to the End-of-Day Lighthouse
+// before sunset: jump over puddles, duck under bats and collect fireflies.
+// The sky turns from sunset to night as she moves forward. At the lighthouse she
+// finds out she doesn't vanish in the dark: she becomes a star.
 import * as THREE from 'three';
 
 const CFG = {
@@ -10,13 +10,13 @@ const CFG = {
   maxSpeed: 18,
   speedRamp: 0.2,
   gravity: -26,
-  jumpVel: 9.5,          // ~0.73 s no ar
-  superJump: 1.3,        // juntos = pulo 30% mais forte
+  jumpVel: 9.5,          // ~0.73 s in the air
+  superJump: 1.3,        // together = 30% stronger jump
   spawnZ: -90,
   despawnZ: 8,
   gapMin: 16,
   gapMax: 26,
-  goal: 800,             // metros até o farol
+  goal: 800,             // metres to the lighthouse
   invulnMs: 1200,
   standH: 1.6,
   crouchH: 0.8,
@@ -26,11 +26,11 @@ const CFG = {
 };
 
 export const DIFFICULTY = {
-  adulto: {},
-  crianca: { startSpeed: 7, maxSpeed: 12, speedRamp: 0.1, gapMin: 22, gapMax: 32, goal: 450, jumpBufferMs: 400 },
+  fast: {},
+  calm: { startSpeed: 7, maxSpeed: 12, speedRamp: 0.1, gapMin: 22, gapMax: 32, goal: 450, jumpBufferMs: 400 },
 };
 
-// Cores do céu ao longo do caminho (0 = começo, 1 = farol)
+// Sky colours along the path (0 = start, 1 = lighthouse)
 const SKY = [
   { p: 0.0, top: 0x78a6e8, bottom: 0xffd9a0, sun: 0xfff1b8, light: 1.0 },
   { p: 0.35, top: 0xe58aa0, bottom: 0xffb36b, sun: 0xffc46b, light: 0.8 },
@@ -38,8 +38,8 @@ const SKY = [
   { p: 1.0, top: 0x0d1238, bottom: 0x2f2a5c, sun: 0xff6a4d, light: 0.28 },
 ];
 const SHADOW_COLOR = 0x2b2147;
-// Imagens (sprites) não recebem luz; esta cor compartilhada escurece todas juntas
-// conforme anoitece. Branco = imagem como foi desenhada.
+// Images (sprites) don't receive light; this shared colour darkens them all together
+// as night falls. White = image as drawn.
 const IMG_TINT = new THREE.Color(1, 1, 1);
 const NIGHT_TINT = new THREE.Color(0.42, 0.42, 0.66);
 const tinted = (mat) => { mat.color = IMG_TINT; return mat; };
@@ -56,7 +56,7 @@ function skyAt(p) {
 }
 
 export class Game {
-  /** assets = imagens opcionais da pasta assets/ (ver src/assets.js e a seção Imagens do AGENTS.md). */
+  /** assets = optional images from the assets/ folder (see src/assets.js and the Images section of AGENTS.md). */
   constructor(canvas, assets = {}) {
     this.cfg = { ...CFG };
     this.assets = assets;
@@ -81,11 +81,11 @@ export class Game {
     this.scene.add(this.sunLight);
 
     this.tex = makeTextures();
-    // imagens da pasta assets/ substituem as texturas desenhadas em código
+    // images from assets/ replace the textures drawn in code
     const A = assets;
-    if (A.caminho) { const t = A.caminho.tex; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 50); this.tex.path = t; }
-    if (A.vagalume) { this.tex.firefly = A.vagalume.tex; this.tex.fireflyImg = true; }
-    if (A.estrela) { this.tex.star = A.estrela.tex; this.tex.starImg = true; }
+    if (A.path) { const t = A.path.tex; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 50); this.tex.path = t; }
+    if (A.firefly) { this.tex.firefly = A.firefly.tex; this.tex.fireflyImg = true; }
+    if (A.star) { this.tex.star = A.star.tex; this.tex.starImg = true; }
     this._buildSky();
     this._buildGround();
     this._buildScenery();
@@ -108,7 +108,7 @@ export class Game {
     addEventListener('resize', () => this.resize());
   }
 
-  // ---------- configuração ----------
+  // ---------- settings ----------
   setDifficulty(name) {
     this.cfg = { ...CFG, ...(DIFFICULTY[name] || {}) };
     if (!this.running) this.reset();
@@ -118,7 +118,7 @@ export class Game {
     for (const s of this.shadows) this.scene.remove(s.root);
     this.shadows = [];
     for (let i = 0; i < n; i++) {
-      const s = buildShadow(this.tex, this.assets.exploradora);
+      const s = buildShadow(this.tex, this.assets.explorer);
       this.scene.add(s.root);
       this.shadows.push(s);
     }
@@ -161,7 +161,7 @@ export class Game {
     this.camera.updateProjectionMatrix();
   }
 
-  /** Pula a sombra i (ou todas, se i for undefined). Juntas = superpulo das duas. */
+  /** Makes shadow i jump (or all of them if i is undefined). Together = superjump for both. */
   jump(i, now = performance.now()) {
     if (!this.running) return false;
     const idx = i == null || this.together ? this.shadows.map((_, k) => k) : [i];
@@ -177,7 +177,7 @@ export class Game {
   }
 
   /**
-   * inputs[i] = { crouch }, poses[i] = landmarks do MediaPipe (ou null).
+   * inputs[i] = { crouch }, poses[i] = MediaPipe landmarks (or null).
    */
   update(dt, now, inputs = [], poses = []) {
     dt = Math.min(dt, 0.05);
@@ -185,7 +185,7 @@ export class Game {
     const cfg = this.cfg;
     const n = this.shadows.length;
 
-    // posição lateral das sombras (juntas = coladinhas de mãos dadas)
+    // sideways position of the shadows (together = close, holding hands)
     const spread = n === 1 ? 0 : this.together ? 0.62 : 1.15;
 
     if (this.running) {
@@ -207,7 +207,7 @@ export class Game {
         st.crouch = crouch;
       });
 
-      // spawn de obstáculos e vaga-lumes (para perto do farol)
+      // spawn obstacles and fireflies (stops near the lighthouse)
       const remaining = cfg.goal - this.distance;
       this.nextSpawnIn -= dz;
       if (this.nextSpawnIn <= 0 && remaining > 40) {
@@ -222,10 +222,10 @@ export class Game {
         this.nextFlyIn = 40 + Math.random() * 30;
       }
       if (!this.lighthouse && remaining < 110) {
-        this.lighthouse = makeLighthouse(this.tex, this.assets.farol);
+        this.lighthouse = makeLighthouse(this.tex, this.assets.lighthouse);
         this.scene.add(this.lighthouse);
       }
-      if (this.lighthouse) this.lighthouse.position.set(-3.6, 0, -remaining - 12); // ao lado do fim do caminho
+      if (this.lighthouse) this.lighthouse.position.set(-3.6, 0, -remaining - 12); // beside the end of the path
 
       for (const o of this.obstacles) {
         o.mesh.position.z += dz;
@@ -275,7 +275,7 @@ export class Game {
       if (this.distance >= cfg.goal) this._win();
     }
 
-    // animação das obstáculos e vaga-lumes
+    // animate obstacles and fireflies
     for (const o of this.obstacles) o.anim?.(this.t);
     for (const f of this.fireflies) {
       const s = f.got ? 1 + (this.t - f.gotT) * 4 : 1 + Math.sin(this.t * 6 + f.phase) * 0.15;
@@ -287,11 +287,11 @@ export class Game {
 
     this._applySky(this.won ? 1 : this.progress);
 
-    // sombras
+    // shadows
     this.shadows.forEach((s, i) => {
       const x = n === 1 ? 0 : (i === 0 ? -spread : spread);
       s.root.position.x += (x - s.root.position.x) * 0.15;
-      const holding = this.together && n === 2 ? (i === 0 ? 1 : -1) : 0; // braço de dentro estica pro outro
+      const holding = this.together && n === 2 ? (i === 0 ? 1 : -1) : 0; // inner arm reaches toward the other one
       s.animate(this.t, {
         y: s.state.y, crouch: s.state.crouch, running: this.running, speed: this.speed,
         blink: now < s.state.invulnUntil, pose: poses[i] || null, holding,
@@ -315,7 +315,7 @@ export class Game {
 
   get stars() { return this.hits <= 1 ? 3 : this.hits <= 4 ? 2 : 1; }
 
-  // ---------- internos ----------
+  // ---------- internals ----------
   _win() {
     this.running = false;
     this.won = true;
@@ -334,7 +334,7 @@ export class Game {
 
   _spawnObstacle() {
     const type = Math.random() < 0.5 ? 'low' : 'high';
-    const mesh = type === 'low' ? makePuddle(this.tex, this.assets.poca) : makeBats(this.assets.morcego);
+    const mesh = type === 'low' ? makePuddle(this.tex, this.assets.puddle) : makeBats(this.assets.bat);
     mesh.position.z = this.cfg.spawnZ;
     this.scene.add(mesh);
     const o = type === 'low'
@@ -346,7 +346,7 @@ export class Game {
   }
 
   _spawnFireflies() {
-    // uma fileirinha: às vezes no chão, às vezes alto (precisa pular)
+    // a little row: sometimes low, sometimes high (needs a jump)
     const high = Math.random() < 0.45;
     const lanes = this.shadows.length === 1 ? [0] : [-1.15, 1.15];
     const count = 4;
@@ -379,7 +379,7 @@ export class Game {
     this.skyMat.uniforms.bottom.value.copy(c.bottom);
     this.skyMat.uniforms.mixN.value = smooth(0.35, 0.95, p);
     this.scene.fog.color.copy(c.bottom);
-    if (!this.assets.sol) this.sun.material.color.copy(c.sun);
+    if (!this.assets.sun) this.sun.material.color.copy(c.sun);
     this.sunGlow.material.color.copy(c.sun);
     const sy = lerp(26, -6, smooth(0, 1, p));
     this.sun.position.y = sy; this.sunGlow.position.y = sy;
@@ -393,11 +393,11 @@ export class Game {
   }
 
   _buildSky() {
-    // Céu: degradê desenhado em código, ou as imagens ceu-dia / ceu-noite
-    // (panoramas 2:1) se existirem, misturando do entardecer pra noite.
+    // Sky: gradient drawn in code, or the sky-day / sky-night images
+    // (2:1 panoramas) if they exist, blending from sunset to night.
     const A = this.assets;
     const raw = (a) => { if (!a) return null; a.tex.colorSpace = THREE.NoColorSpace; a.tex.needsUpdate = true; return a.tex; };
-    const dayT = raw(A.ceuDia), nightT = raw(A.ceuNoite);
+    const dayT = raw(A.skyDay), nightT = raw(A.skyNight);
     this.skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
       uniforms: {
@@ -413,7 +413,7 @@ export class Game {
           vec3 d = normalize(vP);
           float h = smoothstep(-0.05, 0.6, d.y);
           vec3 grad = mix(bottom, top, h);
-          // panorama: centro da imagem fica bem na frente (pra onde a sombra corre)
+          // panorama: the image centre is straight ahead (where the shadow runs)
           vec2 uv = vec2(atan(d.x, -d.z) / 6.2831853 + 0.5, asin(clamp(d.y, -1.0, 1.0)) / 3.14159265 + 0.5);
           vec3 day = hasDay > 0.5 ? texture2D(dayTex, uv).rgb : grad;
           vec3 night = hasNight > 0.5 ? texture2D(nightTex, uv).rgb : grad;
@@ -423,8 +423,8 @@ export class Game {
     });
     this.scene.add(new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), this.skyMat));
 
-    this.sun = A.sol
-      ? new THREE.Mesh(new THREE.PlaneGeometry(20, 20 / A.sol.aspect), new THREE.MeshBasicMaterial({ map: A.sol.tex, transparent: true, fog: false, depthWrite: false }))
+    this.sun = A.sun
+      ? new THREE.Mesh(new THREE.PlaneGeometry(20, 20 / A.sun.aspect), new THREE.MeshBasicMaterial({ map: A.sun.tex, transparent: true, fog: false, depthWrite: false }))
       : new THREE.Mesh(new THREE.CircleGeometry(9, 32), new THREE.MeshBasicMaterial({ fog: false }));
     this.sun.position.set(-30, 20, -250);
     this.sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.tex.glow, fog: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -449,8 +449,8 @@ export class Game {
     path.position.z = -100;
     path.receiveShadow = true;
     let grassMat = new THREE.MeshLambertMaterial({ color: 0x7cc46a });
-    if (this.assets.grama) {
-      const t = this.assets.grama.tex; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(45, 45);
+    if (this.assets.grass) {
+      const t = this.assets.grass.tex; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(45, 45);
       grassMat = new THREE.MeshLambertMaterial({ map: t });
     }
     const grass = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), grassMat);
@@ -467,13 +467,13 @@ export class Game {
     const trunk = new THREE.MeshLambertMaterial({ color: 0x8a5a3b });
     const leaves = [0x5fbf6a, 0x4caf5e, 0x7bd18a, 0x9ad07a].map((c) => new THREE.MeshLambertMaterial({ color: c }));
     const flowerMats = [0xff8fb1, 0xffd166, 0xffffff, 0xb39dff].map((c) => new THREE.MeshLambertMaterial({ color: c }));
-    const treeImgs = [this.assets.arvore1, this.assets.arvore2, this.assets.arvore3].filter(Boolean);
+    const treeImgs = [this.assets.tree1, this.assets.tree2, this.assets.tree3].filter(Boolean);
     for (let i = 0; i < 44; i++) {
       const side = i % 2 ? 1 : -1;
       const g = new THREE.Group();
       const kind = i % 6;
       if (kind === 0) {
-        // poste com lanterninha (acende à noite)
+        // lamp post with a little lantern (lights up at night)
         const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.4, 6), new THREE.MeshLambertMaterial({ color: 0x4b3b5c }));
         post.position.y = 1.2;
         const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffe08a }));
@@ -483,15 +483,15 @@ export class Game {
         this.lamps.push(glow);
         g.add(post, lamp, glow);
         g.position.set(side * 2.8, 0, -i * 3 + 10);
-      } else if (kind === 3 && this.assets.flores) {
-        g.add(imageSprite(this.assets.flores, 0.9));
+      } else if (kind === 3 && this.assets.flowers) {
+        g.add(imageSprite(this.assets.flowers, 0.9));
         g.position.set(side * (3 + Math.random() * 2), 0, -i * 3 + 10);
       } else if (kind !== 3 && treeImgs.length) {
-        // árvore em imagem (sempre de frente pra câmera, estilo recorte de papel)
+        // image tree (always facing the camera, paper cut-out style)
         g.add(imageSprite(treeImgs[i % treeImgs.length], 4.5 + Math.random() * 2));
         g.position.set(side * (4 + Math.random() * 9), 0, -i * 3 + 10);
       } else if (kind === 3) {
-        // canteiro de flores
+        // flower bed
         for (let k = 0; k < 6; k++) {
           const f = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), flowerMats[k % 4]);
           f.position.set((Math.random() - 0.5) * 1.4, 0.15, (Math.random() - 0.5) * 1.4);
@@ -499,7 +499,7 @@ export class Game {
         }
         g.position.set(side * (3 + Math.random() * 2), 0, -i * 3 + 10);
       } else {
-        // árvore redondinha
+        // round little tree
         const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.8, 7), trunk);
         tr.position.y = 0.9;
         const r = 1.2 + Math.random() * 0.6;
@@ -516,7 +516,7 @@ export class Game {
   }
 }
 
-// ---------- texturas desenhadas em canvas ----------
+// ---------- textures drawn on canvas ----------
 function canvasTex(size, draw) {
   const c = document.createElement('canvas');
   c.width = c.height = size;
@@ -560,7 +560,7 @@ function makeTextures() {
   return { glow, firefly, star, path };
 }
 
-/** Sprite de imagem com a base no chão (y = 0), altura em metros. */
+/** Image sprite with its base on the ground (y = 0), height in metres. */
 function imageSprite(a, height) {
   const sp = new THREE.Sprite(tinted(new THREE.SpriteMaterial({ map: a.tex, transparent: true, alphaTest: 0.05 })));
   sp.center.set(0.5, 0);
@@ -568,10 +568,10 @@ function imageSprite(a, height) {
   return sp;
 }
 
-// ---------- obstáculos ----------
+// ---------- obstacles ----------
 function makePuddle(tex, img) {
   if (img) {
-    // poça vista de cima, deitada no chão
+    // puddle seen from above, lying on the ground
     const g = new THREE.Group();
     const w = 3.8;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / img.aspect),
@@ -593,7 +593,7 @@ function makePuddle(tex, img) {
     ring.rotation.x = -Math.PI / 2; ring.position.set(i ? 0.7 : -0.4, 0.04, i ? 0.1 : -0.1);
     g.add(ring); rings.push(ring);
   }
-  // gotinha de aviso
+  // little warning droplet
   const drop = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.glow, color: 0x8fd3ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   drop.scale.set(1.2, 1.2, 1); drop.position.y = 0.4;
   g.add(drop);
@@ -615,7 +615,7 @@ function makeBats(img) {
     const h = 0.95;
     g.userData.anim = (t) => sprites.forEach((sp, i) => {
       sp.position.y = 1.5 + Math.sin(t * 3 + i) * 0.08;
-      sp.scale.set(h * img.aspect * (0.85 + 0.15 * Math.abs(Math.sin(t * 12 + i))), h, 1); // bate as asas
+      sp.scale.set(h * img.aspect * (0.85 + 0.15 * Math.abs(Math.sin(t * 12 + i))), h, 1); // flaps its wings
     });
     return g;
   }
@@ -669,7 +669,7 @@ function makeLighthouse(tex, img) {
   if (img) {
     const H = 11;
     const sp = imageSprite(img, H);
-    sp.material.color = new THREE.Color(0.85, 0.85, 0.95); // o farol fica iluminado mesmo de noite
+    sp.material.color = new THREE.Color(0.85, 0.85, 0.95); // the lighthouse stays lit even at night
     g.add(sp);
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.glow, color: 0xffe08a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
     glow.scale.set(8, 8, 1); glow.position.y = H * 0.82;
@@ -704,7 +704,7 @@ function makeLighthouse(tex, img) {
 }
 
 function makeLink(glowTex) {
-  // "mãos dadas": um fio de luz entre as duas sombras
+  // "holding hands": a thread of light between the two shadows
   const g = new THREE.Group();
   const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 8),
     new THREE.MeshBasicMaterial({ color: 0xfff1a8, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -724,14 +724,14 @@ function makeLink(glowTex) {
   return g;
 }
 
-// ---------- a Umbrina ----------
-// Bonequinho escuro e arredondado. Se tiver pose da câmera, braços, pernas e
-// inclinação do tronco copiam a criança (como um espelho). Senão, anima correndo.
+// ---------- Umbrina (the shadow) ----------
+// Small, dark, rounded figure. When there is a camera pose, arms, legs and torso
+// lean copy the child (like a mirror). Otherwise it plays a running animation.
 
 const POSE = { LS: 11, RS: 12, LE: 13, RE: 14, LW: 15, RW: 16, LH: 23, RH: 24, LK: 25, RK: 26, LA: 27, RA: 28 };
 
 function buildShadow(tex, explorer) {
-  // Tons próximos mantêm a leitura de sombra, inclusive sob a luz da noite.
+  // Close tones keep it reading as a shadow, even under night lighting.
   const fabric = (color) => new THREE.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: 0.28 });
   const mat = fabric(SHADOW_COLOR);
   const hair = fabric(0x42203f), curls = fabric(0x562b50);
@@ -749,13 +749,13 @@ function buildShadow(tex, explorer) {
   const white = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const pink = new THREE.MeshBasicMaterial({ color: 0xffa3c4 });
 
-  const root = new THREE.Group();     // pés no chão
-  const body = new THREE.Group();     // agacha / pula / vira
+  const root = new THREE.Group();     // feet on the ground
+  const body = new THREE.Group();     // crouches / jumps / turns
   root.add(body);
   const hips = new THREE.Group();
   hips.position.y = 0.72;
   body.add(hips);
-  const torso = new THREE.Group();    // inclina conforme a pose
+  const torso = new THREE.Group();    // leans with the pose
   hips.add(torso);
 
   const chest = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.32, 6, 12), mat);
@@ -766,7 +766,7 @@ function buildShadow(tex, explorer) {
   oval(head, hair, 0, 0.09, 0.04, 0.355, 0.32, 0.335);
   for (const side of [-1, 1]) {
     const bun = oval(head, hair, side * 0.295, 0.29, 0.025, 0.18, 0.175, 0.16);
-    // Cachos sobrepostos recortam a borda de cada coque.
+    // Overlapping curls break up the edge of each bun.
     for (let i = 0; i < 7; i++) {
       const angle = i * Math.PI * 2 / 7;
       oval(bun, i % 2 ? hair : curls, 0.68 * Math.cos(angle), 0.68 * Math.sin(angle),
@@ -774,7 +774,7 @@ function buildShadow(tex, explorer) {
     }
     oval(head, curls, side * 0.30, 0.09, 0, 0.06, 0.15, 0.085).rotation.z = -side * 0.24;
   }
-  // rostinho (na frente, aparece quando ela se vira pra câmera no final)
+  // little face (on the front, shows when she turns to the camera at the end)
   for (const s of [-1, 1]) {
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 8), white);
     eye.scale.set(1, 1.3, 0.6); eye.position.set(s * 0.12, 0.04, -0.31);
@@ -787,7 +787,7 @@ function buildShadow(tex, explorer) {
   head.add(skull, smile);
   torso.add(chest, head);
 
-  // A capa abre na barra; a barra curta deixa a passada visível.
+  // The cape flares at the hem; the short hem keeps the stride visible.
   const profile = [[0.01, -0.13], [0.41, -0.13], [0.46, -0.09], [0.43, -0.045],
     [0.35, 0.16], [0.30, 0.39], [0.32, 0.53], [0.25, 0.63], [0.17, 0.67]];
   const cloth = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 48);
@@ -826,7 +826,7 @@ function buildShadow(tex, explorer) {
   const upperTail = ribbon(0.50, 0.12);
   const lowerTail = ribbon(0.43, -0.055);
   lowerTail.rotation.y = -0.32;
-  // Vista pintada durante a corrida. Na virada final, o volume revela o rosto.
+  // Painted view while running. In the final turn, the 3D volume reveals the face.
   const costume = new THREE.Group();
   costume.add(...torso.children.slice());
   torso.add(costume);
@@ -846,7 +846,7 @@ function buildShadow(tex, explorer) {
     costume.visible = !show;
   }
   showBack(true);
-  // membros: pivô no ombro/quadril, segundo pivô no cotovelo/joelho
+  // limbs: pivot at shoulder/hip, second pivot at elbow/knee
   const limb = (len1, len2, r, endR) => {
     const p1 = new THREE.Group();
     const a = new THREE.Mesh(new THREE.CapsuleGeometry(r, len1, 4, 8), mat);
@@ -878,11 +878,11 @@ function buildShadow(tex, explorer) {
     oval(leg.p2, lining, 0, -0.10, 0, 0.117, 0.049, 0.115);
   }
 
-  // aura que brilha mais conforme escurece
+  // aura that glows brighter as it gets darker
   const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.glow, color: 0xffe9a8, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false }));
-  aura.scale.set(3, 3.6, 1); aura.position.set(0, 1.1, -0.6); // atrás dela: contorno de luz
+  aura.scale.set(3, 3.6, 1); aura.position.set(0, 1.1, -0.6); // behind her: a rim of light
   body.add(aura);
-  // estrela do final
+  // the ending star
   const star = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.star, transparent: true, opacity: 0, blending: tex.starImg ? THREE.NormalBlending : THREE.AdditiveBlending, depthWrite: false, fog: false }));
   star.position.y = 1.2;
   root.add(star);
@@ -892,18 +892,18 @@ function buildShadow(tex, explorer) {
 
   const state = { y: 0, vy: 0, crouch: false, invulnUntil: 0, buffered: -Infinity };
   let crouchK = 0;
-  // ângulos atuais (suavizados)
+  // current angles (smoothed)
   const cur = { aLu: 0, aLl: 0, aRu: 0, aRl: 0, lLu: 0, lLl: 0, lRu: 0, lRl: 0, lean: 0 };
 
   function poseAngles(lm) {
-    // coords espelhadas da tela (x pra direita, y pra baixo)
-    const P = (i) => ({ x: (1 - lm[i].x) * 4 / 3, y: lm[i].y, v: lm[i].visibility ?? 1 }); // x corrigido pro 4:3 da câmera
-    const ang = (a, b) => Math.atan2(b.x - a.x, b.y - a.y); // 0 = apontando pra baixo
+    // mirrored screen coords (x to the right, y down)
+    const P = (i) => ({ x: (1 - lm[i].x) * 4 / 3, y: lm[i].y, v: lm[i].visibility ?? 1 }); // x corrected for the camera's 4:3
+    const ang = (a, b) => Math.atan2(b.x - a.x, b.y - a.y); // 0 = pointing down
     const ok = (...ps) => ps.every((p) => p.v > 0.5);
     const out = {};
-    // Na imagem espelhada (como um espelho), o lado esquerdo do corpo aparece à
-    // esquerda da tela, e a sombra (vista de costas) tem o lado esquerdo também à
-    // esquerda: então lado esquerdo do corpo → membro esquerdo da sombra.
+    // In the mirrored image (like a mirror), the left side of the body shows on the
+    // left of the screen, and the shadow (seen from behind) also has its left side on
+    // the left: so left side of the body → left limb of the shadow.
     const sL = P(POSE.LS), eL = P(POSE.LE), wL = P(POSE.LW);
     const sR = P(POSE.RS), eR = P(POSE.RE), wR = P(POSE.RW);
     if (ok(sR, eR, wR)) { const u = ang(sR, eR); out.aRu = u; out.aRl = ang(eR, wR) - u; }
@@ -928,7 +928,7 @@ function buildShadow(tex, explorer) {
       root.visible = true; body.visible = true;
     },
     animate(t, o) {
-      // ---- final: vira pra câmera, sobe e vira estrela ----
+      // ---- ending: turns to the camera, rises and becomes a star ----
       if (o.win >= 0) {
         const w = o.win;
         body.rotation.y = Math.PI * smooth(0, 0.8, w);
@@ -951,7 +951,7 @@ function buildShadow(tex, explorer) {
       body.rotation.x = -crouchK * 0.3;
       aura.material.opacity = 0.1 + o.night * 0.45;
 
-      // alvo: animação de corrida
+      // target: running animation
       const f = o.running ? t * o.speed * 1.1 : t * 2;
       const amp = o.running ? (o.y > 0 ? 0.15 : 0.8) : 0.08;
       scarf.rotation.y = -0.25 + 0.09 * Math.cos(f);
@@ -963,10 +963,10 @@ function buildShadow(tex, explorer) {
         lLu: 0, lLl: 0, lRu: 0, lRl: 0, lean: 0,
       };
       const swingX = { aL: Math.sin(f) * amp, aR: -Math.sin(f) * amp, lL: -Math.sin(f) * amp, lR: Math.sin(f) * amp };
-      // pose real da câmera sobrescreve o que estiver visível
+      // the real camera pose overrides whatever is visible
       let posed = {};
       if (o.pose) { posed = poseAngles(o.pose); Object.assign(tgt, posed); }
-      // segurando a mão da outra sombra
+      // holding the other shadow's hand
       if (o.holding === 1 && posed.aRu == null) { tgt.aRu = 1.3; tgt.aRl = 0.1; }
       if (o.holding === -1 && posed.aLu == null) { tgt.aLu = -1.3; tgt.aLl = -0.1; }
       for (const k in cur) cur[k] += (tgt[k] - cur[k]) * 0.35;

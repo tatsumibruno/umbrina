@@ -1,11 +1,11 @@
-// Música de fundo e efeitos gerados na hora com Web Audio (nada de arquivo).
-// A melodia é original, um loopzinho alegre em Dó maior (C – Am – F – G).
-// Tocado com timbres suaves (triângulo/seno) pra combinar com o entardecer.
+// Background music and sound effects generated on the fly with Web Audio (no files).
+// The melody is original, a cheerful little loop in C major (C – Am – F – G),
+// played with soft timbres (triangle/sine) to match the sunset mood.
 
 const BPM = 116;
-const STEP = 60 / BPM / 2; // colcheia
+const STEP = 60 / BPM / 2; // eighth note
 
-// notas MIDI; null = pausa. 8 compassos x 8 colcheias.
+// MIDI notes; null = rest. 8 bars x 8 eighth notes.
 const MELODY = [
   72, null, 76, 79, 76, null, 72, 74,   // C
   76, null, 72, 69, 72, null, 76, null, // Am
@@ -16,8 +16,8 @@ const MELODY = [
   81, null, 79, 77, 76, 74, 72, 69,     // F
   71, null, 74, 77, 79, null, null, null, // G
 ];
-const CHORDS = [48, 45, 41, 43, 48, 45, 41, 43]; // fundamentais (C, A, F, G)
-const BASS = [0, null, 12, null, 7, null, 12, 7];  // padrão sobre a fundamental
+const CHORDS = [48, 45, 41, 43, 48, 45, 41, 43]; // roots (C, A, F, G)
+const BASS = [0, null, 12, null, 7, null, 12, 7];  // pattern over the root
 
 const freq = (n) => 440 * Math.pow(2, (n - 69) / 12);
 
@@ -29,10 +29,10 @@ export class Sound {
     this.step = 0;
     this.nextTime = 0;
     this.timer = null;
-    this.sfxUntil = 0;   // até quando um efeito está tocando (o microfone ignora)
+    this.sfxUntil = 0;   // until when a sound effect is playing
   }
 
-  /** Precisa ser chamado num clique/tecla (regra de autoplay do navegador). */
+  /** Must be called from a click/key press (browser autoplay rule). */
   unlock() {
     if (!this.ctx) {
       this.ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -42,7 +42,7 @@ export class Sound {
       this.musicBus = this.ctx.createGain();
       this.musicBus.gain.value = this.musicLevel ?? 0.35;
       this.musicBus.connect(this.master);
-      // ruído pro chimbal / batida
+      // noise for the hi-hat / hit
       const len = this.ctx.sampleRate * 0.5;
       this.noise = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const d = this.noise.getChannelData(0);
@@ -118,7 +118,7 @@ export class Sound {
     o.start(t); o.stop(t + 0.16);
   }
 
-  // ---- efeitos ----
+  // ---- sound effects ----
   _mark(ms) { this.sfxUntil = Math.max(this.sfxUntil, performance.now() + ms); }
 
   jump() {
@@ -160,7 +160,7 @@ export class Sound {
     if (!this.ctx) return;
     this._mark(2500);
     const t = this.ctx.currentTime;
-    // arpejo subindo + brilho (a sombra virando estrela)
+    // rising arpeggio + sparkle (the shadow turning into a star)
     [60, 64, 67, 72, 76, 79, 84].forEach((n, i) => this._tone(freq(n), t + i * 0.12, 0.5, 'triangle', 0.14));
     [96, 100, 103, 108].forEach((n, i) => this._tone(freq(n), t + 1.0 + i * 0.15, 0.6, 'sine', 0.06));
   }

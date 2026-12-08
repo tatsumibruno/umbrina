@@ -1,227 +1,231 @@
 # AGENTS.md
 
-Guia para agentes de código (Claude, Codex, Cursor etc.) que trabalham no jogo **Umbrina**.
+Guide for coding agents (Claude, Codex, Cursor, etc.) working on the **Umbrina** game.
 
-## O que é
+## What it is
 
-Jogo de corrida 3D no navegador, pensado para crianças. A sombra da criança corre até o Farol do Fim do Dia:
-pula **poças**, abaixa dos **morcegos** e junta **vaga-lumes**. Não tem game over: batidas só tiram estrelas.
-Controles: **corpo pela câmera** (MediaPipe Pose, 1 ou 2 jogadores) e **teclado**. Não há controle por voz
-nem por mão: foram removidos de propósito, não traga de volta.
+A 3D running game in the browser, made for kids. The child's shadow runs to the End-of-Day Lighthouse
+(*Farol do Fim do Dia*): it jumps over **puddles**, ducks under **bats** and collects **fireflies**. There is no
+game over: hits only take stars away. Controls: **body through the camera** (MediaPipe Pose, 1 or 2 players)
+and **keyboard**. There is no voice or hand control: they were removed on purpose, don't bring them back.
 
-## Regras do projeto
+## Project rules
 
-- **Site estático puro.** HTML + ES modules + CSS, sem build, sem bundler, sem `package.json`, sem framework.
-  Dependências só por CDN (`importmap` no `index.html` para `three`; MediaPipe importado por URL em `src/pose-worker.js` e `src/pose.js`).
-  Fixe a versão nas URLs de CDN.
-- **Publicação:** o jogo roda pelo GitHub Pages: https://tatsumibruno.github.io/umbrina/
-  (branch `main`, pasta raiz, HTTPS, que a câmera exige). Publicar = commit e push no `main`;
-  o deploy leva cerca de um minuto.
-- **Caminhos relativos** (`src/...`, `assets/...`), porque o site é servido em `/umbrina/`, não na raiz do domínio.
-- O arquivo `.nojekyll` precisa continuar na raiz.
-- **Idioma:** textos do jogo, comentários, documentação e mensagens de commit em português do Brasil,
-  em tom simples e amigável para crianças e famílias.
-- **Privacidade:** a imagem da câmera é processada só no navegador. Nada de enviar vídeo, imagens ou dados
-  para servidores, nem analytics.
+- **Pure static site.** HTML + ES modules + CSS, no build, no bundler, no `package.json`, no framework.
+  Dependencies only from a CDN (`importmap` in `index.html` for `three`; MediaPipe imported by URL in `src/pose-worker.js` and `src/pose.js`).
+  Pin the version in CDN URLs.
+- **Publishing:** the game runs on GitHub Pages: https://tatsumibruno.github.io/umbrina/
+  (branch `main`, root folder, HTTPS, which the camera requires). Publishing = commit and push to `main`;
+  the deploy takes about a minute.
+- **Relative paths** (`src/...`, `assets/...`), because the site is served from `/umbrina/`, not the domain root.
+- The `.nojekyll` file must stay at the root.
+- **Language:** code, identifiers, comments, file and folder names, documentation and commit messages are in
+  **English**. Everything the child sees or hears on screen (menus, messages, hints, page title) stays in
+  **Brazilian Portuguese**, in a simple, friendly tone for kids and families. Don't translate on-screen text.
+- **Privacy:** the camera image is processed only in the browser. Never send video, images or data
+  to servers, and no analytics.
 
-## Estrutura
+## Structure
 
 ```
-index.html        página, HUD, telas (menu, calibração, final) e importmap
-src/main.js       liga tudo: menu, câmera/teclado, 1 ou 2 jogadores, HUD, log de debug, loop principal
-src/game.js       cena Three.js: céu, farol, sombras com pose, obstáculos, vaga-lumes, dificuldade (CFG, DIFFICULTY)
-src/pose.js       câmera + MediaPipe Pose Landmarker (até 2 pessoas) + desenho do esqueleto no debug
-src/pose-worker.js  roda o MediaPipe num Worker, pra não travar o jogo ao carregar nem a cada quadro
-src/gestures.js   detecção de pulo/agachamento com calibração e ajuste automático (puro, sem DOM)
-src/audio.js      música e efeitos gerados com Web Audio (sem arquivos de áudio)
-src/assets.js     lista das imagens opcionais de assets/ (o que faltar usa o visual desenhado em código)
-src/style.css     estilos
-assets/           imagens opcionais (ver a seção Imagens abaixo)
+index.html          page, HUD, screens (menu, calibration, ending) and importmap
+src/main.js         wires everything: menu, camera/keyboard, 1 or 2 players, HUD, debug log, main loop
+src/game.js         Three.js scene: sky, lighthouse, posed shadows, obstacles, fireflies, difficulty (CFG, DIFFICULTY)
+src/pose.js         camera + MediaPipe Pose Landmarker (up to 2 people) + skeleton drawing for debug
+src/pose-worker.js  runs MediaPipe in a Worker, so the game doesn't freeze while loading or on each frame
+src/gestures.js     jump/crouch detection with calibration and automatic tuning (pure, no DOM)
+src/audio.js        music and sound effects generated with Web Audio (no audio files)
+src/assets.js       list of optional images in assets/ (anything missing uses the visuals drawn in code)
+src/style.css       styles
+assets/             optional images (see the Images section below)
 ```
 
-## Ao mudar o código
+## When changing the code
 
-- Mantenha `src/gestures.js` sem DOM, para dar pra testar isolado.
-- Imagens: siga a seção Imagens abaixo. O jogo precisa continuar funcionando sem nenhuma imagem.
-- Atualize o `README.md` quando mudar controles, teclas ou a estrutura de arquivos.
-- Atalhos de teclado existentes: `Espaço`/`↑` pula, segurar `↓` abaixa, `Enter` recomeça, `D` painel da câmera, `V` miniatura da câmera,
-  `C` recalibra, `L` baixa o log, `M` som, `Esc` menu.
+- Keep `src/gestures.js` free of DOM code, so it can be tested in isolation.
+- Images: follow the Images section below. The game must keep working with no images at all.
+- Update `README.md` when controls, keys or the file structure change.
+- Existing keyboard shortcuts: `Space`/`↑` jump, hold `↓` crouch, `Enter` restart, `D` camera panel, `V` camera thumbnail,
+  `C` recalibrate, `L` download the log, `M` sound, `Esc` menu.
+- Pace values are `calm` and `fast` (`DIFFICULTY` in `src/game.js`). Older saves used `crianca`/`adulto`;
+  `src/main.js` maps them.
 
-## Imagens
+## Images
 
-Todo o visual funciona sem imagens: é feito com formas do Three.js e texturas desenhadas em canvas.
-As imagens em `assets/` são opcionais e trocam esse visual. `src/assets.js` procura cada nome da lista `ASSETS`
-(com `HEAD`); o que existir é usado e o que faltar continua com o visual em código. Um 404 no console para
-imagem que não existe é normal. Para desfazer uma troca, basta apagar o arquivo.
+All visuals work without images: they are built from Three.js shapes and textures drawn on canvas.
+The images in `assets/` are optional and replace those visuals. `src/assets.js` looks for each name in the `ASSETS`
+list (with `HEAD`); whatever exists is used and anything missing keeps the visuals from code. A 404 in the console
+for an image that doesn't exist is normal. To undo a swap, just delete the file.
 
-### Como trocar uma imagem
+### How to swap an image
 
-1. Gere a imagem no mesmo estilo das outras (prompt de estilo e prompts abaixo; gere todas na mesma conversa
-   do gerador de imagens para manter o traço).
-2. Salve em `assets/` com o **nome exato** da tabela (minúsculo, sem acento, com hífen) e no formato indicado.
-3. Commit e push. Depois de cerca de um minuto, abra o site com **Cmd+Shift+R** e procure no console a linha
-   `[Umbrina] imagens encontradas em assets/: …`.
+1. Generate the image in the same style as the others (style prompt and prompts below; generate them all in the
+   same image-generator conversation to keep the look consistent).
+2. Save it in `assets/` with the **exact name** from the table (lowercase, no accents, hyphenated) and in the given format.
+3. Commit and push. After about a minute, open the site with **Cmd+Shift+R** and look for this line in the console:
+   `[Umbrina] images found in assets/: …`.
 
-Imagem nova (que ainda não existe na lista): registre o nome em `ASSETS` (`src/assets.js`), use-a em
-`src/game.js` mantendo o visual em código como alternativa, e acrescente-a na tabela e nos prompts abaixo.
+New image (not in the list yet): register the name in `ASSETS` (`src/assets.js`), use it in
+`src/game.js` keeping the code-drawn visuals as the fallback, and add it to the table and prompts below.
 
-### Arquivos
+### Files
 
-| Arquivo | Onde aparece | Formato e tamanho |
+| File | Where it shows up | Format and size |
 |---|---|---|
-| `ceu-dia.jpg` | céu do começo (entardecer) | JPG panorâmico **2:1**, ex. 2048×1024 |
-| `ceu-noite.jpg` | céu do fim (noite) | JPG panorâmico **2:1**, ex. 2048×1024 |
-| `sol.png` | sol se pondo no horizonte | PNG transparente, quadrado, 512×512 |
-| `caminho.png` | chão do caminho (repete) | PNG/JPG quadrado **sem emenda**, 512×512 |
-| `grama.png` | grama dos lados (repete) | PNG/JPG quadrado **sem emenda**, 512×512 |
-| `arvore-1.png`, `arvore-2.png`, `arvore-3.png` | árvores na beira do caminho | PNG transparente, retrato, ex. 768×1024 |
-| `flores.png` | canteirinhos de flores | PNG transparente, paisagem, ex. 1024×512 |
-| `poca.png` | poça d'água (obstáculo: pular) | PNG transparente, **vista de cima**, 1024×512 |
-| `morcego.png` | morcego (obstáculo: abaixar) | PNG transparente, de frente, 1024×512 |
-| `vagalume.png` | vaga-lumes pra coletar | PNG transparente, quadrado, 256×256 |
-| `estrela.png` | estrela em que a sombra vira no final | PNG transparente, quadrado, 512×512 |
-| `farol.png` | Farol do Fim do Dia, no fim do caminho | PNG transparente, **bem alto**, ex. 512×1536 |
-| `logo.png` | título "Umbrina" no menu | PNG transparente, paisagem, ex. 1200×400 |
+| `sky-day.jpg` | sky at the start (sunset) | **2:1** panoramic JPG, e.g. 2048×1024 |
+| `sky-night.jpg` | sky at the end (night) | **2:1** panoramic JPG, e.g. 2048×1024 |
+| `sun.png` | sun setting on the horizon | transparent PNG, square, 512×512 |
+| `path.png` | path ground (repeats) | **seamless** square PNG/JPG, 512×512 |
+| `grass.png` | grass on the sides (repeats) | **seamless** square PNG/JPG, 512×512 |
+| `tree-1.png`, `tree-2.png`, `tree-3.png` | trees along the path | transparent PNG, portrait, e.g. 768×1024 |
+| `flowers.png` | little flower beds | transparent PNG, landscape, e.g. 1024×512 |
+| `puddle.png` | puddle (obstacle: jump) | transparent PNG, **top-down view**, 1024×512 |
+| `bat.png` | bat (obstacle: duck) | transparent PNG, front view, 1024×512 |
+| `firefly.png` | fireflies to collect | transparent PNG, square, 256×256 |
+| `star.png` | star the shadow turns into at the end | transparent PNG, square, 512×512 |
+| `lighthouse.png` | End-of-Day Lighthouse, at the end of the path | transparent PNG, **very tall**, e.g. 512×1536 |
+| `explorer-back.png` | painted back view of the shadow (hair, cape and scarf) while she runs | transparent PNG, portrait |
+| `logo.png` | "Umbrina" title in the menu | transparent PNG, landscape, e.g. 1200×400 |
 
-### Prompt de estilo (enviar antes dos prompts de cada imagem)
+### Style prompt (send before the prompts for each image)
 
 ```
-Você vai criar um conjunto de imagens para um jogo infantil de navegador chamado "Umbrina".
-História: a sombra de uma criança ganha vida e corre por um caminho de terra até um farol,
-enquanto o dia vira noite (pôr do sol → anoitecer → noite estrelada).
+You are going to create a set of images for a children's browser game called "Umbrina".
+Story: a child's shadow comes to life and runs along a dirt path to a lighthouse,
+while day turns into night (sunset → dusk → starry night).
 
-Estilo para TODAS as imagens (mantenha igual entre elas):
-- ilustração de livro infantil, fofa e acolhedora, traço suave e arredondado, formas simples
-- pintura digital com textura leve de guache/aquarela, sem contornos pretos grossos
-- paleta de pôr do sol: pêssego, coral, rosa, lilás e azul-noite, com verdes suaves na natureza
-- nada assustador: até os morcegos são fofinhos
-- sem texto, sem letras, sem marca d'água, sem moldura
-- quando eu pedir "fundo transparente", entregue PNG com fundo realmente transparente (canal alfa),
-  o objeto inteiro dentro da imagem, centralizado, sem sombra no chão e sem cenário atrás
+Style for ALL images (keep it the same across them):
+- children's picture-book illustration, cute and cozy, soft rounded lines, simple shapes
+- digital painting with a light gouache/watercolor texture, no thick black outlines
+- sunset palette: peach, coral, pink, lilac and midnight blue, with soft greens for nature
+- nothing scary: even the bats are cute
+- no text, no letters, no watermark, no frame
+- when I ask for a "transparent background", deliver a PNG with a truly transparent background (alpha channel),
+  the whole object inside the image, centered, no shadow on the ground and no scenery behind
 
-Vou pedir uma imagem por vez. Confirme que entendeu.
-```
-
-### Prompts de cada imagem
-
-#### ceu-dia.jpg
-```
-Céu panorâmico 360° em projeção equiretangular (proporção 2:1, 2048x1024) para usar como fundo de jogo.
-Entardecer: sol baixo, céu em degradê de pêssego e coral perto do horizonte subindo para rosa e lilás no alto,
-nuvens fofas e arredondadas tingidas de rosa. A linha do horizonte fica exatamente no meio da altura da imagem;
-a metade de baixo pode ser só um tom liso de pêssego. As bordas esquerda e direita precisam se encaixar sem emenda.
-Sem sol desenhado (o sol é outra imagem), sem chão, sem árvores, sem texto.
+I'll ask for one image at a time. Confirm you understood.
 ```
 
-#### ceu-noite.jpg
+### Prompts for each image
+
+#### sky-day.jpg
 ```
-Mesmo céu panorâmico equiretangular 2:1 (2048x1024), agora de noite: azul-noite profundo no alto, lilás
-escuro perto do horizonte, muitas estrelinhas brilhando de tamanhos variados, algumas nuvens finas iluminadas
-pela lua, clima calmo e acolhedor (nada assustador). Horizonte no meio da altura, metade de baixo em tom liso
-lilás escuro. Bordas esquerda e direita sem emenda. Sem lua grande, sem chão, sem texto.
+360° panoramic sky in equirectangular projection (2:1 ratio, 2048x1024) to use as a game background.
+Sunset: low sun, sky in a gradient from peach and coral near the horizon up to pink and lilac at the top,
+soft rounded clouds tinted pink. The horizon line sits exactly at half the image height;
+the bottom half can be a flat peach tone. The left and right edges must join seamlessly.
+No sun drawn (the sun is a separate image), no ground, no trees, no text.
 ```
 
-#### sol.png
+#### sky-night.jpg
 ```
-Sol de entardecer, círculo laranja-dourado com brilho suave em volta, estilo do conjunto. Fundo transparente, 512x512.
-```
-
-#### caminho.png
-```
-Textura quadrada 512x512 que repete sem emenda nos quatro lados (seamless tile), vista de cima:
-caminho de terra batida clarinha, cor de areia/pêssego, com pedrinhas pequenas e algumas folhinhas,
-estilo pintado do conjunto. Sem sombras fortes e sem objetos grandes.
+Same 2:1 equirectangular panoramic sky (2048x1024), now at night: deep midnight blue at the top, dark lilac
+near the horizon, lots of twinkling little stars of different sizes, a few thin clouds lit by the moon,
+calm and cozy mood (nothing scary). Horizon at half height, bottom half a flat dark lilac tone.
+Left and right edges seamless. No big moon, no ground, no text.
 ```
 
-#### grama.png
+#### sun.png
 ```
-Textura quadrada 512x512 que repete sem emenda nos quatro lados (seamless tile), vista de cima:
-grama verde suave com tufinhos e algumas florzinhas minúsculas, estilo pintado do conjunto, sem sombras fortes.
-```
-
-#### arvore-1.png / arvore-2.png / arvore-3.png  (gere três variações)
-```
-Árvore fofa e arredondada vista de frente, copa grande e macia, tronco curto, estilo livro infantil.
-Variação 1: copa verde redonda. Variação 2: copa mais alta em formato de gota. Variação 3: copa com algumas
-flores rosadas. Fundo transparente, a árvore inteira na imagem com a base do tronco encostando na borda de baixo, 768x1024.
+Sunset sun, an orange-golden circle with a soft glow around it, in the style of the set. Transparent background, 512x512.
 ```
 
-#### flores.png
+#### path.png
 ```
-Canteirinho de flores baixinhas (rosa, amarelo, branco e lilás) com folhinhas, visto de frente, bem baixinho e
-largo. Fundo transparente, as flores encostando na borda de baixo, 1024x512.
-```
-
-#### poca.png
-```
-Poça d'água vista exatamente de cima (top-down), formato oval irregular e arredondado, azul-claro com reflexo
-do céu rosado e brilho branco, borda de terra molhada bem fininha. Fundo transparente, 1024x512, ocupando quase
-toda a largura.
+Square 512x512 texture that tiles seamlessly on all four sides (seamless tile), seen from above:
+a light packed-dirt path, sand/peach colored, with small pebbles and a few little leaves,
+in the painted style of the set. No strong shadows and no large objects.
 ```
 
-#### morcego.png
+#### grass.png
 ```
-Morcego bebê fofinho, de frente, asas abertas, corpinho redondo lilás-escuro, olhos grandes brilhantes,
-bochechas rosadas, sorrisinho. Nada assustador. Fundo transparente, 1024x512, asas ocupando a largura.
-```
-
-#### vagalume.png
-```
-Vaga-lume fofinho e pequeno com o bumbum brilhando amarelo-esverdeado e um halo de luz suave em volta.
-Fundo transparente, 256x256, centralizado.
+Square 512x512 texture that tiles seamlessly on all four sides (seamless tile), seen from above:
+soft green grass with little tufts and a few tiny flowers, in the painted style of the set, no strong shadows.
 ```
 
-#### estrela.png
+#### tree-1.png / tree-2.png / tree-3.png  (generate three variations)
 ```
-Estrela de cinco pontas gordinha e arredondada, dourada e brilhante, com um rostinho sorridente e brilho em
-volta (é a sombra da criança que virou estrela). Fundo transparente, 512x512.
+Cute, rounded tree seen from the front, big soft crown, short trunk, picture-book style.
+Variation 1: round green crown. Variation 2: taller teardrop-shaped crown. Variation 3: crown with some
+pink flowers. Transparent background, the whole tree in the image with the base of the trunk touching the bottom edge, 768x1024.
 ```
 
-#### farol.png
+#### flowers.png
 ```
-Farol fofo e alto, listrado de branco e coral, com uma lanterna amarela acesa no topo e telhadinho coral,
-vista de frente, estilo livro infantil. Fundo transparente, o farol inteiro na imagem com a base encostando
-na borda de baixo, imagem bem alta e estreita (512x1536). A lanterna acesa fica perto do topo.
+A low little flower bed (pink, yellow, white and lilac flowers) with small leaves, seen from the front, very low and
+wide. Transparent background, the flowers touching the bottom edge, 1024x512.
+```
+
+#### puddle.png
+```
+Water puddle seen exactly from above (top-down), irregular rounded oval shape, light blue reflecting
+the pink sky with a white shine, a very thin rim of wet dirt. Transparent background, 1024x512, filling almost
+the whole width.
+```
+
+#### bat.png
+```
+Cute baby bat, front view, wings open, round dark-lilac body, big shiny eyes,
+rosy cheeks, a little smile. Nothing scary. Transparent background, 1024x512, wings spanning the width.
+```
+
+#### firefly.png
+```
+Small cute firefly with its bottom glowing yellow-green and a soft halo of light around it.
+Transparent background, 256x256, centered.
+```
+
+#### star.png
+```
+Chubby, rounded five-pointed star, golden and shiny, with a smiling little face and a glow
+around it (it's the child's shadow that turned into a star). Transparent background, 512x512.
+```
+
+#### lighthouse.png
+```
+Cute, tall lighthouse striped white and coral, with a lit yellow lantern at the top and a little coral roof,
+front view, picture-book style. Transparent background, the whole lighthouse in the image with its base touching
+the bottom edge, very tall and narrow image (512x1536). The lit lantern sits near the top.
 ```
 
 #### logo.png
 ```
-Logotipo com a palavra "Umbrina" em letras arredondadas e fofas, em degradê de pêssego, rosa e lilás,
-com uma pequena silhueta de criança-sombra sorrindo ao lado e algumas estrelinhas. Fundo transparente, 1200x400.
+Logo with the word "Umbrina" in rounded, cute letters, in a peach, pink and lilac gradient,
+with a small smiling child-shadow silhouette next to it and a few little stars. Transparent background, 1200x400.
 ```
-(Aqui o texto é desejado: confira se o gerador escreveu "Umbrina" certinho.)
+(Here the text is wanted: check that the generator spelled "Umbrina" correctly.)
 
-### Cuidados
+### Gotchas
 
-- **Fundo transparente de verdade:** se a imagem vier com fundo xadrez desenhado ou branco, peça
-  "refaça com fundo transparente real (PNG com canal alfa)". Fundo branco vira um retângulo branco no jogo.
-- **Objeto encostado embaixo:** árvores, flores e farol são posicionados pela borda de baixo da imagem. Se
-  tiver espaço vazio embaixo, eles vão parecer flutuar: recorte a imagem.
-- **Céu:** se aparecer uma "costura" vertical atrás, a imagem não fecha nas bordas. Peça de novo reforçando
-  "bordas esquerda e direita sem emenda". O centro da imagem é o que aparece na frente do jogador.
-- **Texturas do chão:** se aparecerem "quadradinhos" repetidos, a textura não é seamless. Peça de novo.
-- O jogo escurece todas as imagens sozinho conforme anoitece, então desenhe tudo com cores de dia.
+- **Truly transparent background:** if the image comes with a drawn checkerboard or a white background, ask
+  "redo it with a real transparent background (PNG with alpha channel)". A white background becomes a white rectangle in the game.
+- **Object touching the bottom:** trees, flowers and the lighthouse are positioned by the image's bottom edge. If
+  there's empty space below, they'll look like they're floating: crop the image.
+- **Sky:** if a vertical "seam" shows behind, the image doesn't wrap at the edges. Ask again, stressing
+  "left and right edges seamless". The center of the image is what shows in front of the player.
+- **Ground textures:** if repeating "squares" show up, the texture isn't seamless. Ask again.
+- The game darkens all images by itself as night falls, so draw everything in daytime colors.
 
-### Tamanhos em código (`src/game.js`)
+### Sizes in code (`src/game.js`)
 
-Se alguma imagem ficar grande ou pequena demais, os tamanhos estão em `src/game.js`:
+If an image comes out too big or too small, the sizes are in `src/game.js`:
 
-| O quê | Onde procurar | Valor atual |
+| What | Where to look | Current value |
 |---|---|---|
-| Altura das árvores | `imageSprite(treeImgs[...], 4.5 + Math.random() * 2)` | 4,5 a 6,5 m |
-| Altura das flores | `imageSprite(this.assets.flores, 0.9)` | 0,9 m |
-| Largura da poça | `const w = 3.8;` em `makePuddle` | 3,8 m (o caminho tem 4,4) |
-| Altura do morcego | `const h = 0.95;` em `makeBats` | 0,95 m |
-| Altura do farol | `const H = 11;` em `makeLighthouse` | 11 m |
-| Brilho da lanterna do farol | `glow.position.y = H * 0.82` | 82% da altura |
-| Tamanho do sol | `new THREE.PlaneGeometry(20, …)` em `_buildSky` | 20 |
-| Quanto escurece à noite | `NIGHT_TINT` no começo do arquivo | 0,42 / 0,42 / 0,66 |
+| Tree height | `imageSprite(treeImgs[...], 4.5 + Math.random() * 2)` | 4.5 to 6.5 m |
+| Flower height | `imageSprite(this.assets.flowers, 0.9)` | 0.9 m |
+| Puddle width | `const w = 3.8;` in `makePuddle` | 3.8 m (the path is 4.4) |
+| Bat height | `const h = 0.95;` in `makeBats` | 0.95 m |
+| Lighthouse height | `const H = 11;` in `makeLighthouse` | 11 m |
+| Lighthouse lantern glow | `glow.position.y = H * 0.82` | 82% of the height |
+| Sun size | `new THREE.PlaneGeometry(20, …)` in `_buildSky` | 20 |
+| How dark it gets at night | `NIGHT_TINT` at the top of the file | 0.42 / 0.42 / 0.66 |
 
-A personagem Umbrina continua 3D de propósito: ela imita a pose da criança pela câmera, e uma imagem parada
-não mexeria braços e pernas. A cor dela fica em `SHADOW_COLOR`, no começo de `src/game.js`.
+The Umbrina character stays 3D on purpose: she mirrors the child's pose through the camera, and a still image
+couldn't move arms and legs. Her color is `SHADOW_COLOR`, at the top of `src/game.js`.
 
-## Como verificar
+## How to verify
 
-- Sintaxe: `node --check src/<arquivo>.js` (só checagem; não há etapa de build).
-- No navegador: depois do push, abra https://tatsumibruno.github.io/umbrina/ com **Cmd+Shift+R**, jogue pelo
-  teclado e confira que o console não tem erros. O modo câmera precisa de uma pessoa de verdade na frente da webcam.
+- Syntax: `node --check src/<file>.js` (check only; there is no build step).
+- In the browser: after pushing, open https://tatsumibruno.github.io/umbrina/ with **Cmd+Shift+R**, play with the
+  keyboard and check that the console has no errors. Camera mode needs a real person in front of the webcam.

@@ -14,7 +14,7 @@
 <body>
   <canvas id="game"></canvas>
 
-  <!-- HUD: caminho do sol até o farol -->
+  <!-- HUD: the sun's path to the lighthouse -->
   <div id="hud" class="hidden">
     <div id="progress">
       <span class="end">☀️</span>
@@ -40,17 +40,17 @@
     </svg>
   </button>
 
-  <!-- Painel de debug da câmera (tecla D) -->
+  <!-- Camera debug panel (D key) -->
   <div id="debug" class="hidden">
     <canvas id="debugCanvas" width="320" height="240"></canvas>
     <div id="debugInfo"></div>
     <small>D: esconde/mostra · V: miniatura da câmera · C: recalibrar · L: baixa log · M: som · Esc: menu</small>
   </div>
-  <!-- Miniatura da câmera com a pose detectada (opção "Ver câmera" no menu, ou tecla V) -->
+  <!-- Camera thumbnail with the detected pose ("Ver câmera" option in the menu, or the V key) -->
   <canvas id="camThumb" class="hidden" width="240" height="180" title="Câmera (V esconde/mostra)"></canvas>
   <video id="video" playsinline muted></video>
 
-  <!-- Telas -->
+  <!-- Screens -->
   <div id="overlay">
     <div class="panel" id="menu">
       <h1>🌗 Umbrina</h1>
@@ -64,8 +64,8 @@
           <button class="plr" data-plr="2">👥 2 crianças</button>
         </div>
         <div class="row"><span>Ritmo</span>
-          <button class="mode" data-mode="crianca">🐢 Calminho</button>
-          <button class="mode" data-mode="adulto">🐇 Rapidinho</button>
+          <button class="mode" data-mode="calm">🐢 Calminho</button>
+          <button class="mode" data-mode="fast">🐇 Rapidinho</button>
         </div>
         <div class="row"><span>Ver câmera</span>
           <button class="thumb" data-thumb="0">🙈 Não</button>

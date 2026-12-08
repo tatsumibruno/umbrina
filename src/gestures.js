@@ -1,34 +1,34 @@
-// Detecção de PULO e AGACHAMENTO que se ajusta sozinha a cada pessoa.
-// Puro (sem DOM), pra dar pra testar isolado.
+// JUMP and CROUCH detection that tunes itself to each person.
+// Pure (no DOM), so it can be tested in isolation.
 //
-// Como funciona:
-// 1. Calibração guiada: parado (mede a posição e o ruído da câmera), 2 pulos de
-//    exemplo (mede o tamanho do pulo dessa pessoa) e 1 agachamento (mede a
-//    profundidade). Os limiares saem dessas medidas, sem slider.
-// 2. Durante o jogo, cada pulo/agachamento detectado atualiza essas medidas, a
-//    posição de referência acompanha a pessoa e a escala acompanha a distância.
+// How it works:
+// 1. Guided calibration: standing still (measures position and camera noise), 2
+//    sample jumps (measures this person's jump size) and 1 crouch (measures the
+//    depth). Thresholds come from these measurements, no slider.
+// 2. During the game, every detected jump/crouch updates those measurements, the
+//    reference position follows the person and the scale follows the distance.
 //
-// Sinal: média do deslocamento vertical dos ombros e do nariz (o que estiver
-// visível) em relação à referência, dividido pela "escala do corpo". y do
-// MediaPipe cresce pra BAIXO, então dy > 0 = desceu, dy < 0 = subiu.
+// Signal: average vertical offset of the shoulders and nose (whatever is
+// visible) from the reference, divided by the "body scale". MediaPipe's y grows
+// DOWNWARD, so dy > 0 = went down, dy < 0 = went up.
 
 const L = { NOSE: 0, L_SHOULDER: 11, R_SHOULDER: 12, L_HIP: 23, R_HIP: 24 };
 
 export const DEFAULTS = {
   minVisibility: 0.3,
-  stillMs: 2000,          // tempo parado na calibração
-  demoJumps: 2,           // pulos de exemplo
-  demoTimeoutMs: 9000,    // desiste do exemplo depois disso e usa padrão
-  crouchHoldMs: 600,      // tempo agachado no exemplo
-  jumpRatio: 0.4,         // limiar = 40% do pulo típico da pessoa
-  crouchRatio: 0.5,       // limiar = 50% do agachamento típico
-  noiseK: 4,              // limiar nunca abaixo de 4x o ruído medido parado
+  stillMs: 2000,          // time standing still during calibration
+  demoJumps: 2,           // sample jumps
+  demoTimeoutMs: 9000,    // gives up on the sample after this and uses defaults
+  crouchHoldMs: 600,      // time crouched in the sample
+  jumpRatio: 0.4,         // threshold = 40% of the person's typical jump
+  crouchRatio: 0.5,       // threshold = 50% of the typical crouch
+  noiseK: 4,              // threshold never below 4x the noise measured while still
   defaultJumpAmp: 0.25,
   defaultCrouchDepth: 0.5,
   jumpCooldownMs: 350,
-  crouchConfirmMs: 90,    // precisa ficar abaixo do limiar esse tempo pra contar
-  crouchMinHoldMs: 450,   // depois de abaixar, segura pelo menos isso
-  landingIgnoreMs: 550,   // a flexão ao aterrissar não conta como agachar
+  crouchConfirmMs: 90,    // must stay past the threshold this long to count
+  crouchMinHoldMs: 450,   // once crouched, hold for at least this long
+  landingIgnoreMs: 550,   // bending the knees on landing doesn't count as a crouch
   adaptRate: 0.2,
 };
 
@@ -36,7 +36,7 @@ function visOk(p, min) { return p && (p.visibility ?? 1) >= min; }
 const median = (arr) => { const s = [...arr].sort((a, b) => a - b); return s[s.length >> 1]; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-/** Extrai medidas do frame. Retorna null se os ombros não estiverem visíveis. */
+/** Extracts measurements from a frame. Returns null if the shoulders aren't visible. */
 export function measure(landmarks, aspect, minVis = DEFAULTS.minVisibility) {
   if (!landmarks) return null;
   const ls = landmarks[L.L_SHOULDER], rs = landmarks[L.R_SHOULDER];
@@ -71,8 +71,8 @@ export class GestureDetector {
     this.demoCrouchSince = 0;
     this.dy = 0; this.vel = 0;
     this.sdy = null;
-    this.hist = [];           // [t, dy] últimos ~500 ms
-    this.excursion = null;    // pico de um pulo em andamento
+    this.hist = [];           // [t, dy] for the last ~500 ms
+    this.excursion = null;    // peak of a jump in progress
     this.crouching = false;
     this.crouchCandSince = 0;
     this.crouchSince = 0;
@@ -106,7 +106,7 @@ export class GestureDetector {
     }[phase];
   }
 
-  /** Progresso da calibração (0..1). */
+  /** Calibration progress (0..1). */
   calibrationProgress(now) {
     const o = this.opts;
     switch (this.phase) {
@@ -118,10 +118,10 @@ export class GestureDetector {
     }
   }
 
-  /** Converte medidas do frame em dy (deslocamento normalizado, + = desceu). */
+  /** Converts frame measurements into dy (normalized offset, + = went down). */
   _signal(m) {
     const b = this.base;
-    // escala acompanha a distância (largura dos ombros muda se chegar perto/longe)
+    // scale follows the distance (shoulder width changes when moving closer/farther)
     const sNow = b.scale * (m.shoulderW / b.shoulderW);
     this.scale += (sNow - this.scale) * 0.05;
     let sum = m.shoulderY - b.shoulderY, n = 1;
@@ -172,7 +172,7 @@ export class GestureDetector {
     const scale = torso && torso > shoulderW * 0.6 ? torso : shoulderW * 1.2;
     this.base = { shoulderY, noseY, scale, shoulderW };
     this.scale = scale;
-    // ruído: desvio padrão do sinal parado
+    // noise: standard deviation of the signal while still
     const vals = s.map((x) => {
       let sum = x.shoulderY - shoulderY, n = 1;
       if (x.noseY != null && noseY != null) { sum += x.noseY - noseY; n++; }
@@ -218,7 +218,7 @@ export class GestureDetector {
       if (held) this.crouchDepth = this.demoCrouchMax;
       this._enter('ready', now);
       this.crouching = false;
-      this.suppressCrouchUntil = now + 800; // tempo pra levantar
+      this.suppressCrouchUntil = now + 800; // time to stand back up
       return true;
     }
     return false;
@@ -229,9 +229,9 @@ export class GestureDetector {
     const jumpTh = this.jumpTh, crouchTh = this.crouchTh;
     const up = -dy;
 
-    // ---- PULO ----
-    // Vale: acima do limiar, OU subida rápida a partir do ponto mais baixo dos
-    // últimos 500 ms (criança costuma agachar antes de pular).
+    // ---- JUMP ----
+    // Counts when: above the threshold, OR a quick rise from the lowest point of the
+    // last 500 ms (kids tend to crouch before jumping).
     const lowest = Math.max(...this.hist.map(([, d]) => d));
     const rise = lowest - dy;
     if (up < jumpTh * 0.4) this.jumpArmed = true;
@@ -240,12 +240,12 @@ export class GestureDetector {
       this.jumpArmed = false;
       this.lastJumpAt = now;
       out.jump = true;
-      this.crouching = false;                       // pulo cancela o agachar
+      this.crouching = false;                       // a jump cancels the crouch
       this.crouchCandSince = 0;
       this.suppressCrouchUntil = now + o.landingIgnoreMs;
       this.excursion = { start: now, peak: up };
     }
-    // aprende o tamanho real dos pulos dessa pessoa
+    // learns the real size of this person's jumps
     if (this.excursion) {
       this.excursion.peak = Math.max(this.excursion.peak, up);
       if (up < jumpTh * 0.4 || now - this.excursion.start > 1200) {
@@ -255,7 +255,7 @@ export class GestureDetector {
       }
     }
 
-    // ---- AGACHAR ----
+    // ---- CROUCH ----
     if (!this.crouching) {
       if (dy > crouchTh && now > this.suppressCrouchUntil && this.vel > -0.5) {
         if (!this.crouchCandSince) this.crouchCandSince = now;
@@ -273,8 +273,8 @@ export class GestureDetector {
       }
     }
 
-    // ---- referência acompanha a pessoa quando ela está parada ----
-    // (também absorve quando a criança chega mais perto/longe ou muda de lugar devagar)
+    // ---- the reference follows the person while they stand still ----
+    // (also absorbs the child slowly moving closer/farther or changing places)
     const [ht, hd] = this.hist[0];
     const slowVel = now - ht > 200 ? ((dy - hd) * 1000) / (now - ht) : 0;
     if (Math.abs(dy) < crouchTh * 0.8 && Math.abs(slowVel) < 0.5 && !this.excursion && !this.crouching && !this.crouchCandSince) {
@@ -287,21 +287,21 @@ export class GestureDetector {
     out.crouch = this.crouching;
   }
 
-  /** Linhas pro painel de debug, em y normalizado da imagem. */
+  /** Lines for the debug panel, in normalized image y. */
   debugLines() {
     if (!this.base) return [];
     const y0 = this.base.shoulderY, sc = this.scale;
     return [
-      { y: y0 - this.jumpTh * sc, color: '#4ade80', label: 'pulo' },
+      { y: y0 - this.jumpTh * sc, color: '#4ade80', label: 'jump' },
       { y: y0, color: '#ffffffaa', label: 'base' },
-      { y: y0 + this.crouchTh * sc, color: '#f59e0b', label: 'abaixar' },
+      { y: y0 + this.crouchTh * sc, color: '#f59e0b', label: 'crouch' },
     ];
   }
 
   debugText() {
     return `dy: ${this.dy.toFixed(2)} · vel: ${this.vel.toFixed(1)}/s\n` +
-      `limiar auto: pulo < ${(-this.jumpTh).toFixed(2)} · abaixar > ${this.crouchTh.toFixed(2)}\n` +
-      `aprendido: pulo ${this.jumpAmp.toFixed(2)} · agachar ${this.crouchDepth.toFixed(2)} · ruído ${this.noise.toFixed(3)}`;
+      `auto threshold: jump < ${(-this.jumpTh).toFixed(2)} · crouch > ${this.crouchTh.toFixed(2)}\n` +
+      `learned: jump ${this.jumpAmp.toFixed(2)} · crouch ${this.crouchDepth.toFixed(2)} · noise ${this.noise.toFixed(3)}`;
   }
 
   _log(now, m, out) {

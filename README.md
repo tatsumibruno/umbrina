@@ -1,91 +1,95 @@
 # 🌗 Umbrina
 
-*E se a sua sombra criasse vida e fugisse pra viver uma aventura?*
+*What if your shadow came to life and ran off on an adventure?*
 
-*Umbrina* é "sombrinha" em latim.
+*Umbrina* is Latin for "little shadow" (*sombrinha* in Portuguese).
 
-A noite está chegando, e sombra não vive no escuro. A Umbrina precisa correr até o **Farol do Fim do Dia**
-antes do sol se pôr: pular **poças** 💧, abaixar dos **morcegos** 🦇 e juntar **vaga-lumes** ✨. O céu vai do
-entardecer à noite conforme ela avança, e no farol ela descobre que no escuro não some: **vira estrela**.
+Night is coming, and shadows can't live in the dark. Umbrina has to run to the **End-of-Day Lighthouse**
+before the sun sets: jump over **puddles** 💧, duck under **bats** 🦇 and collect **fireflies** ✨. The sky turns
+from sunset to night as she moves forward, and at the lighthouse she finds out she doesn't vanish in the dark:
+**she becomes a star**.
 
-O jogo roda só no navegador. A câmera vê a criança, e a sombra na tela **imita a pose dela** (braços, pernas,
-inclinação) enquanto pula e agacha junto. Também dá pra jogar com o teclado.
-Não tem "game over": batidas só tiram estrelas do final (⭐⭐⭐ = no máximo 1 batida).
+The game runs entirely in the browser. The camera sees the child, and the shadow on screen **mirrors their pose**
+(arms, legs, lean) while jumping and crouching along. You can also play with the keyboard.
+There is no "game over": hits only take stars off the ending (⭐⭐⭐ = at most 1 hit).
 
-## Onde jogar
+The game's on-screen text is in Brazilian Portuguese.
 
-O jogo é um site estático publicado no GitHub Pages: **https://tatsumibruno.github.io/umbrina/**
+## Where to play
 
-Abra no Chrome ou no Safari. A câmera exige HTTPS, que o GitHub Pages já fornece. Precisa de internet pra baixar
-Three.js, MediaPipe e o modelo pelo CDN.
+The game is a static site published on GitHub Pages: **https://tatsumibruno.github.io/umbrina/**
 
-**Publicar uma mudança:** faça commit e push no `main`. O GitHub Pages publica sozinho em cerca de um minuto.
-Não tem build nem servidor: a pasta é servida como está.
+Open it in Chrome or Safari. The camera requires HTTPS, which GitHub Pages already provides. It needs internet to
+download Three.js, MediaPipe and the model from the CDN.
 
-## Como jogar
+**Publishing a change:** commit and push to `main`. GitHub Pages publishes it on its own in about a minute.
+There is no build and no server: the folder is served as is.
 
-No menu escolha **quem joga** (1 ou 2 crianças) e o **ritmo**. Depois, jogue com a câmera (corpo) ou com o teclado.
+## How to play
 
-**Ver câmera** (desligado por padrão): mostra no canto de baixo, à esquerda, uma miniatura da câmera com o esqueleto
-que o jogo está vendo (J1 em azul, J2 em rosa, quem está na imagem mas não joga em cinza) e as linhas de pulo,
-base e abaixar de cada jogador. Ajuda a ver se a detecção está funcionando. A tecla `V` liga/desliga durante o jogo.
+In the menu, choose **who plays** (*Quem joga*: 1 or 2 kids) and the **pace** (*Ritmo*). Then play with the
+camera (body) or the keyboard.
 
-### Corpo (padrão)
+**Show camera** (*Ver câmera*, off by default): shows a camera thumbnail in the bottom-left corner with the skeleton
+the game is seeing (P1 in blue, P2 in pink, anyone in the picture who isn't playing in grey) and each player's
+jump, base and crouch lines. It helps check that detection is working. The `V` key toggles it during the game.
 
-1. Clique em **Jogar com a câmera** e permita o acesso.
-2. Fique a uns **2 m** da câmera (criança: ~1,5 m), com cabeça e ombros aparecendo.
-3. Preparação em 3 passos: **fique parado** 2 s, **pule 2 vezes** e **abaixe** um pouquinho. O jogo aprende o
-   tamanho do pulo e do agachamento de quem está jogando e começa sozinho.
-4. Pule de verdade pras poças, agache pros morcegos. A sombra copia seus braços e pernas.
+### Body (default)
 
-### 2 crianças
+1. Click **Jogar com a câmera** and allow access.
+2. Stand about **2 m** from the camera (kids: ~1.5 m), with head and shoulders in view.
+3. 3-step warm-up: **stand still** for 2 s, **jump twice** and **crouch** a little. The game learns the size of the
+   player's jump and crouch and starts by itself.
+4. Really jump over puddles and crouch under bats. The shadow copies your arms and legs.
 
-Fiquem lado a lado na frente da câmera: quem está à esquerda é a sombra da esquerda. Cada uma controla a sua.
-Quando ficam **pertinho uma da outra**, as sombras **dão as mãos** (aparece um fio de luz) e ganham **superpulo**:
-quando uma pula, as duas pulam mais alto juntas. O jogo recompensa ficar junto, não ganhar do outro.
+### 2 kids
 
-### Som
+Stand side by side in front of the camera: whoever is on the left is the left shadow. Each one controls their own.
+When they stand **close to each other**, the shadows **hold hands** (a thread of light appears) and get a **superjump**:
+when one jumps, both jump higher together. The game rewards staying together, not beating each other.
 
-Música de fundo e efeitos são gerados na hora com Web Audio (melodia original, sem arquivos).
-Botão 🔊 no canto inferior direito ou tecla `M` liga/desliga.
+### Sound
 
-Teclado (fallback e testes): `Espaço`/`↑` pula · segure `↓` abaixa · `Enter` recomeça.
-`D` mostra/esconde o painel da câmera · `V` mostra/esconde a miniatura da câmera · `C` recalibra · `L` baixa o log de debug · `M` liga/desliga o som · `Esc` volta pro menu.
+Background music and sound effects are generated on the fly with Web Audio (original melody, no files).
+The 🔊 button in the bottom-right corner or the `M` key toggles it.
 
-## Ajuste automático
+Keyboard (fallback and testing): `Space`/`↑` jump · hold `↓` crouch · `Enter` restart.
+`D` shows/hides the camera panel · `V` shows/hides the camera thumbnail · `C` recalibrates · `L` downloads the debug log · `M` toggles sound · `Esc` back to the menu.
 
-Não tem slider: a detecção se ajusta sozinha.
-- Na calibração mede o ruído da câmera parado, o tamanho dos 2 pulos de exemplo e a profundidade do agachamento.
-  O limiar de pulo fica em 40% do pulo típico e o de agachar em 50% do agachamento típico (nunca abaixo do ruído).
-- Durante o jogo, cada pulo e agachamento detectado atualiza essas medidas, a posição de referência
-  acompanha a pessoa quando ela está parada e a escala acompanha se ela chega mais perto ou mais longe.
-- O sinal é a média do deslocamento dos ombros e do nariz, pra ser mais estável.
-- Pulo vale também como subida rápida a partir de um agachadinho (criança costuma flexionar antes de pular),
-  e a flexão ao aterrissar não conta como agachar.
+## Automatic tuning
 
-O botão **Ritmo** (Calminho/Rapidinho) só muda a velocidade e o tamanho do caminho.
+There is no slider: detection tunes itself.
+- During calibration it measures the camera noise while still, the size of the 2 sample jumps and the crouch depth.
+  The jump threshold is 40% of the typical jump and the crouch threshold 50% of the typical crouch (never below the noise).
+- During the game, every detected jump and crouch updates those measurements, the reference position
+  follows the person while they stand still and the scale follows them moving closer or farther.
+- The signal is the average offset of the shoulders and nose, for stability.
+- A jump also counts as a quick rise from a small crouch (kids tend to bend before jumping),
+  and bending on landing doesn't count as a crouch.
 
-## Se ainda não pegar direito
+The **pace** button (*Calminho*/*Rapidinho*) only changes the speed and the length of the path.
 
-Aperte **L** durante o jogo: baixa um arquivo `umbrina-log-….json` em Downloads com os últimos ~60 s do sinal
-(posição, limiares, quando detectou). Mande esse arquivo que dá pra ver exatamente o que aconteceu.
-O painel da câmera (`D`) mostra as linhas de pulo/abaixar e os valores aprendidos.
+## If it still doesn't pick you up well
 
-## Estrutura
+Press **L** during the game: it downloads an `umbrina-log-….json` file to Downloads with the last ~60 s of the signal
+(position, thresholds, when it detected). Send that file and it shows exactly what happened.
+The camera panel (`D`) shows the jump/crouch lines and the learned values.
+
+## Structure
 
 ```
-index.html        página, HUD e telas
-src/main.js       menu, câmera/teclado, 1 ou 2 jogadores, HUD, log de debug
-src/pose.js       câmera + MediaPipe Pose Landmarker (até 2 pessoas) + desenho do esqueleto
-src/pose-worker.js  roda o MediaPipe num Worker, pra não travar o jogo ao carregar nem a cada quadro
-src/gestures.js   controle pelo corpo: pulo/agachar com calibração e ajuste automático (sem DOM)
-src/audio.js      música e efeitos com Web Audio
-src/game.js       cena Three.js: céu do entardecer à noite, farol, sombras (com pose), poças, morcegos, vaga-lumes
-src/style.css     estilos
-src/assets.js     lista das imagens opcionais da pasta assets/
-assets/           imagens opcionais (ver AGENTS.md)
+index.html          page, HUD and screens
+src/main.js         menu, camera/keyboard, 1 or 2 players, HUD, debug log
+src/pose.js         camera + MediaPipe Pose Landmarker (up to 2 people) + skeleton drawing
+src/pose-worker.js  runs MediaPipe in a Worker, so the game doesn't freeze while loading or on each frame
+src/gestures.js     body control: jump/crouch with calibration and automatic tuning (no DOM)
+src/audio.js        music and sound effects with Web Audio
+src/game.js         Three.js scene: sky from sunset to night, lighthouse, posed shadows, puddles, bats, fireflies
+src/style.css       styles
+src/assets.js       list of optional images in assets/
+assets/             optional images (see AGENTS.md)
 ```
 
-Por padrão, todo o visual é feito com formas do Three.js e texturas desenhadas em canvas. Pra deixar mais
-bonito com imagens (geradas no ChatGPT, por exemplo), é só colocar os arquivos em `assets/` com os nomes certos:
-veja a seção **Imagens** do **[AGENTS.md](AGENTS.md)**, que tem os nomes, tamanhos e os prompts de cada imagem.
+By default, all visuals are made from Three.js shapes and textures drawn on canvas. To make it prettier with images
+(generated with ChatGPT, for example), just put the files in `assets/` with the right names:
+see the **Images** section of **[AGENTS.md](AGENTS.md)**, which has the names, sizes and prompts for each image.

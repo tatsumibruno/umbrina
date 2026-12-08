@@ -1,34 +1,35 @@
-// Umbrina · liga câmera (corpo) e teclado ao jogo.
+// Umbrina · wires the camera (body) and keyboard to the game.
+// Everything the child reads on screen stays in Brazilian Portuguese on purpose.
 import { Game } from './game.js';
 import { GestureDetector, measure } from './gestures.js';
 import { Sound } from './audio.js';
 import { loadAssets } from './assets.js';
 
 const $ = (id) => document.getElementById(id);
-// imagens opcionais da pasta assets/ (o que faltar usa o visual desenhado em código)
+// optional images from assets/ (anything missing uses the visuals drawn in code)
 const assets = await loadAssets();
 if (assets.logo) $('menu').querySelector('h1').innerHTML = `<img src="${assets.logo.url}" alt="Umbrina" class="logo">`;
 const game = new Game($('game'), assets);
-window.game = game; // útil pra debug no console
+window.game = game; // handy for debugging in the console
 const sound = new Sound();
 
-let pose = null;            // PoseTracker (carregado só se usar câmera)
+let pose = null;            // PoseTracker (loaded only when the camera is used)
 let mode = 'menu';          // menu | calibrating | playing | win
 let useCamera = false;
 let players = +(localStorage.getItem('players') || 1);
-let detectors = [];         // um por jogador (câmera)
+let detectors = [];         // one per player (camera)
 const keys = { crouch: false };
 let gestureCrouch = [false, false];
-let playerPoses = [];       // landmarks de cada jogador (pra sombra imitar)
+let playerPoses = [];       // each player's landmarks (for the shadow to mirror)
 let together = false;
-let showThumb = localStorage.getItem('camThumb') === '1'; // miniatura da câmera (desligada por padrão)
+let showThumb = localStorage.getItem('camThumb') === '1'; // camera thumbnail (off by default)
 
 function makeDetectors() {
   detectors = Array.from({ length: players }, () => new GestureDetector());
   gestureCrouch = [false, false];
 }
 
-// ---------- telas / HUD ----------
+// ---------- screens / HUD ----------
 const show = (id) => ['menu', 'calib', 'over'].forEach((p) => $(p).classList.toggle('hidden', p !== id));
 let flashT = 0;
 function flash(text, color) {
@@ -58,7 +59,7 @@ function startRun() {
   sound.startMusic();
 }
 
-// ---------- teclado ----------
+// ---------- keyboard ----------
 addEventListener('pointerdown', () => sound.unlock());
 function syncMute() {
   const b = $('btnSound');
@@ -83,7 +84,7 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => { if (e.code === 'ArrowDown') keys.crouch = false; });
 
-/** i = jogador (null = todos). */
+/** i = player (null = everyone). */
 function doJump(i, src) {
   if (mode === 'win') { if (performance.now() - overAt > 2000) startRun(); return; }
   if (mode !== 'playing') return;
@@ -91,7 +92,7 @@ function doJump(i, src) {
   flash(game.together ? '⬆⬆ SUPERPULO!' : `⬆ PULO${src ? ' (' + src + ')' : ''}`, '#86efac');
 }
 
-// ---------- câmera ----------
+// ---------- camera ----------
 async function startCamera() {
   busy('Abrindo a câmera…');
   try {
@@ -121,7 +122,7 @@ function beginCalibration() {
   show('calib');
 }
 
-/** Escolhe as pessoas: 1 jogador = a mais perto (ombros maiores); 2 = as duas mais perto, da esquerda pra direita. */
+/** Picks the people: 1 player = the closest one (widest shoulders); 2 = the two closest, left to right. */
 function pickPlayers(list, n) {
   const size = (lm) => Math.abs(lm[11].x - lm[12].x);
   const chosen = list.slice().sort((a, b) => size(b) - size(a)).slice(0, n);
@@ -154,7 +155,10 @@ function backToMenu() {
 function setChoice(cls, attr, value) {
   document.querySelectorAll('.' + cls).forEach((b) => b.classList.toggle('active', b.dataset[attr] === String(value)));
 }
-let playerMode = localStorage.getItem('playerMode') || 'crianca';
+// older versions saved the pace as 'crianca' / 'adulto'
+const LEGACY_PACE = { crianca: 'calm', adulto: 'fast' };
+let playerMode = localStorage.getItem('playerMode') || 'calm';
+playerMode = LEGACY_PACE[playerMode] || playerMode;
 function setMode(m) { playerMode = m; localStorage.setItem('playerMode', m); game.setDifficulty(m); setChoice('mode', 'mode', m); }
 function setPlayers(n) {
   players = n; localStorage.setItem('players', n);
@@ -170,7 +174,7 @@ document.querySelectorAll('.plr').forEach((b) => (b.onclick = () => setPlayers(+
 setMode(playerMode);
 setPlayers(players);
 
-// ---------- log de debug (tecla L) ----------
+// ---------- debug log (L key) ----------
 function downloadLog() {
   const data = {
     when: new Date().toISOString(),
@@ -186,7 +190,7 @@ function downloadLog() {
   flash('📄 log salvo em Downloads', '#93c5fd');
 }
 
-// ---------- loop principal ----------
+// ---------- main loop ----------
 const dctx = $('debugCanvas').getContext('2d');
 const tctx = $('camThumb').getContext('2d');
 let last = performance.now();
@@ -197,7 +201,7 @@ function loop(now) {
 
   if (camOn && pose.tick(now)) {
     playerPoses = pickPlayers(pose.landmarksList, players);
-    // com 2 jogadores e só 1 pessoa na imagem, não sabemos quem é quem: usa pela posição
+    // with 2 players and only 1 person in the picture we can't tell who is who: go by position
     if (players === 2 && playerPoses.length === 1) {
       const cx = 1 - (playerPoses[0][11].x + playerPoses[0][12].x) / 2;
       playerPoses = cx < 0.5 ? [playerPoses[0], null] : [null, playerPoses[0]];
@@ -214,7 +218,7 @@ function loop(now) {
     });
     if (mode === 'calibrating' && allCalibrated && anyJustCalibrated) startRun();
 
-    // juntos? (2 jogadores perto um do outro → mãos dadas + superpulo)
+    // together? (2 players close to each other → holding hands + superjump)
     if (players === 2 && playerPoses[0] && playerPoses[1]) {
       const c = (lm) => ({ x: (lm[11].x + lm[12].x) / 2 * pose.aspect, w: Math.abs(lm[11].x - lm[12].x) * pose.aspect });
       const a = c(playerPoses[0]), b = c(playerPoses[1]);
@@ -237,7 +241,7 @@ function loop(now) {
   } else if (!camOn) { together = false; playerPoses = []; }
   game.together = together && mode === 'playing';
 
-  // poses na ordem dos jogadores (J1, J2), pra desenhar
+  // poses in player order (P1, P2), for drawing
   const drawOpts = { poses: playerPoses.slice(0, players), detectors };
   const thumbOn = showThumb && camOn && mode !== 'menu';
   $('camThumb').classList.toggle('hidden', !thumbOn);
@@ -249,15 +253,15 @@ function loop(now) {
   if (pose && camOn && !$('debug').classList.contains('hidden')) {
     pose.draw(dctx, drawOpts);
     $('debugInfo').textContent = detectors.map((d, i) =>
-      `J${i + 1}: ${d.lost ? '— sem pessoa —' : gestureCrouch[i] ? 'ABAIXADO' : 'EM PÉ'}\n${d.debugText()}`).join('\n') +
-      `\npose: ${pose.fps.toFixed(0)} fps · ${pose.delegate}` + (players === 2 ? ` · juntos: ${together ? 'sim' : 'não'}` : '');
+      `P${i + 1}: ${d.lost ? '— nobody —' : gestureCrouch[i] ? 'CROUCHED' : 'STANDING'}\n${d.debugText()}`).join('\n') +
+      `\npose: ${pose.fps.toFixed(0)} fps · ${pose.delegate}` + (players === 2 ? ` · together: ${together ? 'yes' : 'no'}` : '');
   }
 
-  // entradas por jogador
+  // inputs per player
   const shared = keys.crouch;
   const inputs = Array.from({ length: players }, (_, i) => ({ crouch: shared || (camOn && gestureCrouch[i]) }));
 
-  // ação na tela
+  // on-screen action
   if (mode === 'playing') {
     const anyCrouch = inputs.some((x) => x.crouch);
     $('action').textContent = anyCrouch ? '⬇ ABAIXADO' : (now - flashT < 600 ? $('action').textContent : '');
@@ -266,7 +270,7 @@ function loop(now) {
   $('action').style.visibility = mode === 'playing' && $('action').textContent ? 'visible' : 'hidden';
   $('together').classList.toggle('hidden', !game.together);
 
-  // dica do próximo obstáculo
+  // hint for the next obstacle
   const nx = mode === 'playing' ? game.nextObstacle() : null;
   const hint = $('hint');
   if (nx && nx.dist < 28) {
@@ -275,7 +279,7 @@ function loop(now) {
     hint.style.opacity = 1;
   } else hint.style.opacity = 0;
 
-  // progresso até o farol
+  // progress to the lighthouse
   const inGame = mode === 'playing' || mode === 'win';
   $('hud').classList.toggle('hidden', !inGame);
   $('progMarker').style.left = `${game.progress * 100}%`;

@@ -1,13 +1,13 @@
-// Roda o MediaPipe Pose Landmarker fora da página principal (num Worker),
-// pra carregar o modelo e analisar cada quadro sem travar o jogo.
-// Tudo continua 100% local: o quadro da câmera só passa da página para este worker.
+// Runs the MediaPipe Pose Landmarker off the main page (in a Worker), so loading
+// the model and analysing each frame never freezes the game.
+// Everything stays 100% local: camera frames only travel from the page to this worker.
 /* global importScripts, self */
 
 const BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0';
 const MODEL_URL =
   'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
 
-// versão "clássica" do pacote: cria a variável global Vision
+// "classic" build of the package: creates the global Vision variable
 importScripts(`${BASE}/vision_bundle.js`);
 const { FilesetResolver, PoseLandmarker } = self.Vision;
 
@@ -19,7 +19,7 @@ async function init() {
   const make = (delegate) => PoseLandmarker.createFromOptions(fileset, {
     baseOptions: { modelAssetPath: MODEL_URL, delegate },
     runningMode: 'VIDEO',
-    numPoses: 2, // detecta até 2; o jogo usa quantas precisar
+    numPoses: 2, // detects up to 2; the game uses as many as it needs
     minPoseDetectionConfidence: 0.5,
     minPosePresenceConfidence: 0.5,
     minTrackingConfidence: 0.5,
@@ -28,11 +28,11 @@ async function init() {
   try {
     landmarker = await make('GPU');
   } catch (e) {
-    console.warn('[Umbrina] GPU falhou no worker, usando CPU', e);
+    console.warn('[Umbrina] GPU failed in the worker, using CPU', e);
     landmarker = await make('CPU');
     delegate = 'CPU';
   }
-  // a primeira análise é a mais lenta (prepara a GPU): faz aqui, antes do jogo começar
+  // the first detection is the slowest (it warms up the GPU): do it here, before the game starts
   const warm = new OffscreenCanvas(64, 48);
   warm.getContext('2d').fillRect(0, 0, 64, 48);
   detect(warm);
@@ -40,7 +40,7 @@ async function init() {
 }
 
 function detect(image) {
-  const t = Math.max(performance.now(), lastT + 1); // o MediaPipe exige tempo sempre crescente
+  const t = Math.max(performance.now(), lastT + 1); // MediaPipe requires strictly increasing timestamps
   lastT = t;
   return landmarker.detectForVideo(image, t);
 }
@@ -58,7 +58,7 @@ self.onmessage = async ({ data }) => {
     try {
       landmarks = detect(data.bitmap).landmarks || [];
     } catch (e) {
-      console.warn('[Umbrina] falha ao analisar quadro', e);
+      console.warn('[Umbrina] failed to analyse frame', e);
     }
     data.bitmap.close();
     self.postMessage({ type: 'result', landmarks });
