@@ -14,10 +14,9 @@ nem por mão: foram removidos de propósito, não traga de volta.
 - **Site estático puro.** HTML + ES modules + CSS, sem build, sem bundler, sem `package.json`, sem framework.
   Dependências só por CDN (`importmap` no `index.html` para `three`; MediaPipe importado por URL em `src/pose.js`).
   Fixe a versão nas URLs de CDN.
-- **Sem servidor local e sem Python.** O jogo roda só pelo GitHub Pages:
-  https://tatsumibruno.github.io/sombrinha/ (branch `main`, pasta raiz, HTTPS, que a câmera exige).
-  Publicar = commit e push no `main`; o deploy leva cerca de um minuto. Não adicione instruções de
-  `python -m http.server`, `npx serve` etc.
+- **Publicação:** o jogo roda pelo GitHub Pages: https://tatsumibruno.github.io/sombrinha/
+  (branch `main`, pasta raiz, HTTPS, que a câmera exige). Publicar = commit e push no `main`;
+  o deploy leva cerca de um minuto.
 - **Caminhos relativos** (`src/...`, `assets/...`), porque o site é servido em `/sombrinha/`, não na raiz do domínio.
 - O arquivo `.nojekyll` precisa continuar na raiz.
 - **Idioma:** textos do jogo, comentários, documentação e mensagens de commit em português do Brasil,
