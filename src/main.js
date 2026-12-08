@@ -1,9 +1,7 @@
-// Sombrinha · liga câmera/voz/teclado ao jogo.
+// Sombrinha · liga câmera (corpo) e teclado ao jogo.
 import { Game } from './game.js';
 import { GestureDetector, measure } from './gestures.js';
-import { HandDetector, measureHands } from './hands.js';
 import { Sound } from './audio.js';
-import { VoiceControl, SoundTrigger } from './voice.js';
 import { loadAssets } from './assets.js';
 
 const $ = (id) => document.getElementById(id);
@@ -18,16 +16,14 @@ let pose = null;            // PoseTracker (carregado só se usar câmera)
 let mode = 'menu';          // menu | calibrating | playing | win
 let useCamera = false;
 let players = +(localStorage.getItem('players') || 1);
-let control = localStorage.getItem('control') || 'corpo'; // corpo | mao | voz
 let detectors = [];         // um por jogador (câmera)
-const measurers = { corpo: measure, mao: measureHands };
 const keys = { crouch: false };
 let gestureCrouch = [false, false];
 let playerPoses = [];       // landmarks de cada jogador (pra sombra imitar)
 let together = false;
 
 function makeDetectors() {
-  detectors = Array.from({ length: players }, () => (control === 'mao' ? new HandDetector() : new GestureDetector()));
+  detectors = Array.from({ length: players }, () => new GestureDetector());
   gestureCrouch = [false, false];
 }
 
@@ -89,52 +85,6 @@ function doJump(i, src) {
   flash(game.together ? '⬆⬆ SUPERPULO!' : `⬆ PULO${src ? ' (' + src + ')' : ''}`, '#86efac');
 }
 
-// ---------- voz ----------
-// Palavras ("pula"/"abaixa") + SOM pelo microfone (curto = pula, longo = abaixa),
-// que funciona mesmo quando o reconhecedor não entende a voz da criança.
-const VOICE_CROUCH_MS = 1200;
-let voiceCrouchUntil = 0;
-let soundCrouch = false;
-let voiceHeardAt = 0;
-let lastVoiceJump = 0;
-let voiceWarn = '';
-function voiceJump(src) {
-  const now = performance.now();
-  voiceHeardAt = now;
-  if (now - lastVoiceJump < 450) return; // palavra + som do mesmo "pula" contam uma vez só
-  lastVoiceJump = now;
-  voiceCrouchUntil = 0;
-  doJump(null, src);
-}
-const voice = new VoiceControl((cmd) => {
-  if (cmd === 'jump') voiceJump('voz');
-  else { voiceHeardAt = performance.now(); voiceCrouchUntil = performance.now() + VOICE_CROUCH_MS; }
-});
-const mic = new SoundTrigger((ev) => {
-  if (ev.jump && performance.now() > sound.sfxUntil) voiceJump('som'); // ignora os efeitos do próprio jogo
-  soundCrouch = ev.crouch;
-});
-
-async function startVoice() {
-  busy('Ligando o microfone…');
-  voiceWarn = '';
-  try {
-    if (!mic.active) await mic.start();
-  } catch (e) {
-    console.error(e);
-    $('err').textContent = 'Não consegui usar o microfone: ' + (e.message || e) + '. Confira a permissão do navegador.';
-    busy(null);
-    return;
-  }
-  if (VoiceControl.supported() && !voice.active) {
-    try { await voice.start(); } catch (e) { console.warn(e); voiceWarn = 'só som (' + (e.message || e) + ')'; }
-  } else if (!VoiceControl.supported()) voiceWarn = 'só som (navegador sem reconhecimento de fala)';
-  sound.unlock();
-  sound.setMusicLevel(0); // sem música no modo voz: o microfone ouviria a batida como comando
-  busy(null);
-  startRun();
-}
-
 // ---------- câmera ----------
 async function startCamera() {
   busy('Abrindo a câmera…');
@@ -180,14 +130,11 @@ function busy(text) {
   syncStartButton(text);
 }
 function syncStartButton(text) {
-  $('btnStart').textContent = text || (control === 'voz' ? 'Jogar com a voz 🎤' : 'Jogar com a câmera 📷');
-  $('howto').innerHTML = {
-    corpo: 'Fique a uns 2 m da câmera. <b>Pule</b> de verdade pras poças e <b>agache</b> pros morcegos. Sua sombra imita você!',
-    mao: 'Mão na frente do peito. <b>Erga a mão</b> acima da cabeça pra pular e <b>solte o braço</b> pra baixo pra abaixar.',
-    voz: 'Fale <b>"PULA!"</b> curtinho pra pular e <b>"abaaaaixa"</b> comprido pra abaixar. Fone de ouvido ajuda.',
-  }[control] + (players === 2 && control !== 'voz' ? '<br>Dois jogadores: fiquem lado a lado. <b>Pertinho um do outro</b>, as sombras dão as mãos e ganham superpulo!' : '');
+  $('btnStart').textContent = text || 'Jogar com a câmera 📷';
+  $('howto').innerHTML = 'Fique a uns 2 m da câmera. <b>Pule</b> de verdade pras poças e <b>agache</b> pros morcegos. Sua sombra imita você!' +
+    (players === 2 ? '<br>Dois jogadores: fiquem lado a lado. <b>Pertinho um do outro</b>, as sombras dão as mãos e ganham superpulo!' : '');
 }
-$('btnStart').onclick = () => (control === 'voz' ? startVoice() : startCamera());
+$('btnStart').onclick = () => startCamera();
 $('btnKeys').onclick = () => { useCamera = false; startRun(); };
 $('btnAgain').onclick = () => startRun();
 $('btnMenu').onclick = () => backToMenu();
@@ -209,19 +156,10 @@ function setPlayers(n) {
   if (pose) pose.numPoses = n;
   syncStartButton();
 }
-function setControl(c) {
-  control = c; localStorage.setItem('control', c);
-  if (c !== 'voz' && (voice.active || mic.active)) { voice.stop(); mic.stop(); sound.setMusicLevel(0.35); }
-  setChoice('ctrl', 'ctrl', c);
-  syncStartButton();
-  if (useCamera && c !== 'voz' && mode !== 'menu') beginCalibration();
-}
 document.querySelectorAll('.mode').forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
 document.querySelectorAll('.plr').forEach((b) => (b.onclick = () => setPlayers(+b.dataset.plr)));
-document.querySelectorAll('.ctrl').forEach((b) => (b.onclick = () => setControl(b.dataset.ctrl)));
 setMode(playerMode);
 setPlayers(players);
-setControl(control);
 
 // ---------- log de debug (tecla L) ----------
 function downloadLog() {
@@ -229,10 +167,8 @@ function downloadLog() {
     when: new Date().toISOString(),
     userAgent: navigator.userAgent,
     video: pose ? { w: pose.video.videoWidth, h: pose.video.videoHeight, fps: pose.fps, delegate: pose.delegate } : null,
-    control, players,
-    detectors: control === 'voz' ? null : detectors.map((d) => ({ text: d.debugText(), frames: d.log })),
-    voice: control === 'voz' ? { local: voice.local, active: voice.active, error: voice.error, warn: voiceWarn,
-      history: voice.history, floorDb: mic.gate.floor, thresholdDb: mic.gate.threshold } : undefined,
+    players,
+    detectors: detectors.map((d) => ({ text: d.debugText(), frames: d.log })),
   };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
@@ -247,7 +183,7 @@ let last = performance.now();
 
 function loop(now) {
   const dt = (now - last) / 1000; last = now;
-  const camOn = useCamera && pose && control !== 'voz';
+  const camOn = useCamera && pose;
 
   if (camOn && pose.tick(now)) {
     playerPoses = pickPlayers(pose.landmarksList, players);
@@ -259,12 +195,12 @@ function loop(now) {
     let allCalibrated = true, anyJustCalibrated = false;
     detectors.forEach((d, i) => {
       const lm = playerPoses[i] || null;
-      const m = measurers[control](lm, pose.aspect, d.opts.minVisibility);
+      const m = measure(lm, pose.aspect, d.opts.minVisibility);
       const ev = d.update(m, now);
       gestureCrouch[i] = ev.crouch;
       if (ev.calibrated) anyJustCalibrated = true;
       if (!d.ready) allCalibrated = false;
-      if (ev.jump) doJump(players === 1 ? null : i, control === 'mao' ? 'mão' : '');
+      if (ev.jump) doJump(players === 1 ? null : i, '');
     });
     if (mode === 'calibrating' && allCalibrated && anyJustCalibrated) startRun();
 
@@ -282,7 +218,7 @@ function loop(now) {
       const prog = detectors.reduce((s, d) => s + d.calibrationProgress(now), 0) / detectors.length;
       const step = Math.min(3, Math.floor(d0.calibrationProgress(now) * 3) + 1);
       $('calibStep').textContent = (players === 2 ? `Jogador ${idx + 1} · ` : '') +
-        (control === 'mao' ? 'Controle pela mão' : `Preparando · passo ${step} de 3`);
+        `Preparando · passo ${step} de 3`;
       $('calibBar').style.width = `${prog * 100}%`;
       $('calibMsg').textContent = d0.lost
         ? (players === 2 ? 'Preciso ver as duas crianças, lado a lado.' : 'Não estou te vendo. Afaste-se até a cabeça e os ombros aparecerem.')
@@ -299,8 +235,7 @@ function loop(now) {
   }
 
   // entradas por jogador
-  const voiceOn = control === 'voz' && mic.active;
-  const shared = keys.crouch || (voiceOn && (soundCrouch || now < voiceCrouchUntil));
+  const shared = keys.crouch;
   const inputs = Array.from({ length: players }, (_, i) => ({ crouch: shared || (camOn && gestureCrouch[i]) }));
 
   // ação na tela
@@ -312,20 +247,6 @@ function loop(now) {
   $('action').style.visibility = mode === 'playing' && $('action').textContent ? 'visible' : 'hidden';
   $('together').classList.toggle('hidden', !game.together);
 
-  // voz: indicador + medidor do microfone
-  const vh = $('voiceHud');
-  vh.classList.toggle('hidden', !voiceOn);
-  $('micMeter').classList.toggle('hidden', !voiceOn);
-  if (voiceOn) {
-    vh.classList.toggle('heard', now - voiceHeardAt < 800);
-    const recent = voice.history.slice(-3).map((h) => (h.cmd ? '✓ ' : '· ') + h.alts[0]).join('   ');
-    const words = voice.active ? `palavras: “${voice.lastText.slice(-25)}”` + (recent ? `   |   ${recent}` : '') : (voiceWarn || 'palavras desligadas');
-    vh.textContent = `🎤 ${words}` + (voice.error && voice.error !== 'no-speech' ? ` · erro: ${voice.error}` : '');
-    $('micFill').style.width = `${mic.level * 100}%`;
-    $('micFill').style.background = soundCrouch ? '#f59e0b' : mic.gate.on ? '#4ade80' : '#93c5fd';
-    $('micTh').style.left = `${mic.thresholdLevel * 100}%`;
-  }
-
   // dica do próximo obstáculo
   const nx = mode === 'playing' ? game.nextObstacle() : null;
   const hint = $('hint');
@@ -334,18 +255,6 @@ function loop(now) {
     hint.style.color = nx.type === 'low' ? '#7dd3fc' : '#d8b4fe';
     hint.style.opacity = 1;
   } else hint.style.opacity = 0;
-
-  // medidores da mão (um por jogador)
-  ['gauge', 'gauge2'].forEach((id, i) => {
-    const d = detectors[i];
-    const on = camOn && control === 'mao' && d && d.last && mode !== 'menu';
-    $(id).classList.toggle('hidden', !on);
-    if (on) {
-      const pct = Math.max(0, Math.min(1, (d.level + 0.5) / 2));
-      $(id).querySelector('.hand').style.bottom = `calc(${pct * 100}% - 16px)`;
-      $(id).dataset.zone = d.zone;
-    }
-  });
 
   // progresso até o farol
   const inGame = mode === 'playing' || mode === 'win';

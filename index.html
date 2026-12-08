@@ -28,20 +28,6 @@
   <div id="action"></div>
   <button id="btnSound" title="Som (M)">🔊</button>
 
-  <div id="voiceHud" class="hidden"></div>
-  <!-- medidor do microfone: barra = volume, risco branco = limiar (se ajusta ao ruído) -->
-  <div id="micMeter" class="hidden"><div id="micFill"></div><div id="micTh"></div>
-    <span>curto = pula · longo = abaixa</span></div>
-  <!-- medidores da mão (jogador 1 à esquerda, jogador 2 à direita) -->
-  <div id="gauge" class="gauge hidden">
-    <div class="band up">PULA</div><div class="band mid"></div><div class="band down">ABAIXA</div>
-    <div class="hand">✋</div>
-  </div>
-  <div id="gauge2" class="gauge right hidden">
-    <div class="band up">PULA</div><div class="band mid"></div><div class="band down">ABAIXA</div>
-    <div class="hand">✋</div>
-  </div>
-
   <!-- Painel de debug da câmera (tecla D) -->
   <div id="debug" class="hidden">
     <canvas id="debugCanvas" width="320" height="240"></canvas>
@@ -63,11 +49,6 @@
           <button class="plr" data-plr="1">👤 1 criança</button>
           <button class="plr" data-plr="2">👥 2 crianças</button>
         </div>
-        <div class="row"><span>Como joga</span>
-          <button class="ctrl" data-ctrl="corpo">🧍 Corpo</button>
-          <button class="ctrl" data-ctrl="mao">✋ Mão</button>
-          <button class="ctrl" data-ctrl="voz">🎤 Voz</button>
-        </div>
         <div class="row"><span>Ritmo</span>
           <button class="mode" data-mode="crianca">🐢 Calminho</button>
           <button class="mode" data-mode="adulto">🐇 Rapidinho</button>
@@ -77,7 +58,7 @@
       <p id="howto" class="small"></p>
       <button id="btnStart" class="big">Jogar com a câmera 📷</button>
       <button id="btnKeys" class="secondary">Jogar com o teclado</button>
-      <p class="small dim">Teclado: <kbd>Espaço</kbd> pula · segure <kbd>↓</kbd> abaixa. A imagem da câmera é processada só no seu computador. No modo voz, as palavras passam pelo serviço de voz do navegador.</p>
+      <p class="small dim">Teclado: <kbd>Espaço</kbd> pula · segure <kbd>↓</kbd> abaixa. A imagem da câmera é processada só no seu computador.</p>
       <p id="err" class="err"></p>
     </div>
 
