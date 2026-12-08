@@ -1,10 +1,8 @@
 // Câmera + MediaPipe Pose Landmarker (roda 100% local no navegador).
-import {
-  FilesetResolver,
-  PoseLandmarker,
-} from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs';
+// O MediaPipe roda num Worker (src/pose-worker.js) pra não travar o jogo ao carregar nem a cada quadro.
+// Se o navegador não conseguir rodar o worker, cai pro modo antigo, na própria página.
 
-const WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm';
+const BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0';
 const MODEL_URL =
   'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task';
 
@@ -14,17 +12,23 @@ const CONNECTIONS = [
   [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28],
 ];
 
+// espera a página desenhar um quadro (pra mensagem "Abrindo a câmera…" aparecer antes de trabalho pesado)
+const nextPaint = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+
 export class PoseTracker {
   constructor(video, numPoses = 1) {
     this.video = video;
     this.numPoses = numPoses;
-    this.landmarker = null;
+    this.worker = null;
+    this.landmarker = null;     // só no modo sem worker
     this.landmarks = null;      // jogador 1
     this.landmarksList = [];    // todos, do lado esquerdo da tela pro direito
     this.lastVideoTime = -1;
     this.fps = 0;
     this._frames = 0;
     this._fpsT = performance.now();
+    this._busy = false;         // esperando resposta do worker
+    this._fresh = false;        // chegou resultado novo desde o último tick
     this.delegate = '';
   }
 
@@ -35,8 +39,44 @@ export class PoseTracker {
     });
     this.video.srcObject = stream;
     await this.video.play();
+    await nextPaint();
+    try {
+      await this._startWorker();
+    } catch (e) {
+      console.warn('[Sombrinha] worker de pose falhou, rodando na página', e);
+      if (this.worker) this.worker.terminate();
+      this.worker = null;
+      await nextPaint();
+      await this._startInPage();
+    }
+  }
 
-    const fileset = await FilesetResolver.forVisionTasks(WASM_URL);
+  _startWorker() {
+    return new Promise((resolve, reject) => {
+      const w = new Worker(new URL('./pose-worker.js', import.meta.url));
+      this.worker = w;
+      const timer = setTimeout(() => reject(new Error('worker demorou demais')), 60000);
+      w.onerror = (e) => { clearTimeout(timer); reject(new Error(e.message || 'erro no worker')); };
+      w.onmessage = ({ data }) => {
+        if (data.type === 'ready') {
+          clearTimeout(timer);
+          this.delegate = data.delegate;
+          resolve();
+        } else if (data.type === 'error') {
+          clearTimeout(timer);
+          reject(new Error(data.message));
+        } else if (data.type === 'result') {
+          this._busy = false;
+          this._setResult(data.landmarks);
+        }
+      };
+      w.postMessage({ type: 'init' });
+    });
+  }
+
+  async _startInPage() {
+    const { FilesetResolver, PoseLandmarker } = await import(`${BASE}/vision_bundle.mjs`);
+    const fileset = await FilesetResolver.forVisionTasks(`${BASE}/wasm`);
     const make = (delegate) => PoseLandmarker.createFromOptions(fileset, {
       baseOptions: { modelAssetPath: MODEL_URL, delegate },
       runningMode: 'VIDEO',
@@ -59,23 +99,38 @@ export class PoseTracker {
     return (this.video.videoWidth || 4) / (this.video.videoHeight || 3);
   }
 
-  /** Roda a inferência se houver frame novo. Retorna true se atualizou. */
-  tick(now) {
-    if (!this.landmarker || this.video.readyState < 2) return false;
-    if (this.video.currentTime === this.lastVideoTime) return false;
-    this.lastVideoTime = this.video.currentTime;
-    const res = this.landmarker.detectForVideo(this.video, now);
+  _setResult(list) {
     // ordena pela posição na tela (espelhada): jogador 1 = quem está à esquerda
     const cx = (lm) => 1 - (lm[11].x + lm[12].x) / 2;
-    this.landmarksList = (res.landmarks || []).slice().sort((a, b) => cx(a) - cx(b));
+    this.landmarksList = (list || []).slice().sort((a, b) => cx(a) - cx(b));
     this.landmarks = this.landmarksList[0] || null;
+    this._fresh = true;
     this._frames++;
+    const now = performance.now();
     if (now - this._fpsT > 1000) {
       this.fps = (this._frames * 1000) / (now - this._fpsT);
       this._frames = 0;
       this._fpsT = now;
     }
-    return true;
+  }
+
+  /** Manda o quadro novo pra análise e diz se chegou resultado novo desde a última vez. */
+  tick(now) {
+    if (this.video.readyState >= 2 && this.video.currentTime !== this.lastVideoTime) {
+      if (this.worker && !this._busy) {
+        this.lastVideoTime = this.video.currentTime;
+        this._busy = true;
+        createImageBitmap(this.video)
+          .then((bitmap) => this.worker.postMessage({ type: 'frame', bitmap }, [bitmap]))
+          .catch(() => { this._busy = false; });
+      } else if (this.landmarker) {
+        this.lastVideoTime = this.video.currentTime;
+        this._setResult(this.landmarker.detectForVideo(this.video, now).landmarks);
+      }
+    }
+    const fresh = this._fresh;
+    this._fresh = false;
+    return fresh;
   }
 
   /**

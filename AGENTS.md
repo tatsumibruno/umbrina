@@ -12,7 +12,7 @@ nem por mão: foram removidos de propósito, não traga de volta.
 ## Regras do projeto
 
 - **Site estático puro.** HTML + ES modules + CSS, sem build, sem bundler, sem `package.json`, sem framework.
-  Dependências só por CDN (`importmap` no `index.html` para `three`; MediaPipe importado por URL em `src/pose.js`).
+  Dependências só por CDN (`importmap` no `index.html` para `three`; MediaPipe importado por URL em `src/pose-worker.js` e `src/pose.js`).
   Fixe a versão nas URLs de CDN.
 - **Publicação:** o jogo roda pelo GitHub Pages: https://tatsumibruno.github.io/sombrinha/
   (branch `main`, pasta raiz, HTTPS, que a câmera exige). Publicar = commit e push no `main`;
@@ -31,6 +31,7 @@ index.html        página, HUD, telas (menu, calibração, final) e importmap
 src/main.js       liga tudo: menu, câmera/teclado, 1 ou 2 jogadores, HUD, log de debug, loop principal
 src/game.js       cena Three.js: céu, farol, sombras com pose, obstáculos, vaga-lumes, dificuldade (CFG, DIFFICULTY)
 src/pose.js       câmera + MediaPipe Pose Landmarker (até 2 pessoas) + desenho do esqueleto no debug
+src/pose-worker.js  roda o MediaPipe num Worker, pra não travar o jogo ao carregar nem a cada quadro
 src/gestures.js   detecção de pulo/agachamento com calibração e ajuste automático (puro, sem DOM)
 src/audio.js      música e efeitos gerados com Web Audio (sem arquivos de áudio)
 src/assets.js     lista das imagens opcionais de assets/ (o que faltar usa o visual desenhado em código)

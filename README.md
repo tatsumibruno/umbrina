@@ -75,6 +75,7 @@ O painel da câmera (`D`) mostra as linhas de pulo/abaixar e os valores aprendid
 index.html        página, HUD e telas
 src/main.js       menu, câmera/teclado, 1 ou 2 jogadores, HUD, log de debug
 src/pose.js       câmera + MediaPipe Pose Landmarker (até 2 pessoas) + desenho do esqueleto
+src/pose-worker.js  roda o MediaPipe num Worker, pra não travar o jogo ao carregar nem a cada quadro
 src/gestures.js   controle pelo corpo: pulo/agachar com calibração e ajuste automático (sem DOM)
 src/audio.js      música e efeitos com Web Audio
 src/game.js       cena Three.js: céu do entardecer à noite, farol, sombras (com pose), poças, morcegos, vaga-lumes
