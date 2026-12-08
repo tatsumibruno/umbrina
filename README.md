@@ -1,4 +1,4 @@
-# 🌗 Umbrina
+<h1 align="center"><img src="assets/logo.png" alt="Umbrina" width="600"></h1>
 
 *What if your shadow came to life and ran off on an adventure?*
 
