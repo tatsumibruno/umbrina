@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Fredoka";
+  src: url("../assets/fonts/fredoka.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+}
+
 * { box-sizing: border-box; }
 :root {
   --ink: #2b2147;
@@ -5,7 +13,7 @@
   --sun: #ffb36b;
   --rose: #ff8fab;
   --lilac: #b39dff;
-  --font: ui-rounded, "SF Pro Rounded", "Nunito", "Quicksand", system-ui, -apple-system, sans-serif;
+  --font: "Fredoka", ui-rounded, system-ui, sans-serif;
 }
 html, body { margin: 0; height: 100%; overflow: hidden; font-family: var(--font); background: #1b1530; color: var(--cream); }
 #game { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
@@ -19,14 +27,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; font-family: var(--font)
 #track { position: relative; width: min(46vw, 420px); height: 10px; border-radius: 5px;
   background: linear-gradient(90deg, #ffd59e, #ff9f7a 45%, #7b5fb3 75%, #1d2050); }
 #progMarker { position: absolute; top: 50%; transform: translate(-50%, -50%); font-size: 22px; transition: left .2s linear; }
-#fireflies { font-size: 20px; font-weight: 800; min-width: 56px; }
+#fireflies { font-size: 20px; font-weight: 600; min-width: 56px; }
 
-#hint { position: fixed; top: 20%; left: 50%; transform: translateX(-50%); font-size: 44px; font-weight: 900;
+#hint { position: fixed; top: 20%; left: 50%; transform: translateX(-50%); font-size: 44px; font-weight: 700;
   text-shadow: 0 3px 0 #2b2147, 0 6px 14px #0007; pointer-events: none; transition: opacity .15s; letter-spacing: 1px; }
-#together { position: fixed; top: 30%; left: 50%; transform: translateX(-50%); font-size: 24px; font-weight: 900;
+#together { position: fixed; top: 30%; left: 50%; transform: translateX(-50%); font-size: 24px; font-weight: 700;
   color: #fde68a; text-shadow: 0 2px 0 #2b2147; animation: pulse 0.8s ease-in-out infinite alternate; }
 @keyframes pulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.08); } }
-#action { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); font-size: 22px; font-weight: 800;
+#action { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); font-size: 22px; font-weight: 600;
   background: #2b2147aa; padding: 6px 18px; border-radius: 999px; min-width: 140px; text-align: center; }
 #btnSound { position: fixed; right: 16px; bottom: 16px; z-index: 5; width: 58px; height: 58px; padding: 0; margin: 0;
   display: grid; place-items: center; background: #2b214799; backdrop-filter: blur(6px);
@@ -61,14 +69,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; font-family: var(--font)
 .panel h1 { margin: 0 0 6px; font-size: 52px; letter-spacing: 1px;
   background: linear-gradient(90deg, #ffd59e, #ff8fab, #b39dff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .panel h2 { margin: 6px 0 10px; font-size: 28px; }
-.panel h1 img.logo { max-width: 420px; max-height: 160px; display: block; margin: 0 auto; }
+.panel h1 img.logo { max-width: min(420px, 100%); max-height: 160px; display: block; margin: 0 auto; }
 .story { font-size: 17px; line-height: 1.45; opacity: .95; }
 .choices { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 8px; }
 .row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; }
 .row > span { width: 92px; text-align: right; font-size: 14px; opacity: .8; margin-right: 6px; }
 .row button { font-size: 15px; padding: 8px 14px; margin: 0; background: #ffffff1a; color: #fff; border: 2px solid transparent; }
 .row button.active { background: #ffd59e; color: var(--ink); border-color: #fff; }
-button { font: inherit; font-weight: 800; font-size: 18px; border: 0; border-radius: 999px; padding: 12px 24px; margin: 6px;
+button { font: inherit; font-weight: 600; font-size: 18px; border: 0; border-radius: 999px; padding: 12px 24px; margin: 6px;
   background: var(--sun); color: var(--ink); cursor: pointer; transition: transform .08s; }
 button:hover { transform: translateY(-1px); }
 button:disabled { opacity: .6; cursor: wait; }
@@ -82,3 +90,17 @@ kbd { background: #ffffff22; border-radius: 6px; padding: 1px 6px; font-size: 12
 #calibBar { height: 100%; width: 0; background: linear-gradient(90deg, #ffd59e, #ff8fab); transition: width .1s; }
 #starsRow { font-size: 48px; letter-spacing: 6px; animation: twinkle 1.2s ease-in-out infinite alternate; }
 @keyframes twinkle { from { filter: drop-shadow(0 0 4px #fde68a); } to { filter: drop-shadow(0 0 16px #fde68a); } }
+
+/* Use the same illustrations the child will see on the track. */
+.art { display: inline-block; vertical-align: middle; flex: none; background: center / contain no-repeat; }
+.story .illustrated { width: 2em; height: 1.5em; margin-inline: .15em; }
+#progress .illustrated, #fireflies .illustrated { width: 26px; height: 26px; }
+#fireflies, #starsRow { display: flex; align-items: center; justify-content: center; gap: 6px; }
+#starsRow .art { width: 48px; height: 48px; }
+#starsRow .art:not(.illustrated) { background-color: var(--sun); clip-path: polygon(50% 2%, 64% 32%, 98% 38%, 74% 61%, 80% 97%, 50% 81%, 20% 97%, 26% 61%, 2% 38%, 36% 32%); }
+#starsRow .unearned { filter: grayscale(1); opacity: .3; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.camera-option { display: inline-flex; align-items: center; gap: 8px; align-self: center; cursor: pointer; padding: 5px; }
+.camera-option input { width: 18px; height: 18px; accent-color: var(--sun); }
+.control-icon { width: 1.15em; height: 1.15em; vertical-align: -.2em; margin-right: .4em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.panel { max-height: calc(100dvh - 16px); overflow-y: auto; }

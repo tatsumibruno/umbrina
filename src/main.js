@@ -9,6 +9,13 @@ const $ = (id) => document.getElementById(id);
 // optional images from assets/ (anything missing uses the visuals drawn in code)
 const assets = await loadAssets();
 if (assets.logo) $('menu').querySelector('h1').innerHTML = `<img src="${assets.logo.url}" alt="Umbrina" class="logo">`;
+for (const icon of document.querySelectorAll('[data-art]')) {
+  const asset = assets[icon.dataset.art];
+  if (asset) {
+    icon.style.backgroundImage = `url("${asset.url}")`;
+    icon.classList.add('illustrated');
+  }
+}
 const game = new Game($('game'), assets);
 window.game = game; // handy for debugging in the console
 const sound = new Sound();
@@ -37,7 +44,7 @@ function flash(text, color) {
   a.textContent = text; a.style.color = color; flashT = performance.now();
 }
 
-game.onHit = () => { flash('💦 opa!', '#fca5a5'); sound.hit(); };
+game.onHit = () => { flash('opa!', '#fca5a5'); sound.hit(); };
 game.onCollect = () => sound.collect();
 let overAt = 0;
 game.onWin = ({ fireflies, stars }) => {
@@ -45,7 +52,9 @@ game.onWin = ({ fireflies, stars }) => {
   overAt = performance.now();
   sound.stopMusic();
   sound.win();
-  $('starsRow').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+  const row = $('starsRow');
+  row.setAttribute('aria-label', `${stars} de 3 estrelas`);
+  Array.from(row.children).forEach((star, i) => star.classList.toggle('unearned', i >= stars));
   $('final').textContent = `Você juntou ${fireflies} vaga-lume${fireflies === 1 ? '' : 's'} no caminho.`;
   show('over');
 };
@@ -73,7 +82,7 @@ addEventListener('keydown', (e) => {
   sound.unlock();
   if (e.repeat) return;
   if (e.code === 'KeyM') { sound.setMuted(!sound.muted); syncMute(); }
-  if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); doJump(null, 'teclado'); }
+  if ((mode === 'playing' || mode === 'win') && (e.code === 'Space' || e.code === 'ArrowUp')) { e.preventDefault(); doJump(null, 'teclado'); }
   if (e.code === 'ArrowDown') { e.preventDefault(); keys.crouch = true; }
   if (e.code === 'KeyD') $('debug').classList.toggle('hidden');
   if (e.code === 'KeyV') setThumb(!showThumb);
@@ -89,7 +98,7 @@ function doJump(i, src) {
   if (mode === 'win') { if (performance.now() - overAt > 2000) startRun(); return; }
   if (mode !== 'playing') return;
   if (game.jump(i, performance.now())) sound.jump();
-  flash(game.together ? '⬆⬆ SUPERPULO!' : `⬆ PULO${src ? ' (' + src + ')' : ''}`, '#86efac');
+  flash(game.together ? 'SUPERPULO!' : `PULO${src ? ' (' + src + ')' : ''}`, '#86efac');
 }
 
 // ---------- camera ----------
@@ -137,7 +146,7 @@ function busy(text) {
   syncStartButton(text);
 }
 function syncStartButton(text) {
-  $('btnStart').textContent = text || 'Jogar com a câmera 📷';
+  $('btnStart').querySelector('span').textContent = text || 'Jogar com a câmera';
   $('howto').innerHTML = 'Fique a uns 2 m da câmera. <b>Pule</b> de verdade pras poças e <b>agache</b> pros morcegos. Sua sombra imita você!' +
     (players === 2 ? '<br>Dois jogadores: fiquem lado a lado. <b>Pertinho um do outro</b>, as sombras dão as mãos e ganham superpulo!' : '');
 }
@@ -153,7 +162,11 @@ function backToMenu() {
 }
 
 function setChoice(cls, attr, value) {
-  document.querySelectorAll('.' + cls).forEach((b) => b.classList.toggle('active', b.dataset[attr] === String(value)));
+  document.querySelectorAll('.' + cls).forEach((button) => {
+    const selected = button.dataset[attr] === String(value);
+    button.classList.toggle('active', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
 }
 // older versions saved the pace as 'crianca' / 'adulto'
 const LEGACY_PACE = { crianca: 'calm', adulto: 'fast' };
@@ -166,8 +179,8 @@ function setPlayers(n) {
   if (pose) pose.numPoses = n;
   syncStartButton();
 }
-function setThumb(on) { showThumb = on; localStorage.setItem('camThumb', on ? '1' : '0'); setChoice('thumb', 'thumb', on ? 1 : 0); }
-document.querySelectorAll('.thumb').forEach((b) => (b.onclick = () => setThumb(b.dataset.thumb === '1')));
+function setThumb(on) { showThumb = on; localStorage.setItem('camThumb', on ? '1' : '0'); $('showCamera').checked = on; }
+$('showCamera').onchange = (event) => setThumb(event.target.checked);
 setThumb(showThumb);
 document.querySelectorAll('.mode').forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
 document.querySelectorAll('.plr').forEach((b) => (b.onclick = () => setPlayers(+b.dataset.plr)));
@@ -187,7 +200,7 @@ function downloadLog() {
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
   a.download = `umbrina-log-${Date.now()}.json`;
   a.click();
-  flash('📄 log salvo em Downloads', '#93c5fd');
+  flash('log salvo em Downloads', '#93c5fd');
 }
 
 // ---------- per-frame steps ----------
@@ -262,7 +275,7 @@ function drawCameraViews(camOn) {
 function updateHud(now, inputs) {
   if (mode === 'playing') {
     const anyCrouch = inputs.some((x) => x.crouch);
-    $('action').textContent = anyCrouch ? '⬇ ABAIXADO' : (now - flashT < 600 ? $('action').textContent : '');
+    $('action').textContent = anyCrouch ? 'ABAIXADO' : (now - flashT < 600 ? $('action').textContent : '');
     if (anyCrouch) $('action').style.color = '#fcd34d';
   }
   $('action').style.visibility = mode === 'playing' && $('action').textContent ? 'visible' : 'hidden';
@@ -271,7 +284,7 @@ function updateHud(now, inputs) {
   const nx = mode === 'playing' ? game.nextObstacle() : null;
   const hint = $('hint');
   if (nx && nx.dist < 28) {
-    hint.textContent = nx.type === 'low' ? '💧 PULA!' : '🦇 ABAIXA!';
+    hint.textContent = nx.type === 'low' ? 'PULA!' : 'ABAIXA!';
     hint.style.color = nx.type === 'low' ? '#7dd3fc' : '#d8b4fe';
     hint.style.opacity = 1;
   } else hint.style.opacity = 0;
@@ -279,7 +292,7 @@ function updateHud(now, inputs) {
   const inGame = mode === 'playing' || mode === 'win';
   $('hud').classList.toggle('hidden', !inGame);
   $('progMarker').style.left = `${game.progress * 100}%`;
-  $('fireflies').textContent = `✨ ${game.collected}`;
+  $('fireflyCount').textContent = game.collected;
 }
 
 // ---------- main loop ----------

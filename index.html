@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Umbrina · corra até o farol antes do sol se pôr</title>
   <meta name="description" content="Jogo de navegador controlado pelo corpo: sua sombra ganha vida e corre até o Farol do Fim do Dia." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌗</text></svg>" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path fill='%23ffc773' stroke='%23633c68' stroke-width='5' stroke-linejoin='round' d='m50 7 13 27 30 5-22 21 5 30-26-14-26 14 5-30L7 39l30-5z'/></svg>" />
   <link rel="stylesheet" href="src/style.css" />
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }
@@ -17,14 +17,14 @@
   <!-- HUD: the sun's path to the lighthouse -->
   <div id="hud" class="hidden">
     <div id="progress">
-      <span class="end">☀️</span>
-      <div id="track"><div id="progMarker">🌗</div></div>
-      <span class="end">🗼</span>
+      <span class="art" data-art="sun" aria-hidden="true"></span>
+      <div id="track"><div id="progMarker"></div></div>
+      <span class="art" data-art="lighthouse" aria-hidden="true"></span>
     </div>
-    <div id="fireflies">✨ 0</div>
+    <div id="fireflies"><span class="art" data-art="firefly" aria-hidden="true"></span><span class="sr-only">Vaga-lumes: </span><span id="fireflyCount">0</span></div>
   </div>
   <div id="hint"></div>
-  <div id="together" class="hidden">💛 Juntinhas! Superpulo</div>
+  <div id="together" class="hidden">Juntinhas! Superpulo</div>
   <div id="action"></div>
   <button id="btnSound" title="Som (M)" aria-label="Som ligado">
     <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -46,36 +46,33 @@
     <div id="debugInfo"></div>
     <small>D: esconde/mostra · V: miniatura da câmera · C: recalibrar · L: baixa log · M: som · Esc: menu</small>
   </div>
-  <!-- Camera thumbnail with the detected pose ("Ver câmera" option in the menu, or the V key) -->
+  <!-- Camera thumbnail with the detected pose ("Mostrar minha câmera" option in the menu, or the V key) -->
   <canvas id="camThumb" class="hidden" width="240" height="180" title="Câmera (V esconde/mostra)"></canvas>
   <video id="video" playsinline muted></video>
 
   <!-- Screens -->
   <div id="overlay">
     <div class="panel" id="menu">
-      <h1>🌗 Umbrina</h1>
+      <h1>Umbrina</h1>
       <p class="story">A noite está chegando, e sombra não vive no escuro!<br />
         Corra com a sua sombra até o <b>Farol do Fim do Dia</b> antes do sol se pôr:
-        pule as <b>poças</b> 💧, abaixe dos <b>morcegos</b> 🦇 e junte <b>vaga-lumes</b> ✨.</p>
+        pule as <b>poças</b><span class="art" data-art="puddle" aria-hidden="true"></span>, abaixe dos <b>morcegos</b><span class="art" data-art="bat" aria-hidden="true"></span> e junte <b>vaga-lumes</b><span class="art" data-art="firefly" aria-hidden="true"></span>.</p>
 
       <div class="choices">
         <div class="row"><span>Quem joga</span>
-          <button class="plr" data-plr="1">👤 1 criança</button>
-          <button class="plr" data-plr="2">👥 2 crianças</button>
+          <button class="plr" data-plr="1">1 criança</button>
+          <button class="plr" data-plr="2">2 crianças</button>
         </div>
         <div class="row"><span>Ritmo</span>
-          <button class="mode" data-mode="calm">🐢 Calminho</button>
-          <button class="mode" data-mode="fast">🐇 Rapidinho</button>
+          <button class="mode" data-mode="calm">Calminho</button>
+          <button class="mode" data-mode="fast">Rapidinho</button>
         </div>
-        <div class="row"><span>Ver câmera</span>
-          <button class="thumb" data-thumb="0">🙈 Não</button>
-          <button class="thumb" data-thumb="1">👀 Sim</button>
-        </div>
+        <label class="camera-option"><input type="checkbox" id="showCamera" /> Mostrar minha câmera</label>
       </div>
 
       <p id="howto" class="small"></p>
-      <button id="btnStart" class="big">Jogar com a câmera 📷</button>
-      <button id="btnKeys" class="secondary">Jogar com o teclado</button>
+      <button id="btnStart" class="big"><svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span>Jogar com a câmera</span></button>
+      <button id="btnKeys" class="secondary"><svg class="control-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 10h.1m3.9 0h.1m3.9 0h.1m3.9 0h.1M7 15h10"/></svg><span>Jogar com o teclado</span></button>
       <p class="small dim">Teclado: <kbd>Espaço</kbd> pula · segure <kbd>↓</kbd> abaixa. A imagem da câmera é processada só no seu computador.</p>
       <p id="err" class="err"></p>
     </div>
@@ -84,17 +81,17 @@
       <p id="calibStep" class="small"></p>
       <h2 id="calibMsg">Fique parado, em pé, olhando pra câmera.</h2>
       <div class="bar"><div id="calibBar"></div></div>
-      <p class="small dim">Sua sombra já está te imitando lá atrás 👀</p>
+      <p class="small dim">Sua sombra já está te imitando lá atrás</p>
     </div>
 
     <div class="panel hidden" id="over">
-      <div id="starsRow">⭐⭐⭐</div>
+      <div id="starsRow" role="img" aria-label="3 de 3 estrelas"><span class="art" data-art="star" aria-hidden="true"></span><span class="art" data-art="star" aria-hidden="true"></span><span class="art" data-art="star" aria-hidden="true"></span></div>
       <h2>Você chegou ao Farol!</h2>
-      <p class="story">E descobriu um segredo: no escuro a sombra não some…<br /><b>ela vira estrela.</b> 🌟</p>
+      <p class="story">E descobriu um segredo: no escuro a sombra não some…<br /><b>ela vira estrela.</b></p>
       <p id="final"></p>
       <button id="btnAgain" class="big">Correr de novo</button>
       <button id="btnMenu" class="secondary">Menu</button>
-      <p class="small dim">ou pule pra recomeçar 🙂 · Boa noite, Umbrina!</p>
+      <p class="small dim">ou pule pra recomeçar · Boa noite, Umbrina!</p>
     </div>
   </div>
 
