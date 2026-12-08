@@ -21,6 +21,7 @@ const keys = { crouch: false };
 let gestureCrouch = [false, false];
 let playerPoses = [];       // landmarks de cada jogador (pra sombra imitar)
 let together = false;
+let showThumb = localStorage.getItem('camThumb') === '1'; // miniatura da câmera (desligada por padrão)
 
 function makeDetectors() {
   detectors = Array.from({ length: players }, () => new GestureDetector());
@@ -70,6 +71,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); doJump(null, 'teclado'); }
   if (e.code === 'ArrowDown') { e.preventDefault(); keys.crouch = true; }
   if (e.code === 'KeyD') $('debug').classList.toggle('hidden');
+  if (e.code === 'KeyV') setThumb(!showThumb);
   if (e.code === 'KeyC' && useCamera) beginCalibration();
   if (e.code === 'Enter' && mode === 'win') startRun();
   if (e.code === 'KeyL') downloadLog();
@@ -156,6 +158,9 @@ function setPlayers(n) {
   if (pose) pose.numPoses = n;
   syncStartButton();
 }
+function setThumb(on) { showThumb = on; localStorage.setItem('camThumb', on ? '1' : '0'); setChoice('thumb', 'thumb', on ? 1 : 0); }
+document.querySelectorAll('.thumb').forEach((b) => (b.onclick = () => setThumb(b.dataset.thumb === '1')));
+setThumb(showThumb);
 document.querySelectorAll('.mode').forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
 document.querySelectorAll('.plr').forEach((b) => (b.onclick = () => setPlayers(+b.dataset.plr)));
 setMode(playerMode);
@@ -179,6 +184,7 @@ function downloadLog() {
 
 // ---------- loop principal ----------
 const dctx = $('debugCanvas').getContext('2d');
+const tctx = $('camThumb').getContext('2d');
 let last = performance.now();
 
 function loop(now) {
@@ -227,8 +233,17 @@ function loop(now) {
   } else if (!camOn) { together = false; playerPoses = []; }
   game.together = together && mode === 'playing';
 
+  // poses na ordem dos jogadores (J1, J2), pra desenhar
+  const drawOpts = { poses: playerPoses.slice(0, players), detectors };
+  const thumbOn = showThumb && camOn && mode !== 'menu';
+  $('camThumb').classList.toggle('hidden', !thumbOn);
+  if (thumbOn) {
+    const tw = 240, th = Math.round(tw / pose.aspect);
+    if ($('camThumb').height !== th) $('camThumb').height = th;
+    pose.draw(tctx, { ...drawOpts, labels: false });
+  }
   if (pose && camOn && !$('debug').classList.contains('hidden')) {
-    pose.draw(dctx, detectors[0]);
+    pose.draw(dctx, drawOpts);
     $('debugInfo').textContent = detectors.map((d, i) =>
       `J${i + 1}: ${d.lost ? '— sem pessoa —' : gestureCrouch[i] ? 'ABAIXADO' : 'EM PÉ'}\n${d.debugText()}`).join('\n') +
       `\npose: ${pose.fps.toFixed(0)} fps · ${pose.delegate}` + (players === 2 ? ` · juntos: ${together ? 'sim' : 'não'}` : '');

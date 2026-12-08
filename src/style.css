@@ -34,6 +34,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; font-family: var(--font)
 #debug { position: fixed; top: 70px; right: 12px; width: 336px; background: #000b; border-radius: 12px; padding: 8px;
   font-size: 12px; display: flex; flex-direction: column; gap: 6px; font-family: system-ui, sans-serif; }
 #debugCanvas { width: 320px; height: 240px; border-radius: 8px; background: #222; }
+#camThumb { position: fixed; left: 16px; bottom: 16px; width: 240px; height: auto; border-radius: 12px;
+  border: 2px solid #ffffff55; box-shadow: 0 4px 16px #0006; background: #222; z-index: 4; pointer-events: none; }
 #debugInfo { font-family: ui-monospace, monospace; white-space: pre; line-height: 1.35; }
 
 /* ---------- telas ---------- */

@@ -24,6 +24,10 @@ Não tem build nem servidor: a pasta é servida como está.
 
 No menu escolha **quem joga** (1 ou 2 crianças) e o **ritmo**. Depois, jogue com a câmera (corpo) ou com o teclado.
 
+**Ver câmera** (desligado por padrão): mostra no canto de baixo, à esquerda, uma miniatura da câmera com o esqueleto
+que o jogo está vendo (J1 em azul, J2 em rosa, quem está na imagem mas não joga em cinza) e as linhas de pulo,
+base e abaixar de cada jogador. Ajuda a ver se a detecção está funcionando. A tecla `V` liga/desliga durante o jogo.
+
 ### Corpo (padrão)
 
 1. Clique em **Jogar com a câmera** e permita o acesso.
@@ -44,7 +48,7 @@ Música de fundo e efeitos são gerados na hora com Web Audio (melodia original,
 Botão 🔊 no canto inferior direito ou tecla `M` liga/desliga.
 
 Teclado (fallback e testes): `Espaço`/`↑` pula · segure `↓` abaixa · `Enter` recomeça.
-`D` mostra/esconde o painel da câmera · `C` recalibra · `L` baixa o log de debug · `M` liga/desliga o som · `Esc` volta pro menu.
+`D` mostra/esconde o painel da câmera · `V` mostra/esconde a miniatura da câmera · `C` recalibra · `L` baixa o log de debug · `M` liga/desliga o som · `Esc` volta pro menu.
 
 ## Ajuste automático
 

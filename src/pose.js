@@ -78,8 +78,13 @@ export class PoseTracker {
     return true;
   }
 
-  /** Desenha vídeo espelhado + esqueleto + linhas de referência no canvas de debug. */
-  draw(ctx, detector) {
+  /**
+   * Desenha vídeo espelhado + esqueletos num canvas (painel de debug ou miniatura).
+   * poses: landmarks de cada jogador (null = não achado), na ordem J1, J2.
+   * detectors: um por jogador, pras linhas de referência (pulo / base / abaixar).
+   * Quem aparece na imagem mas não está jogando fica em cinza.
+   */
+  draw(ctx, { poses = [], detectors = [], lines = true, labels = true } = {}) {
     const { width: w, height: h } = ctx.canvas;
     ctx.save();
     ctx.translate(w, 0);
@@ -89,31 +94,59 @@ export class PoseTracker {
 
     const X = (p) => (1 - p.x) * w;
     const Y = (p) => p.y * h;
-
-    // linhas de referência (pulo / base / abaixar), vindas do detector ativo
-    for (const { y, color, label } of detector.debugLines()) {
-      ctx.strokeStyle = color; ctx.setLineDash([6, 4]); ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(0, y * h); ctx.lineTo(w, y * h); ctx.stroke();
-      ctx.setLineDash([]); ctx.fillStyle = color; ctx.font = '12px system-ui';
-      ctx.fillText(label, 4, y * h - 3);
-    }
-
+    const s = w / 320; // traços proporcionais ao tamanho do canvas
     const colors = ['#22d3ee', '#f472b6'];
-    this.landmarksList.slice(0, this.numPoses).forEach((lm, k) => {
-      ctx.strokeStyle = colors[k % 2]; ctx.lineWidth = 3;
+
+    const skeleton = (lm, color, dot) => {
+      ctx.strokeStyle = color; ctx.lineWidth = 3 * s; ctx.lineCap = 'round';
       for (const [a, b] of CONNECTIONS) {
         if ((lm[a].visibility ?? 1) < 0.4 || (lm[b].visibility ?? 1) < 0.4) continue;
         ctx.beginPath(); ctx.moveTo(X(lm[a]), Y(lm[a])); ctx.lineTo(X(lm[b]), Y(lm[b])); ctx.stroke();
       }
-      ctx.fillStyle = '#fff';
+      ctx.fillStyle = dot;
       for (const i of [0, 11, 12, 15, 16, 23, 24]) {
         if ((lm[i].visibility ?? 1) < 0.4) continue;
-        ctx.beginPath(); ctx.arc(X(lm[i]), Y(lm[i]), 4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(X(lm[i]), Y(lm[i]), 4 * s, 0, Math.PI * 2); ctx.fill();
       }
-      const my = (lm[11].y + lm[12].y) / 2, mx = (lm[11].x + lm[12].x) / 2;
+    };
+
+    // pessoas na imagem que não são jogadores
+    for (const lm of this.landmarksList) {
+      if (!poses.includes(lm)) skeleton(lm, '#9ca3afaa', '#9ca3afaa');
+    }
+
+    poses.forEach((lm, k) => {
+      if (!lm) return;
+      const color = colors[k % 2];
+      const mx = (1 - (lm[11].x + lm[12].x) / 2) * w, my = (lm[11].y + lm[12].y) / 2 * h;
+
+      // linhas de referência do detector deste jogador, só em volta dele
+      const d = detectors[k];
+      if (lines && d) {
+        const half = poses.length > 1 ? w * 0.18 : w / 2;
+        const x0 = poses.length > 1 ? Math.max(0, mx - half) : 0;
+        const x1 = poses.length > 1 ? Math.min(w, mx + half) : w;
+        for (const { y, color: lc, label } of d.debugLines()) {
+          ctx.strokeStyle = lc; ctx.setLineDash([6 * s, 4 * s]); ctx.lineWidth = 2 * s;
+          ctx.beginPath(); ctx.moveTo(x0, y * h); ctx.lineTo(x1, y * h); ctx.stroke();
+          ctx.setLineDash([]);
+          if (labels) { ctx.fillStyle = lc; ctx.font = `${12 * s}px system-ui`; ctx.fillText(label, x0 + 4 * s, y * h - 3 * s); }
+        }
+      }
+
+      skeleton(lm, color, '#fff');
       ctx.fillStyle = '#facc15';
-      ctx.beginPath(); ctx.arc((1 - mx) * w, my * h, 7, 0, Math.PI * 2); ctx.fill();
-      ctx.font = 'bold 14px system-ui'; ctx.fillText('J' + (k + 1), (1 - mx) * w + 10, my * h - 10);
+      ctx.beginPath(); ctx.arc(mx, my, 7 * s, 0, Math.PI * 2); ctx.fill();
+      ctx.font = `bold ${14 * s}px system-ui`;
+      ctx.fillStyle = color;
+      ctx.fillText('J' + (k + 1), mx + 10 * s, my - 10 * s);
     });
+
+    if (!poses.some(Boolean)) {
+      ctx.fillStyle = '#0008'; ctx.fillRect(0, h - 26 * s, w, 26 * s);
+      ctx.fillStyle = '#fff'; ctx.font = `bold ${13 * s}px system-ui`; ctx.textAlign = 'center';
+      ctx.fillText('não estou vendo ninguém', w / 2, h - 9 * s);
+      ctx.textAlign = 'start';
+    }
   }
 }

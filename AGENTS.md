@@ -43,7 +43,7 @@ assets/           imagens opcionais (ver a seção Imagens abaixo)
 - Mantenha `src/gestures.js` sem DOM, para dar pra testar isolado.
 - Imagens: siga a seção Imagens abaixo. O jogo precisa continuar funcionando sem nenhuma imagem.
 - Atualize o `README.md` quando mudar controles, teclas ou a estrutura de arquivos.
-- Atalhos de teclado existentes: `Espaço`/`↑` pula, segurar `↓` abaixa, `Enter` recomeça, `D` painel da câmera,
+- Atalhos de teclado existentes: `Espaço`/`↑` pula, segurar `↓` abaixa, `Enter` recomeça, `D` painel da câmera, `V` miniatura da câmera,
   `C` recalibra, `L` baixa o log, `M` som, `Esc` menu.
 
 ## Imagens
