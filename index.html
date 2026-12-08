@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sombrinha · corra até o farol antes do sol se pôr</title>
+  <meta name="description" content="Jogo de navegador controlado pelo corpo: sua sombra ganha vida e corre até o Farol do Fim do Dia." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌗</text></svg>" />
+  <link rel="stylesheet" href="src/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- HUD: caminho do sol até o farol -->
+  <div id="hud" class="hidden">
+    <div id="progress">
+      <span class="end">☀️</span>
+      <div id="track"><div id="progMarker">🌗</div></div>
+      <span class="end">🗼</span>
+    </div>
+    <div id="fireflies">✨ 0</div>
+  </div>
+  <div id="hint"></div>
+  <div id="together" class="hidden">💛 Juntinhas! Superpulo</div>
+  <div id="action"></div>
+  <button id="btnSound" title="Som (M)">🔊</button>
+
+  <div id="voiceHud" class="hidden"></div>
+  <!-- medidor do microfone: barra = volume, risco branco = limiar (se ajusta ao ruído) -->
+  <div id="micMeter" class="hidden"><div id="micFill"></div><div id="micTh"></div>
+    <span>curto = pula · longo = abaixa</span></div>
+  <!-- medidores da mão (jogador 1 à esquerda, jogador 2 à direita) -->
+  <div id="gauge" class="gauge hidden">
+    <div class="band up">PULA</div><div class="band mid"></div><div class="band down">ABAIXA</div>
+    <div class="hand">✋</div>
+  </div>
+  <div id="gauge2" class="gauge right hidden">
+    <div class="band up">PULA</div><div class="band mid"></div><div class="band down">ABAIXA</div>
+    <div class="hand">✋</div>
+  </div>
+
+  <!-- Painel de debug da câmera (tecla D) -->
+  <div id="debug" class="hidden">
+    <canvas id="debugCanvas" width="320" height="240"></canvas>
+    <div id="debugInfo"></div>
+    <small>D: esconde/mostra · C: recalibrar · L: baixa log · M: som · Esc: menu</small>
+  </div>
+  <video id="video" playsinline muted></video>
+
+  <!-- Telas -->
+  <div id="overlay">
+    <div class="panel" id="menu">
+      <h1>🌗 Sombrinha</h1>
+      <p class="story">A noite está chegando, e sombra não vive no escuro!<br />
+        Corra com a sua sombra até o <b>Farol do Fim do Dia</b> antes do sol se pôr:
+        pule as <b>poças</b> 💧, abaixe dos <b>morcegos</b> 🦇 e junte <b>vaga-lumes</b> ✨.</p>
+
+      <div class="choices">
+        <div class="row"><span>Quem joga</span>
+          <button class="plr" data-plr="1">👤 1 criança</button>
+          <button class="plr" data-plr="2">👥 2 crianças</button>
+        </div>
+        <div class="row"><span>Como joga</span>
+          <button class="ctrl" data-ctrl="corpo">🧍 Corpo</button>
+          <button class="ctrl" data-ctrl="mao">✋ Mão</button>
+          <button class="ctrl" data-ctrl="voz">🎤 Voz</button>
+        </div>
+        <div class="row"><span>Ritmo</span>
+          <button class="mode" data-mode="crianca">🐢 Calminho</button>
+          <button class="mode" data-mode="adulto">🐇 Rapidinho</button>
+        </div>
+      </div>
+
+      <p id="howto" class="small"></p>
+      <button id="btnStart" class="big">Jogar com a câmera 📷</button>
+      <button id="btnKeys" class="secondary">Jogar com o teclado</button>
+      <p class="small dim">Teclado: <kbd>Espaço</kbd> pula · segure <kbd>↓</kbd> abaixa. A imagem da câmera é processada só no seu computador. No modo voz, as palavras passam pelo serviço de voz do navegador.</p>
+      <p id="err" class="err"></p>
+    </div>
+
+    <div class="panel hidden" id="calib">
+      <p id="calibStep" class="small"></p>
+      <h2 id="calibMsg">Fique parado, em pé, olhando pra câmera.</h2>
+      <div class="bar"><div id="calibBar"></div></div>
+      <p class="small dim">Sua sombra já está te imitando lá atrás 👀</p>
+    </div>
+
+    <div class="panel hidden" id="over">
+      <div id="starsRow">⭐⭐⭐</div>
+      <h2>Você chegou ao Farol!</h2>
+      <p class="story">E descobriu um segredo: no escuro a sombra não some…<br /><b>ela vira estrela.</b> 🌟</p>
+      <p id="final"></p>
+      <button id="btnAgain" class="big">Correr de novo</button>
+      <button id="btnMenu" class="secondary">Menu</button>
+      <p class="small dim">ou pule pra recomeçar 🙂 · Boa noite, Sombrinha!</p>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

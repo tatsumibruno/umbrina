@@ -1,0 +1,2 @@
+Coloque aqui as imagens do jogo com os nomes do guia TROCAR-IMAGENS.md (na pasta de cima).
+Sem imagem, o jogo usa o visual desenhado em código.
