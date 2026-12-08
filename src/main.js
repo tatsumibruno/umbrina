@@ -1,4 +1,4 @@
-// Sombrinha · liga câmera (corpo) e teclado ao jogo.
+// Umbrina · liga câmera (corpo) e teclado ao jogo.
 import { Game } from './game.js';
 import { GestureDetector, measure } from './gestures.js';
 import { Sound } from './audio.js';
@@ -7,7 +7,7 @@ import { loadAssets } from './assets.js';
 const $ = (id) => document.getElementById(id);
 // imagens opcionais da pasta assets/ (o que faltar usa o visual desenhado em código)
 const assets = await loadAssets();
-if (assets.logo) $('menu').querySelector('h1').innerHTML = `<img src="${assets.logo.url}" alt="Sombrinha" class="logo">`;
+if (assets.logo) $('menu').querySelector('h1').innerHTML = `<img src="${assets.logo.url}" alt="Umbrina" class="logo">`;
 const game = new Game($('game'), assets);
 window.game = game; // útil pra debug no console
 const sound = new Sound();
@@ -181,7 +181,7 @@ function downloadLog() {
   };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
-  a.download = `sombrinha-log-${Date.now()}.json`;
+  a.download = `umbrina-log-${Date.now()}.json`;
   a.click();
   flash('📄 log salvo em Downloads', '#93c5fd');
 }

@@ -1,8 +1,10 @@
-# 🌗 Sombrinha
+# 🌗 Umbrina
 
 *E se a sua sombra criasse vida e fugisse pra viver uma aventura?*
 
-A noite está chegando, e sombra não vive no escuro. A Sombrinha precisa correr até o **Farol do Fim do Dia**
+*Umbrina* é "sombrinha" em latim.
+
+A noite está chegando, e sombra não vive no escuro. A Umbrina precisa correr até o **Farol do Fim do Dia**
 antes do sol se pôr: pular **poças** 💧, abaixar dos **morcegos** 🦇 e juntar **vaga-lumes** ✨. O céu vai do
 entardecer à noite conforme ela avança, e no farol ela descobre que no escuro não some: **vira estrela**.
 
@@ -12,7 +14,7 @@ Não tem "game over": batidas só tiram estrelas do final (⭐⭐⭐ = no máxim
 
 ## Onde jogar
 
-O jogo é um site estático publicado no GitHub Pages: **https://tatsumibruno.github.io/sombrinha/**
+O jogo é um site estático publicado no GitHub Pages: **https://tatsumibruno.github.io/umbrina/**
 
 Abra no Chrome ou no Safari. A câmera exige HTTPS, que o GitHub Pages já fornece. Precisa de internet pra baixar
 Three.js, MediaPipe e o modelo pelo CDN.
@@ -65,7 +67,7 @@ O botão **Ritmo** (Calminho/Rapidinho) só muda a velocidade e o tamanho do cam
 
 ## Se ainda não pegar direito
 
-Aperte **L** durante o jogo: baixa um arquivo `sombrinha-log-….json` em Downloads com os últimos ~60 s do sinal
+Aperte **L** durante o jogo: baixa um arquivo `umbrina-log-….json` em Downloads com os últimos ~60 s do sinal
 (posição, limiares, quando detectou). Mande esse arquivo que dá pra ver exatamente o que aconteceu.
 O painel da câmera (`D`) mostra as linhas de pulo/abaixar e os valores aprendidos.
 

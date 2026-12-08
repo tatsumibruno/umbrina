@@ -43,7 +43,7 @@ export class PoseTracker {
     try {
       await this._startWorker();
     } catch (e) {
-      console.warn('[Sombrinha] worker de pose falhou, rodando na página', e);
+      console.warn('[Umbrina] worker de pose falhou, rodando na página', e);
       if (this.worker) this.worker.terminate();
       this.worker = null;
       await nextPaint();

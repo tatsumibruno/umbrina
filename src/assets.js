@@ -45,6 +45,6 @@ export async function loadAssets() {
   const entries = await Promise.all(Object.entries(ASSETS).map(async ([k, files]) => [k, await tryLoad(files)]));
   const out = Object.fromEntries(entries);
   const found = entries.filter(([, v]) => v).map(([k]) => k);
-  console.info('[Sombrinha] imagens encontradas em assets/:', found.length ? found.join(', ') : 'nenhuma (usando o visual desenhado em código)');
+  console.info('[Umbrina] imagens encontradas em assets/:', found.length ? found.join(', ') : 'nenhuma (usando o visual desenhado em código)');
   return out;
 }

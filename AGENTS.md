@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guia para agentes de código (Claude, Codex, Cursor etc.) que trabalham no **Sombrinha**.
+Guia para agentes de código (Claude, Codex, Cursor etc.) que trabalham no jogo **Umbrina**.
 
 ## O que é
 
@@ -14,10 +14,10 @@ nem por mão: foram removidos de propósito, não traga de volta.
 - **Site estático puro.** HTML + ES modules + CSS, sem build, sem bundler, sem `package.json`, sem framework.
   Dependências só por CDN (`importmap` no `index.html` para `three`; MediaPipe importado por URL em `src/pose-worker.js` e `src/pose.js`).
   Fixe a versão nas URLs de CDN.
-- **Publicação:** o jogo roda pelo GitHub Pages: https://tatsumibruno.github.io/sombrinha/
+- **Publicação:** o jogo roda pelo GitHub Pages: https://tatsumibruno.github.io/umbrina/
   (branch `main`, pasta raiz, HTTPS, que a câmera exige). Publicar = commit e push no `main`;
   o deploy leva cerca de um minuto.
-- **Caminhos relativos** (`src/...`, `assets/...`), porque o site é servido em `/sombrinha/`, não na raiz do domínio.
+- **Caminhos relativos** (`src/...`, `assets/...`), porque o site é servido em `/umbrina/`, não na raiz do domínio.
 - O arquivo `.nojekyll` precisa continuar na raiz.
 - **Idioma:** textos do jogo, comentários, documentação e mensagens de commit em português do Brasil,
   em tom simples e amigável para crianças e famílias.
@@ -60,7 +60,7 @@ imagem que não existe é normal. Para desfazer uma troca, basta apagar o arquiv
    do gerador de imagens para manter o traço).
 2. Salve em `assets/` com o **nome exato** da tabela (minúsculo, sem acento, com hífen) e no formato indicado.
 3. Commit e push. Depois de cerca de um minuto, abra o site com **Cmd+Shift+R** e procure no console a linha
-   `[Sombrinha] imagens encontradas em assets/: …`.
+   `[Umbrina] imagens encontradas em assets/: …`.
 
 Imagem nova (que ainda não existe na lista): registre o nome em `ASSETS` (`src/assets.js`), use-a em
 `src/game.js` mantendo o visual em código como alternativa, e acrescente-a na tabela e nos prompts abaixo.
@@ -81,12 +81,12 @@ Imagem nova (que ainda não existe na lista): registre o nome em `ASSETS` (`src/
 | `vagalume.png` | vaga-lumes pra coletar | PNG transparente, quadrado, 256×256 |
 | `estrela.png` | estrela em que a sombra vira no final | PNG transparente, quadrado, 512×512 |
 | `farol.png` | Farol do Fim do Dia, no fim do caminho | PNG transparente, **bem alto**, ex. 512×1536 |
-| `logo.png` | título "Sombrinha" no menu | PNG transparente, paisagem, ex. 1200×400 |
+| `logo.png` | título "Umbrina" no menu | PNG transparente, paisagem, ex. 1200×400 |
 
 ### Prompt de estilo (enviar antes dos prompts de cada imagem)
 
 ```
-Você vai criar um conjunto de imagens para um jogo infantil de navegador chamado "Sombrinha".
+Você vai criar um conjunto de imagens para um jogo infantil de navegador chamado "Umbrina".
 História: a sombra de uma criança ganha vida e corre por um caminho de terra até um farol,
 enquanto o dia vira noite (pôr do sol → anoitecer → noite estrelada).
 
@@ -186,10 +186,10 @@ na borda de baixo, imagem bem alta e estreita (512x1536). A lanterna acesa fica 
 
 #### logo.png
 ```
-Logotipo com a palavra "Sombrinha" em letras arredondadas e fofas, em degradê de pêssego, rosa e lilás,
+Logotipo com a palavra "Umbrina" em letras arredondadas e fofas, em degradê de pêssego, rosa e lilás,
 com uma pequena silhueta de criança-sombra sorrindo ao lado e algumas estrelinhas. Fundo transparente, 1200x400.
 ```
-(Aqui o texto é desejado: confira se o gerador escreveu "Sombrinha" certinho.)
+(Aqui o texto é desejado: confira se o gerador escreveu "Umbrina" certinho.)
 
 ### Cuidados
 
@@ -217,11 +217,11 @@ Se alguma imagem ficar grande ou pequena demais, os tamanhos estão em `src/game
 | Tamanho do sol | `new THREE.PlaneGeometry(20, …)` em `_buildSky` | 20 |
 | Quanto escurece à noite | `NIGHT_TINT` no começo do arquivo | 0,42 / 0,42 / 0,66 |
 
-A personagem Sombrinha continua 3D de propósito: ela imita a pose da criança pela câmera, e uma imagem parada
+A personagem Umbrina continua 3D de propósito: ela imita a pose da criança pela câmera, e uma imagem parada
 não mexeria braços e pernas. A cor dela fica em `SHADOW_COLOR`, no começo de `src/game.js`.
 
 ## Como verificar
 
 - Sintaxe: `node --check src/<arquivo>.js` (só checagem; não há etapa de build).
-- No navegador: depois do push, abra https://tatsumibruno.github.io/sombrinha/ com **Cmd+Shift+R**, jogue pelo
+- No navegador: depois do push, abra https://tatsumibruno.github.io/umbrina/ com **Cmd+Shift+R**, jogue pelo
   teclado e confira que o console não tem erros. O modo câmera precisa de uma pessoa de verdade na frente da webcam.

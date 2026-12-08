@@ -1,4 +1,4 @@
-// SOMBRINHA · runner 3D em Three.js
+// UMBRINA · runner 3D em Three.js
 // A sombra da criança ganhou vida e precisa correr até o Farol do Fim do Dia
 // antes do sol se pôr: pula as poças, abaixa dos morcegos e junta vaga-lumes.
 // O céu vai do entardecer à noite conforme ela avança. No farol, ela descobre
@@ -724,7 +724,7 @@ function makeLink(glowTex) {
   return g;
 }
 
-// ---------- a Sombrinha ----------
+// ---------- a Umbrina ----------
 // Bonequinho escuro e arredondado. Se tiver pose da câmera, braços, pernas e
 // inclinação do tronco copiam a criança (como um espelho). Senão, anima correndo.
 

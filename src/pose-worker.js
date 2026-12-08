@@ -28,7 +28,7 @@ async function init() {
   try {
     landmarker = await make('GPU');
   } catch (e) {
-    console.warn('[Sombrinha] GPU falhou no worker, usando CPU', e);
+    console.warn('[Umbrina] GPU falhou no worker, usando CPU', e);
     landmarker = await make('CPU');
     delegate = 'CPU';
   }
@@ -58,7 +58,7 @@ self.onmessage = async ({ data }) => {
     try {
       landmarks = detect(data.bitmap).landmarks || [];
     } catch (e) {
-      console.warn('[Sombrinha] falha ao analisar quadro', e);
+      console.warn('[Umbrina] falha ao analisar quadro', e);
     }
     data.bitmap.close();
     self.postMessage({ type: 'result', landmarks });
