@@ -22,7 +22,7 @@ Não tem build nem servidor: a pasta é servida como está.
 
 ## Como jogar
 
-No menu escolha **quem joga** (1 ou 2 crianças), e o **ritmo**. Depois, jogue com a câmera (corpo) ou com o teclado.
+No menu escolha **quem joga** (1 ou 2 crianças) e o **ritmo**. Depois, jogue com a câmera (corpo) ou com o teclado.
 
 ### Corpo (padrão)
 
