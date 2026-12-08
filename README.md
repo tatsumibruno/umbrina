@@ -10,20 +10,15 @@ O jogo roda só no navegador. A câmera vê a criança, e a sombra na tela **imi
 inclinação) enquanto pula e agacha junto. Também dá pra jogar com o teclado.
 Não tem "game over": batidas só tiram estrelas do final (⭐⭐⭐ = no máximo 1 batida).
 
-## Como rodar
+## Onde jogar
 
-Na pasta do projeto:
+O jogo é um site estático publicado no GitHub Pages: **https://tatsumibruno.github.io/sombrinha/**
 
-```bash
-python3 -m http.server 8000
-# ou: npx serve .
-```
+Abra no Chrome ou no Safari. A câmera exige HTTPS, que o GitHub Pages já fornece. Precisa de internet pra baixar
+Three.js, MediaPipe e o modelo pelo CDN.
 
-Abra **http://localhost:8000** no Chrome ou no Safari. (A câmera exige `localhost` ou HTTPS; abrir o
-`index.html` direto do Finder não funciona.) Precisa de internet pra baixar Three.js, MediaPipe e o modelo pelo CDN.
-
-**Publicar:** é um site estático. Qualquer hospedagem com HTTPS serve (GitHub Pages, Netlify, Vercel, Cloudflare
-Pages): suba a pasta inteira como está.
+**Publicar uma mudança:** faça commit e push no `main`. O GitHub Pages publica sozinho em cerca de um minuto.
+Não tem build nem servidor: a pasta é servida como está.
 
 ## Como jogar
 

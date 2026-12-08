@@ -101,7 +101,7 @@ async function startCamera() {
   } catch (e) {
     console.error(e);
     $('err').textContent = 'Não consegui abrir a câmera: ' + (e.message || e) +
-      '. Confira a permissão de câmera do navegador e se a página está em http://localhost ou https.';
+      '. Confira a permissão de câmera do navegador e se a página está em https.';
     busy(null);
   }
 }

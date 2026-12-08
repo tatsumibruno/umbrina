@@ -18,7 +18,8 @@ runner-gestos/
    mesma conversa, pra manter o mesmo traço.
 2. Peça uma imagem por vez, colando o prompt dela da tabela.
 3. Baixe a imagem e salve em `assets/` com o nome da tabela (tudo minúsculo, sem acento, com o hífen).
-4. Com o jogo aberto em http://localhost:8000, recarregue com **Cmd+Shift+R** (ignora o cache).
+4. Faça commit e push. Depois de cerca de um minuto, abra https://tatsumibruno.github.io/sombrinha/ e recarregue
+   com **Cmd+Shift+R** (ignora o cache).
 5. Pra conferir o que o jogo encontrou: abra o console do navegador (Cmd+Option+J no Chrome) e procure a linha
    `[Sombrinha] imagens encontradas em assets/: …`.
 
