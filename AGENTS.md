@@ -25,12 +25,6 @@ nem por mão: foram removidos de propósito, não traga de volta.
 - **Privacidade:** a imagem da câmera é processada só no navegador. Nada de enviar vídeo, imagens ou dados
   para servidores, nem analytics.
 
-## Commits
-
-- Autor único: **Bruno Tatsumi <bruno.yokio@gmail.com>** (já configurado no git local do repositório).
-- Sem `Co-Authored-By` de agente ou ferramenta e sem assinatura GPG/SSH (`commit.gpgsign=false`).
-- Remote por SSH com o alias da conta pessoal: `git@personal-github.com:tatsumibruno/sombrinha.git`.
-
 ## Estrutura
 
 ```
