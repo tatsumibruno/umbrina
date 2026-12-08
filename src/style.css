@@ -28,7 +28,23 @@ html, body { margin: 0; height: 100%; overflow: hidden; font-family: var(--font)
 @keyframes pulse { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.08); } }
 #action { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); font-size: 22px; font-weight: 800;
   background: #2b2147aa; padding: 6px 18px; border-radius: 999px; min-width: 140px; text-align: center; }
-#btnSound { position: fixed; right: 16px; bottom: 16px; font-size: 24px; padding: 8px 12px; background: #2b2147aa; color: #fff; z-index: 5; }
+#btnSound { position: fixed; right: 16px; bottom: 16px; z-index: 5; width: 58px; height: 58px; padding: 0; margin: 0;
+  display: grid; place-items: center; background: #2b214799; backdrop-filter: blur(6px);
+  border: 2px solid #ffffff33; box-shadow: 0 4px 16px #0003; transition: transform .12s, box-shadow .2s, border-color .2s; }
+#btnSound:hover { transform: translateY(-2px) scale(1.05); border-color: #ffd59e99; box-shadow: 0 4px 18px #ffb36b55; }
+#btnSound:active { transform: scale(.94); }
+#btnSound svg { width: 34px; height: 34px; overflow: visible; }
+#btnSound .spk { fill: url(#sndGrad); }
+#btnSound .wave, #btnSound .off path { fill: none; stroke-width: 3.2; stroke-linecap: round; }
+#btnSound .wave { stroke: #ff8fab; transform-box: fill-box; transform-origin: left center; animation: wave 1.6s ease-in-out infinite; }
+#btnSound .w2 { stroke: #b39dff; animation-delay: .25s; }
+@keyframes wave { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.9); } }
+#btnSound .off { display: none; }
+#btnSound .off path { stroke: #b39dff; }
+#btnSound.muted .wave { display: none; }
+#btnSound.muted .off { display: inline; }
+#btnSound.muted .spk { opacity: .6; }
+@media (prefers-reduced-motion: reduce) { #btnSound .wave { animation: none; } }
 
 /* ---------- debug ---------- */
 #debug { position: fixed; top: 70px; right: 12px; width: 336px; background: #000b; border-radius: 12px; padding: 8px;

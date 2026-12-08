@@ -26,7 +26,19 @@
   <div id="hint"></div>
   <div id="together" class="hidden">💛 Juntinhas! Superpulo</div>
   <div id="action"></div>
-  <button id="btnSound" title="Som (M)">🔊</button>
+  <button id="btnSound" title="Som (M)" aria-label="Som ligado">
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <defs>
+        <linearGradient id="sndGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffd59e" /><stop offset="1" stop-color="#ff9f7a" />
+        </linearGradient>
+      </defs>
+      <path class="spk" d="M9 19.5q0-2.5 2.5-2.5H16l8.2-6.6q2.8-2.2 2.8 1.4v24.4q0 3.6-2.8 1.4L16 31h-4.5Q9 31 9 28.5z" />
+      <path class="wave w1" d="M32 19q3 5 0 10" />
+      <path class="wave w2" d="M36.5 14.5q6.5 9.5 0 19" />
+      <g class="off"><path d="M33 19l9 10M42 19l-9 10" /></g>
+    </svg>
+  </button>
 
   <!-- Painel de debug da câmera (tecla D) -->
   <div id="debug" class="hidden">

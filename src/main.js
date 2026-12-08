@@ -60,7 +60,11 @@ function startRun() {
 
 // ---------- teclado ----------
 addEventListener('pointerdown', () => sound.unlock());
-function syncMute() { $('btnSound').textContent = sound.muted ? '🔇' : '🔊'; }
+function syncMute() {
+  const b = $('btnSound');
+  b.classList.toggle('muted', sound.muted);
+  b.setAttribute('aria-label', sound.muted ? 'Som desligado' : 'Som ligado');
+}
 $('btnSound').onclick = (e) => { e.stopPropagation(); sound.unlock(); sound.setMuted(!sound.muted); syncMute(); };
 syncMute();
 
