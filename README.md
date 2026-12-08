@@ -76,9 +76,9 @@ src/audio.js      música e efeitos com Web Audio
 src/game.js       cena Three.js: céu do entardecer à noite, farol, sombras (com pose), poças, morcegos, vaga-lumes
 src/style.css     estilos
 src/assets.js     lista das imagens opcionais da pasta assets/
-assets/           imagens opcionais (ver TROCAR-IMAGENS.md)
+assets/           imagens opcionais (ver AGENTS.md)
 ```
 
 Por padrão, todo o visual é feito com formas do Three.js e texturas desenhadas em canvas. Pra deixar mais
 bonito com imagens (geradas no ChatGPT, por exemplo), é só colocar os arquivos em `assets/` com os nomes certos:
-veja o guia **[TROCAR-IMAGENS.md](TROCAR-IMAGENS.md)**, que tem os nomes, tamanhos e os prompts de cada imagem.
+veja a seção **Imagens** do **[AGENTS.md](AGENTS.md)**, que tem os nomes, tamanhos e os prompts de cada imagem.

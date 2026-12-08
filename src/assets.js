@@ -1,6 +1,6 @@
 // Imagens opcionais do jogo. Coloque os arquivos na pasta assets/ com estes
 // nomes exatos. O que existir é usado; o que faltar continua com o visual
-// desenhado em código. O guia completo está em TROCAR-IMAGENS.md.
+// desenhado em código. O guia completo está na seção Imagens do AGENTS.md.
 import * as THREE from 'three';
 
 export const ASSETS = {

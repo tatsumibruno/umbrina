@@ -56,7 +56,7 @@ function skyAt(p) {
 }
 
 export class Game {
-  /** assets = imagens opcionais da pasta assets/ (ver src/assets.js e TROCAR-IMAGENS.md). */
+  /** assets = imagens opcionais da pasta assets/ (ver src/assets.js e a seção Imagens do AGENTS.md). */
   constructor(canvas, assets = {}) {
     this.cfg = { ...CFG };
     this.assets = assets;
