@@ -1,100 +1,101 @@
 <h1 align="center"><img src="assets/logo.png" alt="Umbrina" width="600"></h1>
 
-<p align="center"><b>What if your shadow came to life and ran off on an adventure?</b></p>
+<p align="center"><b>E se a sua sombra criasse vida e saísse correndo atrás de uma aventura?</b></p>
 
-<p align="center"><a href="https://tatsumibruno.github.io/umbrina/"><b>▶ Play in the browser</b></a></p>
+<p align="center"><a href="https://tatsumibruno.github.io/umbrina/"><b>▶ Jogar no navegador</b></a></p>
 
-Night is coming, and shadows can't live in the dark. Umbrina has to run to the **End-of-Day Lighthouse**
-before the sun sets: jump over **puddles** 💧, duck under **bats** 🦇 and collect **fireflies** ✨. The sky turns
-from sunset to night as she runs, and at the lighthouse she finds out she doesn't vanish in the dark:
-**she becomes a star**. 🌟
+A noite está chegando, e sombra não vive no escuro. A Umbrina precisa correr até o **Farol do Fim do Dia**
+antes do sol se pôr: pular as **poças** 💧, abaixar dos **morcegos** 🦇 e juntar **vaga-lumes** ✨. O céu vai do
+entardecer à noite enquanto ela corre, e no farol ela descobre que no escuro não some: **vira estrela**. 🌟
 
-You play with your whole body. The webcam sees the child, and the shadow on screen **mirrors their pose** (arms,
-legs, lean) while they really jump and crouch. There is no "game over": bumping into things only takes stars off
-the ending, so little kids can always reach the lighthouse.
+Joga-se com o corpo inteiro. A webcam vê a criança, e a sombra na tela **imita a pose dela** (braços, pernas,
+inclinação) enquanto ela pula e agacha de verdade. Não tem "game over": esbarrar nas coisas só tira estrelas do
+final, então os pequenos sempre chegam ao farol.
 
-*Umbrina* is Latin for "little shadow". The game's on-screen text is in Brazilian Portuguese.
+*Umbrina* é "sombrinha" em latim.
 
-## Privacy
+## Privacidade
 
-The camera image is processed **only in your browser**. No video, image or data is sent anywhere, and there are
-no analytics or ads.
+A imagem da câmera é processada **só no seu navegador**. Nenhum vídeo, imagem ou dado é enviado pra lugar nenhum,
+e não há analytics nem anúncios.
 
-## How to play
+## Como jogar
 
-Open **https://tatsumibruno.github.io/umbrina/** in Chrome or Safari on a computer with a webcam.
+Abra **https://tatsumibruno.github.io/umbrina/** no Chrome ou no Safari, num computador com webcam.
 
-1. In the menu, choose **who plays** (*Quem joga*: 1 or 2 kids) and the **pace** (*Ritmo*: 🐢 *Calminho* or 🐇 *Rapidinho*).
-2. Click **Jogar com a câmera** and allow camera access.
-3. Stand about **2 m** from the camera (small kids: ~1.5 m), with head and shoulders in view.
-4. A 3-step warm-up teaches the game how you move: **stand still** for 2 s, **jump twice**, then **crouch** for a moment.
-   The run starts by itself.
-5. Really jump over puddles and crouch under bats!
+1. No menu, escolha **quem joga** (1 ou 2 crianças) e o **ritmo** (Calminho ou Rapidinho). Marque **Mostrar minha câmera** se quiser ver o que o jogo enxerga.
+2. Clique em **Jogar com a câmera** e permita o acesso.
+3. Fique a uns **2 m** da câmera (criança pequena: ~1,5 m), com a cabeça e os ombros aparecendo.
+4. Uma preparação de 3 passos ensina o jogo a reconhecer seus movimentos: **fique parado** 2 s, **pule 2 vezes** e
+   **abaixe** um pouquinho. A corrida começa sozinha.
+5. Pule de verdade nas poças e agache pros morcegos!
 
-No webcam? Click **Jogar com o teclado** and use the keyboard.
+Sem webcam? Clique em **Jogar com o teclado**.
 
-### Two kids
+### Duas crianças
 
-Stand side by side: whoever is on the left controls the left shadow. When you stand **close together**, the
-shadows **hold hands** (a thread of light appears) and get a **superjump**: when one jumps, both jump higher.
-The game rewards staying together, not beating each other.
+Fiquem lado a lado: quem está à esquerda controla a sombra da esquerda. Quando ficam **pertinho uma da outra**, as
+sombras **dão as mãos** (aparece um fio de luz) e ganham **superpulo**: quando uma pula, as duas pulam mais alto.
+O jogo recompensa ficar junto, não ganhar do outro.
 
-### Keyboard
+### Teclado
 
-| Key | Action |
+| Tecla | O que faz |
 |---|---|
-| `Space` / `↑` | jump |
-| hold `↓` | crouch |
-| `Enter` | run again (on the ending screen) |
-| `Esc` | back to the menu |
-| `M` | sound on/off (or the 🔊 button) |
-| `V` | camera thumbnail with the detected skeleton |
-| `D` | camera debug panel |
-| `C` | redo the camera warm-up |
-| `L` | download a debug log |
+| `Espaço` / `↑` | pula |
+| segurar `↓` | abaixa |
+| `Enter` | corre de novo (na tela final) |
+| `Esc` | volta pro menu |
+| `M` | liga/desliga o som (ou o botão 🔊) |
+| `V` | miniatura da câmera com o esqueleto detectado |
+| `D` | painel de debug da câmera |
+| `C` | refaz a preparação da câmera |
+| `L` | baixa um log de debug |
 
-## Troubleshooting
+## Se algo não funcionar
 
-- **The camera doesn't open:** check the browser's camera permission for the site. The page must be on HTTPS
-  (GitHub Pages already is).
-- **Jumps or crouches aren't detected:** step back until head and shoulders are clearly in view, make sure the
-  room is well lit, and press `C` to redo the warm-up. Turning on **Ver câmera** (or `V`) shows what the game sees.
-- **Still not right:** press `L` during the game. It downloads an `umbrina-log-….json` file with the last ~60 s of
-  the signal (position, thresholds, detections), which shows exactly what happened.
+- **A câmera não abre:** confira a permissão de câmera do navegador para o site. A página precisa estar em HTTPS
+  (o GitHub Pages já está).
+- **Os pulos ou agachamentos não são reconhecidos:** afaste-se até a cabeça e os ombros aparecerem bem, deixe o
+  ambiente bem iluminado e aperte `C` para refazer a preparação. Ligar **Mostrar minha câmera** (ou `V`) mostra o que o jogo está vendo.
+- **Ainda não ficou bom:** aperte `L` durante o jogo. Ele baixa um arquivo `umbrina-log-….json` com os últimos ~60 s
+  do sinal (posição, limiares, detecções), que mostra exatamente o que aconteceu.
 
-## For developers
+## Para desenvolvedores
 
-Umbrina is a pure static site: HTML, ES modules and CSS, with no build step, no bundler and no server.
-[Three.js](https://threejs.org/) draws the scene and [MediaPipe Pose](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker)
-tracks up to 2 people, both loaded from a CDN. Music and sound effects are generated live with Web Audio.
+O Umbrina é um site estático puro: HTML, ES modules e CSS, sem build, sem bundler e sem servidor.
+O [Three.js](https://threejs.org/) desenha a cena e o [MediaPipe Pose](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker)
+acompanha até 2 pessoas, os dois carregados por CDN. A música e os efeitos são gerados na hora com Web Audio.
+O código e o [AGENTS.md](AGENTS.md) estão em inglês.
 
 ```
-index.html          page, HUD and screens
-src/main.js         wires everything: menu, camera/keyboard, 1 or 2 players, HUD, debug log, main loop
-src/game.js         Three.js scene and game rules: sky from sunset to night, scenery, obstacles, fireflies
-src/shadow.js       the Umbrina character, which mirrors the camera pose
-src/props.js        puddles, bats, the lighthouse and other props
-src/util.js         small shared helpers
-src/gestures.js     jump/crouch detection with guided calibration and automatic tuning (pure, no DOM)
-src/pose.js         camera + MediaPipe Pose Landmarker + skeleton drawing
-src/pose-worker.js  runs MediaPipe in a Worker so the game never freezes
-src/audio.js        original music and sound effects with Web Audio
-src/assets.js       list of optional images in assets/
-src/style.css       styles
-assets/             optional illustrated images
-tests/              tests for the jump/crouch detection
+index.html          página, HUD e telas
+src/main.js         liga tudo: menu, câmera/teclado, 1 ou 2 jogadores, HUD, log de debug, loop principal
+src/game.js         cena Three.js e regras do jogo: céu do entardecer à noite, cenário, obstáculos, vaga-lumes
+src/shadow.js       a personagem Umbrina, que imita a pose da câmera
+src/props.js        poças, morcegos, o farol e outros objetos
+src/util.js         funções pequenas compartilhadas
+src/gestures.js     detecção de pulo/agachamento com preparação guiada e ajuste automático (sem DOM)
+src/pose.js         câmera + MediaPipe Pose Landmarker + desenho do esqueleto
+src/pose-worker.js  roda o MediaPipe num Worker, pra o jogo nunca travar
+src/audio.js        música original e efeitos com Web Audio
+src/assets.js       lista das imagens opcionais de assets/
+src/style.css       estilos
+assets/             imagens ilustradas opcionais
+tests/              testes da detecção de pulo/agachamento
 ```
 
-- **Publishing:** commit and push to `main`. GitHub Pages deploys in about a minute.
-- **Tests:** `node --test` from the project root (Node 22 or newer, no install needed).
-- **Running locally:** serve the folder with any static file server on `localhost` (browsers allow the camera there).
-- **How detection works:** calibration measures the camera noise, the player's jump size and crouch depth, and sets
-  the thresholds from them (no sliders). During the game every jump and crouch keeps refining them, and the
-  reference follows the player as they move closer or farther. Details at the top of `src/gestures.js`.
-- **Images:** every visual works without images, drawn in code. Files in `assets/` with the right names replace
-  them. The names, sizes and image-generation prompts are in the Images section of **[AGENTS.md](AGENTS.md)**,
-  which also holds the project rules for coding agents.
+- **Publicar:** commit e push na `main`. O GitHub Pages publica em cerca de um minuto.
+- **Testes:** `node --test` na raiz do projeto (Node 22 ou mais novo, sem instalar nada).
+- **Rodar localmente:** sirva a pasta com qualquer servidor de arquivos estáticos em `localhost` (lá o navegador libera a câmera).
+- **Como a detecção funciona:** a preparação mede o ruído da câmera, o tamanho do pulo e a profundidade do
+  agachamento de quem joga, e define os limiares a partir disso (sem slider). Durante o jogo, cada pulo e
+  agachamento continua ajustando essas medidas, e a referência acompanha a pessoa quando ela chega mais perto ou
+  mais longe. Detalhes no começo de `src/gestures.js`.
+- **Imagens:** todo o visual funciona sem imagens, desenhado em código. Arquivos em `assets/` com os nomes certos
+  substituem esse visual. Os nomes, tamanhos e prompts de cada imagem estão na seção Images do
+  **[AGENTS.md](AGENTS.md)**, que também traz as regras do projeto para agentes de código.
 
-## License
+## Licença
 
 [MIT](LICENSE) © 2026 Bruno Yokio Tatsumi

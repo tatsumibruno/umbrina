@@ -19,9 +19,9 @@ and **keyboard**. There is no voice or hand control: they were removed on purpos
   the deploy takes about a minute.
 - **Relative paths** (`src/...`, `assets/...`), because the site is served from `/umbrina/`, not the domain root.
 - The `.nojekyll` file must stay at the root.
-- **Language:** code, identifiers, comments, file and folder names, documentation and commit messages are in
-  **English**. Everything the child sees or hears on screen (menus, messages, hints, page title) stays in
-  **Brazilian Portuguese**, in a simple, friendly tone for kids and families. Don't translate on-screen text.
+- **Language:** code, identifiers, comments, file and folder names, `AGENTS.md` and commit messages are in
+  **English**. `README.md` is in **Brazilian Portuguese**, like everything the child sees or hears on screen
+  (menus, messages, hints, page title), in a simple, friendly tone for kids and families. Don't translate those.
 - **Privacy:** the camera image is processed only in the browser. Never send video, images or data
   to servers, and no analytics.
 
