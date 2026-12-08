@@ -190,57 +190,57 @@ function downloadLog() {
   flash('📄 log salvo em Downloads', '#93c5fd');
 }
 
-// ---------- main loop ----------
+// ---------- per-frame steps ----------
 const dctx = $('debugCanvas').getContext('2d');
 const tctx = $('camThumb').getContext('2d');
-let last = performance.now();
 
-function loop(now) {
-  const dt = (now - last) / 1000; last = now;
-  const camOn = useCamera && pose;
+/** Reads the new camera frame: picks the players, runs the gesture detectors and checks "together". */
+function updateCamera(now) {
+  playerPoses = pickPlayers(pose.landmarksList, players);
+  // with 2 players and only 1 person in the picture we can't tell who is who: go by position
+  if (players === 2 && playerPoses.length === 1) {
+    const cx = 1 - (playerPoses[0][11].x + playerPoses[0][12].x) / 2;
+    playerPoses = cx < 0.5 ? [playerPoses[0], null] : [null, playerPoses[0]];
+  }
+  let allCalibrated = true, anyJustCalibrated = false;
+  detectors.forEach((d, i) => {
+    const lm = playerPoses[i] || null;
+    const m = measure(lm, pose.aspect, d.opts.minVisibility);
+    const ev = d.update(m, now);
+    gestureCrouch[i] = ev.crouch;
+    if (ev.calibrated) anyJustCalibrated = true;
+    if (!d.ready) allCalibrated = false;
+    if (ev.jump) doJump(players === 1 ? null : i, '');
+  });
+  if (mode === 'calibrating' && allCalibrated && anyJustCalibrated) startRun();
 
-  if (camOn && pose.tick(now)) {
-    playerPoses = pickPlayers(pose.landmarksList, players);
-    // with 2 players and only 1 person in the picture we can't tell who is who: go by position
-    if (players === 2 && playerPoses.length === 1) {
-      const cx = 1 - (playerPoses[0][11].x + playerPoses[0][12].x) / 2;
-      playerPoses = cx < 0.5 ? [playerPoses[0], null] : [null, playerPoses[0]];
-    }
-    let allCalibrated = true, anyJustCalibrated = false;
-    detectors.forEach((d, i) => {
-      const lm = playerPoses[i] || null;
-      const m = measure(lm, pose.aspect, d.opts.minVisibility);
-      const ev = d.update(m, now);
-      gestureCrouch[i] = ev.crouch;
-      if (ev.calibrated) anyJustCalibrated = true;
-      if (!d.ready) allCalibrated = false;
-      if (ev.jump) doJump(players === 1 ? null : i, '');
-    });
-    if (mode === 'calibrating' && allCalibrated && anyJustCalibrated) startRun();
+  // together? (2 players close to each other → holding hands + superjump)
+  if (players === 2 && playerPoses[0] && playerPoses[1]) {
+    const c = (lm) => ({ x: (lm[11].x + lm[12].x) / 2 * pose.aspect, w: Math.abs(lm[11].x - lm[12].x) * pose.aspect });
+    const a = c(playerPoses[0]), b = c(playerPoses[1]);
+    const gap = Math.abs(a.x - b.x) / ((a.w + b.w) / 2);
+    together = together ? gap < 2.9 : gap < 2.2;
+  } else together = false;
 
-    // together? (2 players close to each other → holding hands + superjump)
-    if (players === 2 && playerPoses[0] && playerPoses[1]) {
-      const c = (lm) => ({ x: (lm[11].x + lm[12].x) / 2 * pose.aspect, w: Math.abs(lm[11].x - lm[12].x) * pose.aspect });
-      const a = c(playerPoses[0]), b = c(playerPoses[1]);
-      const gap = Math.abs(a.x - b.x) / ((a.w + b.w) / 2);
-      together = together ? gap < 2.9 : gap < 2.2;
-    } else together = false;
+  if (mode === 'calibrating') updateCalibrationScreen(now);
+}
 
-    if (mode === 'calibrating') {
-      const d0 = detectors.find((d) => !d.ready) || detectors[0];
-      const idx = detectors.indexOf(d0);
-      const prog = detectors.reduce((s, d) => s + d.calibrationProgress(now), 0) / detectors.length;
-      const step = Math.min(3, Math.floor(d0.calibrationProgress(now) * 3) + 1);
-      $('calibStep').textContent = (players === 2 ? `Jogador ${idx + 1} · ` : '') +
-        `Preparando · passo ${step} de 3`;
-      $('calibBar').style.width = `${prog * 100}%`;
-      $('calibMsg').textContent = d0.lost
-        ? (players === 2 ? 'Preciso ver as duas crianças, lado a lado.' : 'Não estou te vendo. Afaste-se até a cabeça e os ombros aparecerem.')
-        : d0.message;
-    }
-  } else if (!camOn) { together = false; playerPoses = []; }
-  game.together = together && mode === 'playing';
+/** Calibration screen: step, progress bar and the message for the player who isn't ready yet. */
+function updateCalibrationScreen(now) {
+  const d0 = detectors.find((d) => !d.ready) || detectors[0];
+  const idx = detectors.indexOf(d0);
+  const prog = detectors.reduce((s, d) => s + d.calibrationProgress(now), 0) / detectors.length;
+  const step = Math.min(3, Math.floor(d0.calibrationProgress(now) * 3) + 1);
+  $('calibStep').textContent = (players === 2 ? `Jogador ${idx + 1} · ` : '') +
+    `Preparando · passo ${step} de 3`;
+  $('calibBar').style.width = `${prog * 100}%`;
+  $('calibMsg').textContent = d0.lost
+    ? (players === 2 ? 'Preciso ver as duas crianças, lado a lado.' : 'Não estou te vendo. Afaste-se até a cabeça e os ombros aparecerem.')
+    : d0.message;
+}
 
+/** Camera thumbnail (V) and debug panel (D). */
+function drawCameraViews(camOn) {
   // poses in player order (P1, P2), for drawing
   const drawOpts = { poses: playerPoses.slice(0, players), detectors };
   const thumbOn = showThumb && camOn && mode !== 'menu';
@@ -250,18 +250,16 @@ function loop(now) {
     if ($('camThumb').height !== th) $('camThumb').height = th;
     pose.draw(tctx, { ...drawOpts, labels: false });
   }
-  if (pose && camOn && !$('debug').classList.contains('hidden')) {
+  if (camOn && !$('debug').classList.contains('hidden')) {
     pose.draw(dctx, drawOpts);
     $('debugInfo').textContent = detectors.map((d, i) =>
       `P${i + 1}: ${d.lost ? '— nobody —' : gestureCrouch[i] ? 'CROUCHED' : 'STANDING'}\n${d.debugText()}`).join('\n') +
       `\npose: ${pose.fps.toFixed(0)} fps · ${pose.delegate}` + (players === 2 ? ` · together: ${together ? 'yes' : 'no'}` : '');
   }
+}
 
-  // inputs per player
-  const shared = keys.crouch;
-  const inputs = Array.from({ length: players }, (_, i) => ({ crouch: shared || (camOn && gestureCrouch[i]) }));
-
-  // on-screen action
+/** On-screen action, next-obstacle hint and progress to the lighthouse. */
+function updateHud(now, inputs) {
   if (mode === 'playing') {
     const anyCrouch = inputs.some((x) => x.crouch);
     $('action').textContent = anyCrouch ? '⬇ ABAIXADO' : (now - flashT < 600 ? $('action').textContent : '');
@@ -270,7 +268,6 @@ function loop(now) {
   $('action').style.visibility = mode === 'playing' && $('action').textContent ? 'visible' : 'hidden';
   $('together').classList.toggle('hidden', !game.together);
 
-  // hint for the next obstacle
   const nx = mode === 'playing' ? game.nextObstacle() : null;
   const hint = $('hint');
   if (nx && nx.dist < 28) {
@@ -279,11 +276,29 @@ function loop(now) {
     hint.style.opacity = 1;
   } else hint.style.opacity = 0;
 
-  // progress to the lighthouse
   const inGame = mode === 'playing' || mode === 'win';
   $('hud').classList.toggle('hidden', !inGame);
   $('progMarker').style.left = `${game.progress * 100}%`;
   $('fireflies').textContent = `✨ ${game.collected}`;
+}
+
+// ---------- main loop ----------
+let last = performance.now();
+
+function loop(now) {
+  const dt = (now - last) / 1000; last = now;
+  const camOn = !!(useCamera && pose);
+
+  if (camOn && pose.tick(now)) updateCamera(now);
+  else if (!camOn) { together = false; playerPoses = []; }
+  game.together = together && mode === 'playing';
+
+  drawCameraViews(camOn);
+
+  // inputs per player
+  const shared = keys.crouch;
+  const inputs = Array.from({ length: players }, (_, i) => ({ crouch: shared || (camOn && gestureCrouch[i]) }));
+  updateHud(now, inputs);
 
   game.update(dt, now, inputs, camOn ? playerPoses : []);
   requestAnimationFrame(loop);

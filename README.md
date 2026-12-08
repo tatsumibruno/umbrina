@@ -71,7 +71,10 @@ tracks up to 2 people, both loaded from a CDN. Music and sound effects are gener
 ```
 index.html          page, HUD and screens
 src/main.js         wires everything: menu, camera/keyboard, 1 or 2 players, HUD, debug log, main loop
-src/game.js         Three.js scene: sky from sunset to night, lighthouse, posed shadows, puddles, bats, fireflies
+src/game.js         Three.js scene and game rules: sky from sunset to night, scenery, obstacles, fireflies
+src/shadow.js       the Umbrina character, which mirrors the camera pose
+src/props.js        puddles, bats, the lighthouse and other props
+src/util.js         small shared helpers
 src/gestures.js     jump/crouch detection with guided calibration and automatic tuning (pure, no DOM)
 src/pose.js         camera + MediaPipe Pose Landmarker + skeleton drawing
 src/pose-worker.js  runs MediaPipe in a Worker so the game never freezes
@@ -79,9 +82,11 @@ src/audio.js        original music and sound effects with Web Audio
 src/assets.js       list of optional images in assets/
 src/style.css       styles
 assets/             optional illustrated images
+tests/              tests for the jump/crouch detection
 ```
 
 - **Publishing:** commit and push to `main`. GitHub Pages deploys in about a minute.
+- **Tests:** `node --test` from the project root (Node 22 or newer, no install needed).
 - **Running locally:** serve the folder with any static file server on `localhost` (browsers allow the camera there).
 - **How detection works:** calibration measures the camera noise, the player's jump size and crouch depth, and sets
   the thresholds from them (no sliders). During the game every jump and crouch keeps refining them, and the

@@ -30,7 +30,10 @@ and **keyboard**. There is no voice or hand control: they were removed on purpos
 ```
 index.html          page, HUD, screens (menu, calibration, ending) and importmap
 src/main.js         wires everything: menu, camera/keyboard, 1 or 2 players, HUD, debug log, main loop
-src/game.js         Three.js scene: sky, lighthouse, posed shadows, obstacles, fireflies, difficulty (CFG, DIFFICULTY)
+src/game.js         Three.js scene and game rules: sky, ground, scenery, spawning, collisions, difficulty (CFG, DIFFICULTY)
+src/shadow.js       the Umbrina character, built from shapes so it can mirror the camera pose
+src/props.js        canvas textures, image sprites, puddles, bats, lighthouse and the holding-hands light
+src/util.js         small shared helpers
 src/pose.js         camera + MediaPipe Pose Landmarker (up to 2 people) + skeleton drawing for debug
 src/pose-worker.js  runs MediaPipe in a Worker, so the game doesn't freeze while loading or on each frame
 src/gestures.js     jump/crouch detection with calibration and automatic tuning (pure, no DOM)
@@ -38,11 +41,13 @@ src/audio.js        music and sound effects generated with Web Audio (no audio f
 src/assets.js       list of optional images in assets/ (anything missing uses the visuals drawn in code)
 src/style.css       styles
 assets/             optional images (see the Images section below)
+tests/              tests for src/gestures.js (Node's built-in runner, no dependencies)
 ```
 
 ## When changing the code
 
-- Keep `src/gestures.js` free of DOM code, so it can be tested in isolation.
+- Keep `src/gestures.js` free of DOM code, so it can be tested in isolation. When you change it, update or add
+  tests in `tests/gestures.test.mjs`.
 - Images: follow the Images section below. The game must keep working with no images at all.
 - Update `README.md` when controls, keys or the file structure change.
 - Existing keyboard shortcuts: `Space`/`↑` jump, hold `↓` crouch, `Enter` restart, `D` camera panel, `V` camera thumbnail,
@@ -206,26 +211,27 @@ with a small smiling child-shadow silhouette next to it and a few little stars. 
 - **Ground textures:** if repeating "squares" show up, the texture isn't seamless. Ask again.
 - The game darkens all images by itself as night falls, so draw everything in daytime colors.
 
-### Sizes in code (`src/game.js`)
+### Sizes in code
 
-If an image comes out too big or too small, the sizes are in `src/game.js`:
+If an image comes out too big or too small, the sizes are in `src/game.js` and `src/props.js`:
 
 | What | Where to look | Current value |
 |---|---|---|
 | Tree height | `imageSprite(treeImgs[...], 4.5 + Math.random() * 2)` | 4.5 to 6.5 m |
 | Flower height | `imageSprite(this.assets.flowers, 0.9)` | 0.9 m |
-| Puddle width | `const w = 3.8;` in `makePuddle` | 3.8 m (the path is 4.4) |
-| Bat height | `const h = 0.95;` in `makeBats` | 0.95 m |
-| Lighthouse height | `const H = 11;` in `makeLighthouse` | 11 m |
+| Puddle width | `const w = 3.8;` in `makePuddle` (`src/props.js`) | 3.8 m (the path is 4.4) |
+| Bat height | `const h = 0.95;` in `makeBats` (`src/props.js`) | 0.95 m |
+| Lighthouse height | `const H = 11;` in `makeLighthouse` (`src/props.js`) | 11 m |
 | Lighthouse lantern glow | `glow.position.y = H * 0.82` | 82% of the height |
 | Sun size | `new THREE.PlaneGeometry(20, …)` in `_buildSky` | 20 |
-| How dark it gets at night | `NIGHT_TINT` at the top of the file | 0.42 / 0.42 / 0.66 |
+| How dark it gets at night | `NIGHT_TINT` at the top of `src/game.js` | 0.42 / 0.42 / 0.66 |
 
 The Umbrina character stays 3D on purpose: she mirrors the child's pose through the camera, and a still image
-couldn't move arms and legs. Her color is `SHADOW_COLOR`, at the top of `src/game.js`.
+couldn't move arms and legs. Her color is `SHADOW_COLOR`, at the top of `src/shadow.js`.
 
 ## How to verify
 
 - Syntax: `node --check src/<file>.js` (check only; there is no build step).
+- Tests: `node --test` from the project root (Node 22 or newer).
 - In the browser: after pushing, open https://tatsumibruno.github.io/umbrina/ with **Cmd+Shift+R**, play with the
   keyboard and check that the console has no errors. Camera mode needs a real person in front of the webcam.

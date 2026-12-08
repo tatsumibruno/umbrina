@@ -29,7 +29,6 @@ export class Sound {
     this.step = 0;
     this.nextTime = 0;
     this.timer = null;
-    this.sfxUntil = 0;   // until when a sound effect is playing
   }
 
   /** Must be called from a click/key press (browser autoplay rule). */
@@ -40,7 +39,7 @@ export class Sound {
       this.master.gain.value = this.muted ? 0 : 0.5;
       this.master.connect(this.ctx.destination);
       this.musicBus = this.ctx.createGain();
-      this.musicBus.gain.value = this.musicLevel ?? 0.35;
+      this.musicBus.gain.value = 0.35;
       this.musicBus.connect(this.master);
       // noise for the hi-hat / hit
       const len = this.ctx.sampleRate * 0.5;
@@ -55,11 +54,6 @@ export class Sound {
     this.muted = m;
     localStorage.setItem('muted', m ? '1' : '0');
     if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.5, this.ctx.currentTime, 0.05);
-  }
-
-  setMusicLevel(v) {
-    this.musicLevel = v;
-    if (this.musicBus) this.musicBus.gain.setTargetAtTime(v, this.ctx.currentTime, 0.1);
   }
 
   startMusic() {
@@ -119,11 +113,8 @@ export class Sound {
   }
 
   // ---- sound effects ----
-  _mark(ms) { this.sfxUntil = Math.max(this.sfxUntil, performance.now() + ms); }
-
   jump() {
     if (!this.ctx) return;
-    this._mark(350);
     const t = this.ctx.currentTime;
     const o = this._tone(400, t, 0.18, 'square', 0.15);
     o.frequency.setValueAtTime(400, t);
@@ -132,7 +123,6 @@ export class Sound {
 
   hit() {
     if (!this.ctx) return;
-    this._mark(450);
     const t = this.ctx.currentTime;
     const o = this._tone(220, t, 0.3, 'sawtooth', 0.2);
     o.frequency.exponentialRampToValueAtTime(60, t + 0.3);
@@ -142,23 +132,14 @@ export class Sound {
     s.connect(g).connect(this.master); s.start(t); s.stop(t + 0.2);
   }
 
-  gameOver() {
-    if (!this.ctx) return;
-    this._mark(1000);
-    const t = this.ctx.currentTime;
-    [72, 67, 64, 60].forEach((n, i) => this._tone(freq(n), t + i * 0.18, 0.25, 'square', 0.15));
-  }
-
   collect() {
     if (!this.ctx) return;
-    this._mark(250);
     const t = this.ctx.currentTime;
     [88, 93].forEach((n, i) => this._tone(freq(n), t + i * 0.06, 0.12, 'sine', 0.12));
   }
 
   win() {
     if (!this.ctx) return;
-    this._mark(2500);
     const t = this.ctx.currentTime;
     // rising arpeggio + sparkle (the shadow turning into a star)
     [60, 64, 67, 72, 76, 79, 84].forEach((n, i) => this._tone(freq(n), t + i * 0.12, 0.5, 'triangle', 0.14));
@@ -167,7 +148,6 @@ export class Sound {
 
   start() {
     if (!this.ctx) return;
-    this._mark(500);
     const t = this.ctx.currentTime;
     [60, 64, 67, 72].forEach((n, i) => this._tone(freq(n), t + i * 0.08, 0.15, 'square', 0.12));
   }
