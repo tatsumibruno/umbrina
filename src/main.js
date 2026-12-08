@@ -23,7 +23,9 @@ const sound = new Sound();
 let pose = null;            // PoseTracker (loaded only when the camera is used)
 let mode = 'menu';          // menu | calibrating | playing | win
 let useCamera = false;
-let players = +(localStorage.getItem('players') || 1);
+// The 2-kids mode is hidden for now. Set to true to bring back the "Quem joga" choice in the menu.
+const TWO_PLAYERS_ENABLED = false;
+let players = TWO_PLAYERS_ENABLED ? +(localStorage.getItem('players') || 1) : 1;
 let detectors = [];         // one per player (camera)
 const keys = { crouch: false };
 let gestureCrouch = [false, false];
@@ -184,6 +186,7 @@ $('showCamera').onchange = (event) => setThumb(event.target.checked);
 setThumb(showThumb);
 document.querySelectorAll('.mode').forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
 document.querySelectorAll('.plr').forEach((b) => (b.onclick = () => setPlayers(+b.dataset.plr)));
+$('playersRow').classList.toggle('hidden', !TWO_PLAYERS_ENABLED);
 setMode(playerMode);
 setPlayers(players);
 

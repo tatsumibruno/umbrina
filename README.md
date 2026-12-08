@@ -23,7 +23,7 @@ e não há analytics nem anúncios.
 
 Abra **https://tatsumibruno.github.io/umbrina/** no Chrome ou no Safari, num computador com webcam.
 
-1. No menu, escolha **quem joga** (1 ou 2 crianças) e o **ritmo** (Calminho ou Rapidinho). Marque **Mostrar minha câmera** se quiser ver o que o jogo enxerga.
+1. No menu, escolha o **ritmo** (Calminho ou Rapidinho). Marque **Mostrar minha câmera** se quiser ver o que o jogo enxerga.
 2. Clique em **Jogar com a câmera** e permita o acesso.
 3. Fique a uns **2 m** da câmera (criança pequena: ~1,5 m), com a cabeça e os ombros aparecendo.
 4. Uma preparação de 3 passos ensina o jogo a reconhecer seus movimentos: **fique parado** 2 s, **pule 2 vezes** e
@@ -33,6 +33,8 @@ Abra **https://tatsumibruno.github.io/umbrina/** no Chrome ou no Safari, num com
 Sem webcam? Clique em **Jogar com o teclado**.
 
 ### Duas crianças
+
+*Por enquanto esse modo está escondido no menu. Para trazer de volta, mude `TWO_PLAYERS_ENABLED` para `true` em `src/main.js`.*
 
 Fiquem lado a lado: quem está à esquerda controla a sombra da esquerda. Quando ficam **pertinho uma da outra**, as
 sombras **dão as mãos** (aparece um fio de luz) e ganham **superpulo**: quando uma pula, as duas pulam mais alto.
