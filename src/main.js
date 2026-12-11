@@ -330,8 +330,7 @@ requestAnimationFrame(loop);
 
 // ---------- offline / install (PWA) ----------
 // sw.js caches the game so it can be installed on a tablet and played without internet.
+// (registered here, after the images have loaded, so its downloads don't compete with the first load)
 if ('serviceWorker' in navigator) {
-  addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch((e) => console.warn('[Umbrina] service worker failed', e));
-  });
+  navigator.serviceWorker.register('sw.js').catch((e) => console.warn('[Umbrina] service worker failed', e));
 }
