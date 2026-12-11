@@ -1,0 +1,7 @@
+Host *
+  IdentityAgent none
+  IdentitiesOnly yes
+
+Host github.com
+  User git
+  IdentityFile ~/.ssh/id_personal_github

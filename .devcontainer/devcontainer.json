@@ -1,0 +1,25 @@
+{
+  "name": "umbrina-agents",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "node",
+  "updateRemoteUserUID": true,
+  "workspaceFolder": "/workspaces/umbrina",
+  "mounts": [
+    // Only the personal GitHub key (read-only). The Syngenta key never enters the container.
+    "source=${localEnv:HOME}/.ssh/id_personal_github,target=/home/node/.ssh/id_personal_github,type=bind,readonly",
+    "source=${localEnv:HOME}/.ssh/id_personal_github.pub,target=/home/node/.ssh/id_personal_github.pub,type=bind,readonly",
+    // Agent logins/history survive rebuilds; isolated from the host's ~/.claude and ~/.codex.
+    "source=umbrina-claude,target=/home/node/.claude,type=volume",
+    "source=umbrina-codex,target=/home/node/.codex,type=volume"
+  ],
+  "containerEnv": {
+    "SSH_AUTH_SOCK": ""
+  },
+  "remoteEnv": {
+    "SSH_AUTH_SOCK": ""
+  },
+  "forwardPorts": [8000],
+  // Chromium needs more shared memory than Docker's 64 MB default.
+  "runArgs": ["--shm-size=1g"],
+  "postCreateCommand": "/usr/local/bin/post-create.sh"
+}

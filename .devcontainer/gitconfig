@@ -1,0 +1,12 @@
+[user]
+	name = Bruno Yokio Tatsumi
+	email = bruno.yokio@gmail.com
+	signingkey = /home/node/.ssh/id_personal_github
+[gpg]
+	format = ssh
+[commit]
+	gpgsign = true
+[init]
+	defaultBranch = main
+[pull]
+	ff = only
