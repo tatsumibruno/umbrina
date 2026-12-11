@@ -32,6 +32,16 @@ Abra **https://tatsumibruno.github.io/umbrina/** no Chrome ou no Safari, num com
 
 Sem webcam? Clique em **Jogar com o teclado**.
 
+### Instalar no tablet (funciona sem internet)
+
+O Umbrina pode ser instalado como um aplicativo e depois funciona **offline**. Abra o site uma vez com internet e:
+
+- **Android (Chrome):** menu ⋮ → **Instalar app** (ou **Adicionar à tela inicial**).
+- **iPad (Safari):** botão de compartilhar → **Adicionar à Tela de Início**.
+
+Na primeira visita o jogo baixa tudo o que precisa, inclusive o modo câmera (uns 30 MB), então espere um
+pouquinho com a internet ligada antes de sair. Quando houver internet, as novidades chegam sozinhas.
+
 ### Duas crianças
 
 *Por enquanto esse modo está escondido no menu. Para trazer de volta, mude `TWO_PLAYERS_ENABLED` para `true` em `src/main.js`.*
@@ -83,7 +93,9 @@ src/pose-worker.js  roda o MediaPipe num Worker, pra o jogo nunca travar
 src/audio.js        música original e efeitos com Web Audio
 src/assets.js       lista das imagens opcionais de assets/
 src/style.css       estilos
-assets/             imagens ilustradas opcionais
+sw.js               service worker: guarda o jogo pra funcionar offline (PWA)
+manifest.webmanifest  nome, ícones e cores do app instalado
+assets/             imagens ilustradas opcionais (e os ícones do app em assets/icons/)
 tests/              testes da detecção de pulo/agachamento
 ```
 

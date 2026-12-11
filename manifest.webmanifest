@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Umbrina · corra até o farol",
+  "short_name": "Umbrina",
+  "description": "Sua sombra ganha vida e corre até o Farol do Fim do Dia. Pule as poças, abaixe dos morcegos e pegue vaga-lumes!",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#1b1530",
+  "theme_color": "#1b1530",
+  "categories": ["games", "kids"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

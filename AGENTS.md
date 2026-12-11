@@ -40,6 +40,8 @@ src/gestures.js     jump/crouch detection with calibration and automatic tuning 
 src/audio.js        music and sound effects generated with Web Audio (no audio files)
 src/assets.js       list of optional images in assets/ (anything missing uses the visuals drawn in code)
 src/style.css       styles
+sw.js               service worker (offline / installable PWA); registered at the end of src/main.js
+manifest.webmanifest  PWA manifest (name, icons, colors); icons in assets/icons/
 assets/             optional images (see the Images section below)
 tests/              tests for src/gestures.js (Node's built-in runner, no dependencies)
 ```
@@ -52,6 +54,11 @@ tests/              tests for src/gestures.js (Node's built-in runner, no depend
 - Update `README.md` when controls, keys or the file structure change.
 - Existing keyboard shortcuts: `Space`/`↑` jump, hold `↓` crouch, `Enter` restart, `D` camera panel, `V` camera thumbnail,
   `C` recalibrate, `L` download the log, `M` sound, `Esc` menu.
+- **Offline (PWA):** `sw.js` precaches the game. Same-origin files are network-first (a push shows up on the
+  next load; offline falls back to the cache), CDN files are cache-first. When you add, rename or remove a
+  file in `src/`, update the `CORE` list in `sw.js` (an entry that 404s makes the install fail). When you change a CDN
+  URL (three.js in `index.html`, MediaPipe in `src/pose.js`/`src/pose-worker.js`), update `sw.js` too and bump
+  `CACHE` (`umbrina-v1` → `umbrina-v2`) so the old copies get deleted.
 - Pace values are `calm` and `fast` (`DIFFICULTY` in `src/game.js`). Older saves used `crianca`/`adulto`;
   `src/main.js` maps them.
 
@@ -233,5 +240,10 @@ couldn't move arms and legs. Her color is `SHADOW_COLOR`, at the top of `src/sha
 
 - Syntax: `node --check src/<file>.js` (check only; there is no build step).
 - Tests: `node --test` from the project root (Node 22 or newer).
+- Locally, before pushing (devcontainer in `.devcontainer/`): serve the root with
+  `python3 -m http.server 8000 &` and drive http://localhost:8000/ with the `playwright` MCP server
+  (headless Chromium). Load the page, take a screenshot, read the console messages, start a run with the
+  keyboard. The browser has a fake webcam already allowed: camera mode can be opened (no permission prompt), but it
+  sees a test pattern, so it can't check body gestures (that's what `node --test` is for).
 - In the browser: after pushing, open https://tatsumibruno.github.io/umbrina/ with **Cmd+Shift+R**, play with the
   keyboard and check that the console has no errors. Camera mode needs a real person in front of the webcam.
