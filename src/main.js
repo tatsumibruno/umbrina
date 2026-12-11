@@ -4,6 +4,7 @@ import { Game } from './game.js';
 import { GestureDetector, measure } from './gestures.js';
 import { Sound } from './audio.js';
 import { loadAssets } from './assets.js';
+import { STAGES } from './stages.js';
 
 const $ = (id) => document.getElementById(id);
 // optional images from assets/ (anything missing uses the visuals drawn in code)
@@ -19,6 +20,29 @@ for (const icon of document.querySelectorAll('[data-art]')) {
 const game = new Game($('game'), assets);
 window.game = game; // handy for debugging in the console
 const sound = new Sound();
+
+const copy = {
+  path: { intro:'A noite está chegando, e sombra não vive no escuro!', action:'antes do sol se pôr: pule as <b>poças</b>{puddle}, abaixe dos <b>morcegos</b>{bat}', how:'<b>Pule</b> de verdade pras poças e <b>agache</b> pros morcegos.', hints:['PULA!','ABAIXA!'] },
+  beach: { intro:'O céu da praia ficou cor-de-rosa!', action:': pule as <b>poças do mar</b>{puddle}, passe por baixo das <b>gaivotas</b>{bat}', how:'<b>Pule</b> por cima das poças do mar e <b>agache</b> pra passar por baixo das gaivotas.', hints:['PULE A POÇA!','GAIVOTAS! ABAIXA!'] },
+  forest: { intro:'A lua já apareceu entre as árvores!', action:': pule os <b>troncos</b>{puddle}, passe por baixo das <b>corujas</b>{bat}', how:'<b>Pule</b> por cima dos troncos e <b>agache</b> pra passar por baixo das corujas.', hints:['PULE O TRONCO!','CORUJAS! ABAIXA!'] },
+};
+let stage = Object.hasOwn(STAGES, localStorage.getItem('stage')) ? localStorage.getItem('stage') : 'path';
+let stageRequest = 0;
+async function setStage(id) {
+  stage = Object.hasOwn(STAGES, id) ? id : 'path';
+  const selected = stage, request = ++stageRequest;
+  localStorage.setItem('stage', stage); setChoice('stage', 'stage', stage);
+  const c = copy[stage];
+  const icon = (name, art) => art[name] ? `<span class="art illustrated" style="background-image:url('${art[name].url}')" aria-hidden="true"></span>` : '';
+  const renderStory = (art) => { $('menu').querySelector('.story').innerHTML = `${c.intro}<br>Corra com a sua sombra até o <b>Farol do Fim do Dia</b>${stage === 'path' ? ' ' : ''}${c.action.replace('{puddle}', icon('puddle', art)).replace('{bat}', icon('bat', art))} e junte <b>vaga-lumes</b>${icon('firefly', art)}.`; };
+  renderStory({}); syncStartButton();
+  $('btnStart').disabled = $('btnKeys').disabled = true;
+  const art = await loadAssets(selected);
+  if (request !== stageRequest) return;
+  renderStory(art);
+  game.setStage(selected, { ...art, explorer: assets.explorer }); sound.setStage(selected);
+  $('btnStart').disabled = $('btnKeys').disabled = false;
+}
 
 let pose = null;            // PoseTracker (loaded only when the camera is used)
 let mode = 'menu';          // menu | calibrating | playing | win
@@ -149,7 +173,7 @@ function busy(text) {
 }
 function syncStartButton(text) {
   $('btnStart').querySelector('span').textContent = text || 'Jogar com a câmera';
-  $('howto').innerHTML = 'Fique a uns 2 m da câmera. <b>Pule</b> de verdade pras poças e <b>agache</b> pros morcegos. Sua sombra imita você!' +
+  $('howto').innerHTML = `Fique a uns 2 m da câmera. ${copy[stage].how} Sua sombra imita você!` +
     (players === 2 ? '<br>Dois jogadores: fiquem lado a lado. <b>Pertinho um do outro</b>, as sombras dão as mãos e ganham superpulo!' : '');
 }
 $('btnStart').onclick = () => startCamera();
@@ -184,11 +208,13 @@ function setPlayers(n) {
 function setThumb(on) { showThumb = on; localStorage.setItem('camThumb', on ? '1' : '0'); $('showCamera').checked = on; }
 $('showCamera').onchange = (event) => setThumb(event.target.checked);
 setThumb(showThumb);
+document.querySelectorAll('.stage').forEach((b) => (b.onclick = () => setStage(b.dataset.stage)));
 document.querySelectorAll('.mode').forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
 document.querySelectorAll('.plr').forEach((b) => (b.onclick = () => setPlayers(+b.dataset.plr)));
 $('playersRow').classList.toggle('hidden', !TWO_PLAYERS_ENABLED);
 setMode(playerMode);
 setPlayers(players);
+await setStage(stage);
 
 // ---------- phone notice ----------
 // The game is meant for a computer with a webcam. On a phone, show a notice first,
@@ -294,7 +320,7 @@ function updateHud(now, inputs) {
   const nx = mode === 'playing' ? game.nextObstacle() : null;
   const hint = $('hint');
   if (nx && nx.dist < 28) {
-    hint.textContent = nx.type === 'low' ? 'PULA!' : 'ABAIXA!';
+    hint.textContent = copy[stage].hints[nx.type === 'low' ? 0 : 1];
     hint.style.color = nx.type === 'low' ? '#7dd3fc' : '#d8b4fe';
     hint.style.opacity = 1;
   } else hint.style.opacity = 0;

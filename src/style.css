@@ -104,3 +104,8 @@ kbd { background: #ffffff22; border-radius: 6px; padding: 1px 6px; font-size: 12
 .camera-option input { width: 18px; height: 18px; accent-color: var(--sun); }
 .control-icon { width: 1.15em; height: 1.15em; vertical-align: -.2em; margin-right: .4em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .panel { max-height: calc(100dvh - 16px); overflow-y: auto; }
+
+/* Keep place choices and long hints usable on smaller screens. */
+#hint { max-width: 90vw; width: max-content; text-align: center; }
+#menu .row { flex-wrap: wrap; }
+#menu { max-height: 95vh; overflow-y: auto; }

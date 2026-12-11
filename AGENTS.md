@@ -77,6 +77,7 @@ Small tasks may skip steps (a pure bug fix can go straight to `developer`); the 
 ```
 index.html          page, HUD, screens (menu, calibration, ending) and importmap
 src/main.js         wires everything: menu, camera/keyboard, 1 or 2 players, HUD, debug log, main loop
+src/stages.js       stage palettes and scenery settings (path, beach, forest)
 src/game.js         Three.js scene and game rules: sky, ground, scenery, spawning, collisions, difficulty (CFG, DIFFICULTY)
 src/shadow.js       the Umbrina character, built from shapes so it can mirror the camera pose
 src/props.js        canvas textures, image sprites, puddles, bats, lighthouse and the holding-hands light
@@ -89,7 +90,7 @@ src/assets.js       list of optional images in assets/ (anything missing uses th
 src/style.css       styles
 sw.js               service worker (offline / installable PWA); registered at the end of src/main.js
 manifest.webmanifest  PWA manifest (name, icons, colors); icons in assets/icons/
-assets/             optional images (see the Images section below)
+assets/             optional path images; beach/ and forest/ contain stage-specific images (see Images below)
 tests/              tests for src/gestures.js (Node's built-in runner, no dependencies)
 ```
 
@@ -112,15 +113,17 @@ tests/              tests for src/gestures.js (Node's built-in runner, no depend
 ## Images
 
 All visuals work without images: they are built from Three.js shapes and textures drawn on canvas.
-The images in `assets/` are optional and replace those visuals. `src/assets.js` looks for each name in the `ASSETS`
+The images in `assets/` are optional and replace those visuals for the path stage. Beach and forest use the same filenames in `assets/beach/` and `assets/forest/`; missing stage images use that stage’s code-drawn visuals, never the path images. `puddle.png` and `bat.png` are the jump and duck obstacle slots in every stage. The logo and explorer are shared from `assets/`. `src/assets.js` looks for each name in the `ASSETS`
 list (with `HEAD`); whatever exists is used and anything missing keeps the visuals from code. A 404 in the console
 for an image that doesn't exist is normal. To undo a swap, just delete the file.
+
+The beach palette is peach, sea-glass teal, rose and lilac; the forest palette is indigo, moss green, dusty violet and warm golden lights. Keep the same cozy picture-book style and real transparency for sprites. In the stage folders the tree slots depict palms or pines, `flowers.png` depicts shells or mushrooms, `puddle.png` depicts a sea pool or log, `bat.png` depicts gulls or owls, and `sun.png` is a moon in the forest. The shared firefly and lighthouse remain recognizable.
 
 ### How to swap an image
 
 1. Generate the image in the same style as the others (style prompt and prompts below; generate them all in the
    same image-generator conversation to keep the look consistent).
-2. Save it in `assets/` with the **exact name** from the table (lowercase, no accents, hyphenated) and in the given format.
+2. Save it in `assets/` for path, `assets/beach/` for beach, or `assets/forest/` for forest, with the **exact name** from the table (lowercase, no accents, hyphenated) and in the given format.
 3. Commit and push. After about a minute, open the site with **Cmd+Shift+R** and look for this line in the console:
    `[Umbrina] images found in assets/: …`.
 
@@ -254,6 +257,56 @@ with a small smiling child-shadow silhouette next to it and a few little stars. 
 ```
 (Here the text is wanted: check that the generator spelled "Umbrina" correctly.)
 
+### Stage images (Praia and Floresta)
+
+Beach images go in `assets/beach/`, forest images in `assets/forest/`, with the same file names as the table above.
+The names are slots, not subjects: `puddle.png` is the jump obstacle (sea pool / log), `bat.png` the duck obstacle
+(gull / owl), `tree-1..3.png` the tall scenery (palms / pines), `flowers.png` the low scenery (shells / mushrooms) and,
+in the forest, `sun.png` is the moon. A missing stage image uses that stage's code-drawn visual, never the Caminho image.
+The logo and `explorer-back.png` are shared from `assets/`. Generate each set in one conversation, starting with this style prompt:
+
+```
+Create a set of images for the children's browser game Umbrina. A child's shadow runs to the End-of-Day Lighthouse, this time along a beach at dusk or through a moonlit forest. Match the existing children's picture-book style across both places: cozy rounded silhouettes, simple shapes, gentle digital gouache or watercolor texture, and soft edges. Use peach, sea-glass teal, rose and lilac at the beach. Use indigo, moss green, dusty violet and warm golden lights in the forest. Give obstacles a clear silhouette and keep every animal friendly. Paint sprites in clear local colors because the game darkens them as the run progresses. For transparent images, deliver a PNG with a real alpha channel, the whole object in frame, and no painted background, checkerboard or cast shadow. Leave out text, frames and watermarks.
+```
+
+#### Praia (`assets/beach/`)
+
+| File | Prompt |
+| --- | --- |
+| `sky-day.jpg` | 360° equirectangular beach-dusk sky, 2:1 JPG, 2048 × 1024. Muted lavender overhead, wide peach and rose band at the horizon, a few thin softly brushed pink clouds. Horizon at half height, lower half flat peach, seamless left and right edges. Sky alone, without a sun, ocean or shore. |
+| `sky-night.jpg` | Matching 360° equirectangular night sky, 2:1 JPG, 2048 × 1024. Deep maritime indigo overhead fading to dusty lilac, airy cloud wisps and small ivory stars. Horizon at half height, lower half flat dusty lilac, seamless left and right edges. Sky alone, without a sun, moon, ocean or shore. |
+| `sun.png` | Golden-peach round sun at dusk with a soft coral halo that fades to alpha. Center it on a transparent 512 × 512 PNG. |
+| `path.png` | Square 512 × 512 PNG, seamless on all four edges. Top-down compact beach sand, pale peach with tiny shell flecks and soft powdery grain. Subtle tones and even lighting. |
+| `grass.png` | Square 512 × 512 PNG, seamless on all four edges. Top-down slightly darker rose-tan sand with sparse grains and tiny shell chips. Even lighting. The sea and foam are drawn in the scene. |
+| `tree-1.png` | Rounded palm with a gently leaning cinnamon-brown trunk and five wide sea-glass green fronds, straight-on view. Transparent 768 × 1024 PNG, full crown visible, base of trunk touching the bottom edge. |
+| `tree-2.png` | Tall, nearly upright palm with layered sage and teal fronds and a segmented warm-brown trunk, straight-on view. Transparent 768 × 1024 PNG, whole tree visible, base touching the bottom edge. |
+| `tree-3.png` | Shorter palm with a curved trunk and a broad crown of jade fronds with soft peach tips in the dusk light, straight-on view. Transparent 768 × 1024 PNG, whole tree visible, base touching the bottom edge. |
+| `flowers.png` | Low, wide group of small ribbed peach, ivory and lilac seashells seen from the front. Transparent 1024 × 512 PNG, bases touching the bottom edge. |
+| `puddle.png` | Top-down shallow turquoise pool left by a wave, irregular wide oval, thin wet-sand rim, pale reflection and two ivory foam crescents. Transparent 1024 × 512 PNG, filling almost the whole width. |
+| `bat.png` | Front view of a friendly little ivory gull, long smooth open wings with lavender-gray tips in a shallow V, round body, short gold beak and two shiny plum eyes. Transparent 1024 × 512 PNG, wings spanning the width. |
+| `firefly.png` | Small round friendly firefly with a yellow-green glowing abdomen, tiny soft wings, and a delicate halo. Centered transparent 256 × 256 PNG. Match the firefly used on Caminho. |
+| `star.png` | Rounded golden five-pointed star with a small smiling face and a gentle warm halo. Centered transparent 512 × 512 PNG. Match the star used on Caminho. |
+| `lighthouse.png` | End-of-Day Lighthouse seen from the front, tall tapering tower with cream and sea-glass teal stripes, small teal roof and yellow lit lantern near 82% of image height measured from the base. Transparent 512 × 1536 PNG, entire tower visible with its base touching the bottom edge. |
+
+#### Floresta (`assets/forest/`)
+
+| File | Prompt |
+| --- | --- |
+| `sky-day.jpg` | 360° equirectangular early-night sky, 2:1 JPG, 2048 × 1024. Slate indigo above, muted periwinkle at the horizon, a few pale stars and very thin lavender clouds. Horizon at half height, lower half flat periwinkle, seamless left and right edges. Sky alone, without a moon, trees or ground. |
+| `sky-night.jpg` | Matching 360° equirectangular late-night sky, 2:1 JPG, 2048 × 1024. Deep ink blue above, muted blue-violet near the horizon, small warm ivory stars scattered unevenly, a few high mist streaks. Horizon at half height, lower half flat blue-violet, seamless left and right edges. Sky alone, without a moon, trees or ground. |
+| `sun.png` | Small round ivory-blue moon, a few barely visible pale lavender craters, a soft cool halo that fades to alpha. Centered transparent 512 × 512 PNG. |
+| `path.png` | Square 512 × 512 PNG, seamless on all four edges. Top-down warm taupe packed forest soil with tiny muted leaves and warm pebble flecks. Keep the pattern low contrast with even lighting. |
+| `grass.png` | Square 512 × 512 PNG, seamless on all four edges. Top-down forest floor covered in soft moss, muted teal-green tufts and a few little brown needles. Soft detail with even lighting. |
+| `tree-1.png` | Straight-on rounded pine with three flared tiers in moss and muted teal, short plum-brown trunk. Transparent 768 × 1024 PNG, whole tree visible, base touching the bottom edge. |
+| `tree-2.png` | Straight-on tall slender pine with loosely layered blue-green tiers and a few sage highlights, short plum-brown trunk. Transparent 768 × 1024 PNG, whole tree visible, base touching the bottom edge. |
+| `tree-3.png` | Straight-on stout pine with broad padded layers, muted jade foliage and subtle dusty violet shadows, short plum-brown trunk. Transparent 768 × 1024 PNG, whole tree visible, base touching the bottom edge. |
+| `flowers.png` | Low, wide group of round dusty-pink and pale peach mushrooms on a few mossy cushions, front view. Transparent 1024 × 512 PNG, bases touching the bottom edge. |
+| `puddle.png` | Top-down view of one low fallen branch spanning horizontally across the image, warm plum-brown bark, subtle pale grooves, two small moss patches and a light band where the outer bark curls away near the ends. Broad, rounded shape, transparent 1024 × 512 PNG, filling almost the whole width. |
+| `bat.png` | Front view of a sleepy friendly little owl in flight, rounded mauve body, pink-beige belly, two cream face discs with large plum pupils, tiny gold beak and gently spread fan-shaped violet wings. Transparent 1024 × 512 PNG, wings spanning the width. |
+| `firefly.png` | Small round friendly firefly with a yellow-green glowing abdomen, tiny soft wings, and a delicate halo. Centered transparent 256 × 256 PNG. Match the firefly used on Caminho. |
+| `star.png` | Rounded golden five-pointed star with a small smiling face and a gentle warm halo. Centered transparent 512 × 512 PNG. Match the star used on Caminho. |
+| `lighthouse.png` | End-of-Day Lighthouse seen from the front, tall tapering tower with cream and dusty violet stripes, a small violet roof and a warm golden lantern near 82% of image height measured from the base. Transparent 512 × 1536 PNG, entire tower visible with its base touching the bottom edge. |
+
 ### Gotchas
 
 - **Truly transparent background:** if the image comes with a drawn checkerboard or a white background, ask
@@ -278,7 +331,8 @@ If an image comes out too big or too small, the sizes are in `src/game.js` and `
 | Lighthouse height | `const H = 11;` in `makeLighthouse` (`src/props.js`) | 11 m |
 | Lighthouse lantern glow | `glow.position.y = H * 0.82` | 82% of the height |
 | Sun size | `new THREE.PlaneGeometry(20, …)` in `_buildSky` | 20 |
-| How dark it gets at night | `NIGHT_TINT` at the top of `src/game.js` | 0.42 / 0.42 / 0.66 |
+| How dark it gets at night | `tint` of each stage in `src/stages.js` | path 0.42 / 0.42 / 0.66 |
+| Sky, ground, side and lighthouse colors per stage | `STAGES` in `src/stages.js` | see `src/stages.js` |
 
 The Umbrina character stays 3D on purpose: she mirrors the child's pose through the camera, and a still image
 couldn't move arms and legs. Her color is `SHADOW_COLOR`, at the top of `src/shadow.js`.
