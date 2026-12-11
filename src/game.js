@@ -45,6 +45,17 @@ function skyAt(p, SKY) {
   return { top: c(a.top, b.top), bottom: c(a.bottom, b.bottom), sun: c(a.sun, b.sun), light: lerp(a.light, b.light, t) };
 }
 
+// Dispose scene-owned resources, but leave cached image and shared canvas textures alone.
+function disposeObject(root) {
+  const geometries = new Set(), materials = new Set();
+  root.traverse((obj) => {
+    if (obj.geometry) geometries.add(obj.geometry);
+    for (const mat of (Array.isArray(obj.material) ? obj.material : [obj.material])) if (mat) materials.add(mat);
+  });
+  geometries.forEach((geometry) => geometry.dispose());
+  materials.forEach((material) => material.dispose());
+}
+
 export class Game {
   /** assets = optional images from the assets/ folder (see src/assets.js and the Images section of AGENTS.md). */
   constructor(canvas, assets = {}) {
@@ -74,9 +85,9 @@ export class Game {
     this.tex = makeTextures();
     // images from assets/ replace the textures drawn in code
     const A = assets;
-    if (A.path) { const t = A.path.tex; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 50); this.tex.path = t; }
-    if (A.firefly) { this.tex.firefly = A.firefly.tex; this.tex.fireflyImg = true; }
-    if (A.star) { this.tex.star = A.star.tex; this.tex.starImg = true; }
+    if (A.path) { const t = A.path.tex; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 50); this.tex.path.dispose(); this.tex.path = t; }
+    if (A.firefly) { this.tex.firefly.dispose(); this.tex.firefly = A.firefly.tex; this.tex.fireflyImg = true; }
+    if (A.star) { this.tex.star.dispose(); this.tex.star = A.star.tex; this.tex.starImg = true; }
     this._buildStageScene();
 
     this.obstacles = [];
@@ -107,11 +118,7 @@ export class Game {
     this.stage = Object.hasOwn(STAGES, id) ? id : 'path';
     for (const root of this.stageObjects) {
       this.scene.remove(root);
-      root.traverse((object) => {
-        object.geometry?.dispose();
-        const materials = Array.isArray(object.material) ? object.material : [object.material];
-        for (const material of materials) material?.dispose();
-      });
+      disposeObject(root);
     }
     // Asset textures are cached and shared; only dispose textures created for the scene.
     for (const key of ['path', 'glow', 'firefly', 'star']) {
@@ -122,7 +129,7 @@ export class Game {
     if (assets.path) { const t = assets.path.tex; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 50); this.tex.path.dispose(); this.tex.path = t; }
     if (assets.firefly) { this.tex.firefly.dispose(); this.tex.firefly = assets.firefly.tex; this.tex.fireflyImg = true; }
     if (assets.star) { this.tex.star.dispose(); this.tex.star = assets.star.tex; this.tex.starImg = true; }
-    this.scene.remove(this.link);
+    this.scene.remove(this.link); disposeObject(this.link);
     this.link = makeLink(this.tex.glow); this.scene.add(this.link);
     this._buildStageScene();
     this.setPlayers(this.nPlayers);
@@ -136,7 +143,7 @@ export class Game {
   }
 
   setPlayers(n) {
-    for (const s of this.shadows) this.scene.remove(s.root);
+    for (const s of this.shadows) { this.scene.remove(s.root); disposeObject(s.root); }
     this.shadows = [];
     for (let i = 0; i < n; i++) {
       const s = buildShadow(this.tex, this.assets.explorer);
@@ -148,9 +155,9 @@ export class Game {
   }
 
   reset() {
-    for (const o of this.obstacles) this.scene.remove(o.mesh);
-    for (const f of this.fireflies) this.scene.remove(f.mesh);
-    if (this.lighthouse) this.scene.remove(this.lighthouse);
+    for (const o of this.obstacles) { this.scene.remove(o.mesh); disposeObject(o.mesh); }
+    for (const f of this.fireflies) { this.scene.remove(f.mesh); disposeObject(f.mesh); }
+    if (this.lighthouse) { this.scene.remove(this.lighthouse); disposeObject(this.lighthouse); }
     this.lighthouse = null;
     this.obstacles = [];
     this.fireflies = [];
@@ -263,7 +270,7 @@ export class Game {
         });
       }
       this.obstacles = this.obstacles.filter((o) => {
-        if (o.mesh.position.z > cfg.despawnZ) { this.scene.remove(o.mesh); return false; }
+        if (o.mesh.position.z > cfg.despawnZ) { this.scene.remove(o.mesh); disposeObject(o.mesh); return false; }
         return true;
       });
 
@@ -280,7 +287,7 @@ export class Game {
         }
       }
       this.fireflies = this.fireflies.filter((f) => {
-        if (f.mesh.position.z > cfg.despawnZ || (f.got && this.t - f.gotT > 0.5)) { this.scene.remove(f.mesh); return false; }
+        if (f.mesh.position.z > cfg.despawnZ || (f.got && this.t - f.gotT > 0.5)) { this.scene.remove(f.mesh); disposeObject(f.mesh); return false; }
         return true;
       });
 
@@ -402,7 +409,7 @@ export class Game {
     this.scene.fog.color.copy(c.bottom);
     if (!this.assets.sun) this.sun.material.color.copy(c.sun);
     this.sunGlow.material.color.copy(c.sun);
-    const sy = this.stage === 'forest' ? lerp(42, 33, smooth(0, 1, p)) : lerp(26, -6, smooth(0, 1, p));
+    const sy = this.stage === 'forest' ? lerp(42, 33, smooth(0, 1, p)) : lerp(this.stage === 'beach' ? 10 : 26, -6, smooth(0, 1, p));
     this.sun.position.y = sy; this.sunGlow.position.y = sy;
     this.hemi.intensity = 0.35 + c.light * 0.9;
     this.hemi.color.copy(c.top).lerp(new THREE.Color(0xffffff), 0.5);
@@ -485,6 +492,10 @@ export class Game {
       sea.rotation.x = -Math.PI / 2; sea.position.set(-68.5, 0, -100); this.scene.add(sea);
       const shallows = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 260), new THREE.MeshLambertMaterial({ color: 0x73b7b1 }));
       shallows.rotation.x = -Math.PI / 2; shallows.position.set(-7.1, .01, -100); this.scene.add(shallows);
+      for (let z = -220; z < 20; z += 7) {
+        const foam = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.18, 24, 1, .3, 2.2), new THREE.MeshBasicMaterial({ color: 0xf5e1d4, side: THREE.DoubleSide }));
+        foam.rotation.x = -Math.PI / 2; foam.scale.set(.35, 1.4, 1); foam.position.set(-7.8, .02, z); this.scene.add(foam);
+      }
     }
   }
 
@@ -496,17 +507,19 @@ export class Game {
     const flowerMats = [0xff8fb1, 0xffd166, 0xffffff, 0xb39dff].map((c) => new THREE.MeshLambertMaterial({ color: c }));
     const treeImgs = [this.assets.tree1, this.assets.tree2, this.assets.tree3].filter(Boolean);
     for (let i = 0; i < 44; i++) {
-      const side = i % 2 ? 1 : -1;
+      const side = this.stage !== 'path' && i % 3 === 0 ? (Math.floor(i / 6) % 2 ? 1 : -1) : (i % 2 ? 1 : -1);
       const g = new THREE.Group();
       const kind = i % 6;
       if (kind === 0) {
         // lamp post with a little lantern (lights up at night)
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.4, 6), new THREE.MeshLambertMaterial({ color: 0x4b3b5c }));
-        post.position.y = 1.2;
-        const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffe08a }));
-        lamp.position.y = 2.5;
+        const height = this.stage === 'path' ? 2.4 : 1.3;
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, height, 6), new THREE.MeshLambertMaterial({ color: this.stage === 'beach' ? 0x6b536e : this.stage === 'forest' ? 0x645b7b : 0x4b3b5c }));
+        post.position.y = height / 2;
+        const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), new THREE.MeshBasicMaterial({ color: this.stage === 'path' ? 0xffe08a : 0xffe0a3 }));
+        lamp.position.y = height + .1;
         const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.tex.glow, color: 0xffd27a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
-        glow.scale.set(2.6, 2.6, 1); glow.position.y = 2.5;
+        glow.scale.set(2.6, 2.6, 1); glow.position.y = height + .1;
+        if (this.stage === 'forest') { const housing = new THREE.Mesh(new THREE.SphereGeometry(.3, 12, 8), new THREE.MeshLambertMaterial({color:0x645b7b})); housing.position.y = height + .1; housing.scale.z = .65; g.add(housing); lamp.position.z = .2; }
         this.lamps.push(glow);
         g.add(post, lamp, glow);
         g.position.set(side * 2.8, 0, -i * 3 + 10);
@@ -518,10 +531,17 @@ export class Game {
         g.add(imageSprite(treeImgs[i % treeImgs.length], 4.5 + Math.random() * 2));
         g.position.set(side * (4 + Math.random() * 9), 0, -i * 3 + 10);
       } else if (kind === 3 && this.stage !== 'path') {
+        const forest = this.stage === 'forest';
         for (let k = 0; k < 5; k++) {
-          const cap = new THREE.Mesh(new THREE.SphereGeometry(.18, 10, 8), new THREE.MeshLambertMaterial({color: this.stage === 'forest' ? 0xbc82a0 : 0xffe2bc}));
-          cap.scale.set(1.2, .6, 1); cap.position.set((k - 2) * .28, .22, 0); g.add(cap);
+          const x = (k - 2) * .28, z = (k % 2) * .2;
+          if (forest) {
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.25,8), new THREE.MeshLambertMaterial({color:0xd6b8a9})); stem.position.set(x,.125,z); g.add(stem);
+          }
+          const cap = new THREE.Mesh(new THREE.SphereGeometry(.18, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshLambertMaterial({color: forest ? [0xbc82a0,0xd69683][k%2] : [0xf3b5a4,0xffe2bc,0xcda7c8][k%3]}));
+          cap.scale.set(1.2, .6, 1); cap.position.set(x, forest ? .25 : .05, z); g.add(cap);
+          if (!forest) for (let j = -2; j <= 2; j++) { const rib = new THREE.Mesh(new THREE.TorusGeometry(.13,.008,4,16,Math.PI), new THREE.MeshLambertMaterial({color:0xffe2bc})); rib.rotation.set(Math.PI / 2,0,j*.18); rib.position.set(x,.06,z); g.add(rib); }
         }
+        if (forest) for (const x of [-.6,.6]) { const moss = new THREE.Mesh(new THREE.SphereGeometry(.22,10,8), new THREE.MeshLambertMaterial({color:0x658a74})); moss.scale.y=.35; moss.position.set(x,.07,.1); g.add(moss); }
         g.position.set(side * 3.5, 0, -i * 3 + 10);
       } else if (kind === 3) {
         // flower bed
@@ -533,14 +553,18 @@ export class Game {
         g.position.set(side * (3 + Math.random() * 2), 0, -i * 3 + 10);
       } else if (this.stage !== 'path') {
         const forest = this.stage === 'forest';
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.18, .26, 2, 8), new THREE.MeshLambertMaterial({color: forest ? 0x614b53 : 0x9e6c56}));
-        trunk.position.y = 1; g.add(trunk);
+        const tree = new THREE.Group();
         if (forest) {
-          for (let k = 0; k < 3; k++) { const crown = new THREE.Mesh(new THREE.ConeGeometry(1.4 - k * .25, 2.1, 9), new THREE.MeshLambertMaterial({color: [0x345d59, 0x42746a, 0x568079][k]})); crown.position.y = 2 + k * .9; g.add(crown); }
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.18,.26,2,8), new THREE.MeshLambertMaterial({color:0x614b53})); trunk.position.y=1; tree.add(trunk);
+          for (let k = 0; k < 3; k++) { const crown = new THREE.Mesh(new THREE.ConeGeometry(1.4-k*.25,2.1,12), new THREE.MeshLambertMaterial({color:[0x345d59,0x42746a,0x568079][k]})); crown.position.y=2+k*.9; tree.add(crown); }
         } else {
-          for (let k = 0; k < 6; k++) { const frond = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshLambertMaterial({color: [0x4b887b, 0x609c86, 0x78ac8b][k % 3]})); frond.scale.set(.3,.12,1.4); frond.position.set(Math.cos(k * Math.PI / 3), 2.5, Math.sin(k * Math.PI / 3)); frond.rotation.y = -k * Math.PI / 3; g.add(frond); }
+          const lean = (i % 4 < 2 ? 1 : -1) * .12;
+          for (let k = 0; k < 3; k++) { const segment = new THREE.Mesh(new THREE.CylinderGeometry(.19-k*.025,.24-k*.025,1.1,9), new THREE.MeshLambertMaterial({color:0x9e6c56})); segment.rotation.z=lean; segment.position.set(-lean * (k+.5),.55+k,0); tree.add(segment); }
+          for (let k = 0; k < 6; k++) { const angle=k*Math.PI/3; const frond=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshLambertMaterial({color:[0x4b887b,0x609c86,0x78ac8b][k%3]})); frond.scale.set(.35,.12,1.3); frond.position.set(-lean*3+Math.sin(angle)*.85,3.15,Math.cos(angle)*.85); frond.rotation.y=angle; frond.rotation.x=.12; tree.add(frond); }
         }
-        g.scale.setScalar(1.2 + Math.random() * .4); g.position.set(side * (4 + Math.random() * 9), 0, -i * 3 + 10);
+        tree.scale.setScalar(1.3 + Math.random() * .5); g.add(tree);
+        const x = !forest && side < 0 ? 5.5 : 4 + Math.random() * 9;
+        g.position.set(side * x, 0, -i * 3 + 10);
       } else {
         // round little tree
         const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.8, 7), trunk);

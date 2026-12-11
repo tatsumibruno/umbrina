@@ -34,7 +34,7 @@ async function setStage(id) {
   localStorage.setItem('stage', stage); setChoice('stage', 'stage', stage);
   const c = copy[stage];
   const icon = (name, art) => art[name] ? `<span class="art illustrated" style="background-image:url('${art[name].url}')" aria-hidden="true"></span>` : '';
-  const renderStory = (art) => { $('menu').querySelector('.story').innerHTML = `${c.intro}<br>Corra com a sua sombra até o <b>Farol do Fim do Dia</b> ${c.action.replace('{puddle}', icon('puddle', art)).replace('{bat}', icon('bat', art))} e junte <b>vaga-lumes</b>${icon('firefly', art)}.`; };
+  const renderStory = (art) => { $('menu').querySelector('.story').innerHTML = `${c.intro}<br>Corra com a sua sombra até o <b>Farol do Fim do Dia</b>${stage === 'path' ? ' ' : ''}${c.action.replace('{puddle}', icon('puddle', art)).replace('{bat}', icon('bat', art))} e junte <b>vaga-lumes</b>${icon('firefly', art)}.`; };
   renderStory({}); syncStartButton();
   $('btnStart').disabled = $('btnKeys').disabled = true;
   const art = await loadAssets(selected);

@@ -77,6 +77,7 @@ Small tasks may skip steps (a pure bug fix can go straight to `developer`); the 
 ```
 index.html          page, HUD, screens (menu, calibration, ending) and importmap
 src/main.js         wires everything: menu, camera/keyboard, 1 or 2 players, HUD, debug log, main loop
+src/stages.js       stage palettes and scenery settings (path, beach, forest)
 src/game.js         Three.js scene and game rules: sky, ground, scenery, spawning, collisions, difficulty (CFG, DIFFICULTY)
 src/shadow.js       the Umbrina character, built from shapes so it can mirror the camera pose
 src/props.js        canvas textures, image sprites, puddles, bats, lighthouse and the holding-hands light
@@ -89,7 +90,7 @@ src/assets.js       list of optional images in assets/ (anything missing uses th
 src/style.css       styles
 sw.js               service worker (offline / installable PWA); registered at the end of src/main.js
 manifest.webmanifest  PWA manifest (name, icons, colors); icons in assets/icons/
-assets/             optional images (see the Images section below)
+assets/             optional path images; beach/ and forest/ contain stage-specific images (see Images below)
 tests/              tests for src/gestures.js (Node's built-in runner, no dependencies)
 ```
 
@@ -112,15 +113,17 @@ tests/              tests for src/gestures.js (Node's built-in runner, no depend
 ## Images
 
 All visuals work without images: they are built from Three.js shapes and textures drawn on canvas.
-The images in `assets/` are optional and replace those visuals. `src/assets.js` looks for each name in the `ASSETS`
+The images in `assets/` are optional and replace those visuals for the path stage. Beach and forest use the same filenames in `assets/beach/` and `assets/forest/`; missing stage images use that stage’s code-drawn visuals, never the path images. `puddle.png` and `bat.png` are the jump and duck obstacle slots in every stage. The logo and explorer are shared from `assets/`. `src/assets.js` looks for each name in the `ASSETS`
 list (with `HEAD`); whatever exists is used and anything missing keeps the visuals from code. A 404 in the console
 for an image that doesn't exist is normal. To undo a swap, just delete the file.
+
+The beach palette is peach, sea-glass teal, rose and lilac; the forest palette is indigo, moss green, dusty violet and warm golden lights. Keep the same cozy picture-book style and real transparency for sprites. In the stage folders the tree slots depict palms or pines, `flowers.png` depicts shells or mushrooms, `puddle.png` depicts a sea pool or log, `bat.png` depicts gulls or owls, and `sun.png` is a moon in the forest. The shared firefly and lighthouse remain recognizable.
 
 ### How to swap an image
 
 1. Generate the image in the same style as the others (style prompt and prompts below; generate them all in the
    same image-generator conversation to keep the look consistent).
-2. Save it in `assets/` with the **exact name** from the table (lowercase, no accents, hyphenated) and in the given format.
+2. Save it in `assets/` for path, `assets/beach/` for beach, or `assets/forest/` for forest, with the **exact name** from the table (lowercase, no accents, hyphenated) and in the given format.
 3. Commit and push. After about a minute, open the site with **Cmd+Shift+R** and look for this line in the console:
    `[Umbrina] images found in assets/: …`.
 

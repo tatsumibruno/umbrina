@@ -87,7 +87,7 @@ export class Sound {
       if (melody[i] != null) this._tone(freq(melody[i]), t, step * (music?.leadLength || 1.4), music?.type || 'triangle', music?.leadGain || .22, this.musicBus);
       if (bass[beat] != null) this._tone(freq(roots[bar] + bass[beat] - 12), t, step * (music?.bassLength || .8), 'sine', music?.bassGain || .4, this.musicBus);
       if (this.stage === 'path') { if (beat % 2 === 1) this._hat(t, .06); if (beat === 0 || beat === 4) this._kick(t); }
-      if (this.stage === 'beach') { if (beat === 3 || beat === 7) this._hat(t, .035); if (beat === 0) this._kick(t); }
+      if (this.stage === 'beach') { if (beat === 3 || beat === 7) this._brush(t); if (beat === 0) this._kick(t); }
       this.nextTime += step;
       this.step++;
     }
@@ -110,6 +110,13 @@ export class Sound {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
     s.connect(f).connect(g).connect(this.musicBus);
     s.start(t); s.stop(t + 0.06);
+  }
+
+  _brush(t) {
+    const source = this.ctx.createBufferSource(), filter = this.ctx.createBiquadFilter(), gain = this.ctx.createGain();
+    source.buffer = this.noise; filter.type = 'lowpass'; filter.frequency.value = 1800;
+    gain.gain.setValueAtTime(.035, t); gain.gain.exponentialRampToValueAtTime(.001, t + .14);
+    source.connect(filter).connect(gain).connect(this.musicBus); source.start(t); source.stop(t + .15);
   }
 
   _kick(t) {
