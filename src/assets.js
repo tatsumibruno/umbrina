@@ -24,10 +24,10 @@ export const ASSETS = {
 
 const loader = new THREE.TextureLoader();
 
-async function tryLoad(files) {
+async function tryLoad(files, folder) {
   for (const f of files) {
     try {
-      const url = 'assets/' + f;
+      const url = folder + f;
       // HEAD first: avoids needless downloads and texture errors
       const head = await fetch(url, { method: 'HEAD' });
       if (!head.ok) continue;
@@ -41,8 +41,14 @@ async function tryLoad(files) {
 }
 
 /** Loads every image that exists. Returns { name: {tex, url, aspect} | null }. */
-export async function loadAssets() {
-  const entries = await Promise.all(Object.entries(ASSETS).map(async ([k, files]) => [k, await tryLoad(files)]));
+const cache = new Map();
+export function loadAssets(stage = 'path') {
+  if (!cache.has(stage)) cache.set(stage, loadStageAssets(stage));
+  return cache.get(stage);
+}
+async function loadStageAssets(stage) {
+  const folder = stage === 'path' ? 'assets/' : `assets/${stage}/`;
+  const entries = await Promise.all(Object.entries(ASSETS).map(async ([k, files]) => [k, await tryLoad(files, folder)]));
   const out = Object.fromEntries(entries);
   const found = entries.filter(([, v]) => v).map(([k]) => k);
   console.info('[Umbrina] images found in assets/:', found.length ? found.join(', ') : 'none (using the visuals drawn in code)');

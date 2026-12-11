@@ -113,3 +113,9 @@ tests/              testes da detecção de pulo/agachamento
 ## Licença
 
 [MIT](LICENSE) © 2026 Bruno Yokio Tatsumi
+
+### Escolha do lugar
+
+No menu, escolha **Caminho**, **Praia** ou **Floresta** em **Lugar**, e escolha o ritmo separadamente. O último lugar escolhido fica salvo neste navegador. Todos os caminhos chegam ao Farol do Fim do Dia.
+
+As imagens opcionais do Caminho ficam em `assets/`. Para Praia e Floresta, coloque imagens com os mesmos nomes em `assets/beach/` e `assets/forest/`, respectivamente; as imagens que faltarem são desenhadas pelo jogo. Os nomes `puddle.png` e `bat.png` representam, respectivamente, o obstáculo de pular e o de abaixar em cada lugar.

@@ -4,6 +4,7 @@
 // The sky turns from sunset to night as she moves forward. At the lighthouse she
 // finds out she doesn't vanish in the dark: she becomes a star.
 import * as THREE from 'three';
+import { STAGES } from './stages.js';
 import { smooth } from './util.js';
 import { buildShadow } from './shadow.js';
 import { IMG_TINT, makeTextures, imageSprite, makePuddle, makeBats, makeLighthouse, makeLink } from './props.js';
@@ -33,18 +34,9 @@ export const DIFFICULTY = {
   calm: { startSpeed: 7, maxSpeed: 12, speedRamp: 0.1, gapMin: 22, gapMax: 32, goal: 450, jumpBufferMs: 400 },
 };
 
-// Sky colours along the path (0 = start, 1 = lighthouse)
-const SKY = [
-  { p: 0.0, top: 0x78a6e8, bottom: 0xffd9a0, sun: 0xfff1b8, light: 1.0 },
-  { p: 0.35, top: 0xe58aa0, bottom: 0xffb36b, sun: 0xffc46b, light: 0.8 },
-  { p: 0.7, top: 0x5a3f8f, bottom: 0xf08a6c, sun: 0xff7a59, light: 0.5 },
-  { p: 1.0, top: 0x0d1238, bottom: 0x2f2a5c, sun: 0xff6a4d, light: 0.28 },
-];
-// How dark the images get at night (multiplies IMG_TINT from props.js).
-const NIGHT_TINT = new THREE.Color(0.42, 0.42, 0.66);
 const lerp = THREE.MathUtils.lerp;
 
-function skyAt(p) {
+function skyAt(p, SKY) {
   let i = 0;
   while (i < SKY.length - 2 && p > SKY[i + 1].p) i++;
   const a = SKY[i], b = SKY[i + 1];
@@ -57,6 +49,7 @@ export class Game {
   /** assets = optional images from the assets/ folder (see src/assets.js and the Images section of AGENTS.md). */
   constructor(canvas, assets = {}) {
     this.cfg = { ...CFG };
+    this.stage = 'path';
     this.assets = assets;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -84,9 +77,7 @@ export class Game {
     if (A.path) { const t = A.path.tex; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 50); this.tex.path = t; }
     if (A.firefly) { this.tex.firefly = A.firefly.tex; this.tex.fireflyImg = true; }
     if (A.star) { this.tex.star = A.star.tex; this.tex.starImg = true; }
-    this._buildSky();
-    this._buildGround();
-    this._buildScenery();
+    this._buildStageScene();
 
     this.obstacles = [];
     this.fireflies = [];
@@ -104,6 +95,38 @@ export class Game {
     this.reset();
     this.resize();
     addEventListener('resize', () => this.resize());
+  }
+
+  _buildStageScene() {
+    const before = new Set(this.scene.children);
+    this._buildSky(); this._buildGround(); this._buildScenery();
+    this.stageObjects = this.scene.children.filter((child) => !before.has(child));
+  }
+
+  setStage(id, assets) {
+    this.stage = Object.hasOwn(STAGES, id) ? id : 'path';
+    for (const root of this.stageObjects) {
+      this.scene.remove(root);
+      root.traverse((object) => {
+        object.geometry?.dispose();
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        for (const material of materials) material?.dispose();
+      });
+    }
+    // Asset textures are cached and shared; only dispose textures created for the scene.
+    for (const key of ['path', 'glow', 'firefly', 'star']) {
+      if (!Object.values(this.assets).some((asset) => asset?.tex === this.tex[key])) this.tex[key]?.dispose();
+    }
+    this.assets = assets;
+    this.tex = makeTextures(STAGES[this.stage].ground);
+    if (assets.path) { const t = assets.path.tex; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 50); this.tex.path.dispose(); this.tex.path = t; }
+    if (assets.firefly) { this.tex.firefly.dispose(); this.tex.firefly = assets.firefly.tex; this.tex.fireflyImg = true; }
+    if (assets.star) { this.tex.star.dispose(); this.tex.star = assets.star.tex; this.tex.starImg = true; }
+    this.scene.remove(this.link);
+    this.link = makeLink(this.tex.glow); this.scene.add(this.link);
+    this._buildStageScene();
+    this.setPlayers(this.nPlayers);
+    this.reset();
   }
 
   // ---------- settings ----------
@@ -220,7 +243,7 @@ export class Game {
         this.nextFlyIn = 40 + Math.random() * 30;
       }
       if (!this.lighthouse && remaining < 110) {
-        this.lighthouse = makeLighthouse(this.tex, this.assets.lighthouse);
+        this.lighthouse = makeLighthouse(this.tex, this.assets.lighthouse, STAGES[this.stage].lighthouse);
         this.scene.add(this.lighthouse);
       }
       if (this.lighthouse) this.lighthouse.position.set(-3.6, 0, -remaining - 12); // beside the end of the path
@@ -332,7 +355,7 @@ export class Game {
 
   _spawnObstacle() {
     const type = Math.random() < 0.5 ? 'low' : 'high';
-    const mesh = type === 'low' ? makePuddle(this.tex, this.assets.puddle) : makeBats(this.assets.bat);
+    const mesh = type === 'low' ? makePuddle(this.tex, this.assets.puddle, this.stage) : makeBats(this.assets.bat, this.stage);
     mesh.position.z = this.cfg.spawnZ;
     this.scene.add(mesh);
     const o = type === 'low'
@@ -372,21 +395,21 @@ export class Game {
   }
 
   _applySky(p) {
-    const c = skyAt(p);
+    const c = skyAt(p, STAGES[this.stage].sky);
     this.skyMat.uniforms.top.value.copy(c.top);
     this.skyMat.uniforms.bottom.value.copy(c.bottom);
     this.skyMat.uniforms.mixN.value = smooth(0.35, 0.95, p);
     this.scene.fog.color.copy(c.bottom);
     if (!this.assets.sun) this.sun.material.color.copy(c.sun);
     this.sunGlow.material.color.copy(c.sun);
-    const sy = lerp(26, -6, smooth(0, 1, p));
+    const sy = this.stage === 'forest' ? lerp(42, 33, smooth(0, 1, p)) : lerp(26, -6, smooth(0, 1, p));
     this.sun.position.y = sy; this.sunGlow.position.y = sy;
     this.hemi.intensity = 0.35 + c.light * 0.9;
     this.hemi.color.copy(c.top).lerp(new THREE.Color(0xffffff), 0.5);
     this.sunLight.intensity = c.light * 1.6;
     this.sunLight.color.copy(c.sun);
-    this.starField.material.opacity = smooth(0.55, 1, p);
-    IMG_TINT.setRGB(1, 1, 1).lerp(NIGHT_TINT, smooth(0.3, 1, p));
+    this.starField.material.opacity = this.stage === 'forest' ? 0.38 + 0.48 * smooth(0, 1, p) : smooth(0.55, 1, p);
+    IMG_TINT.setRGB(1, 1, 1).lerp(new THREE.Color(...STAGES[this.stage].tint), smooth(0.3, 1, p));
     for (const l of this.lamps) l.material.opacity = smooth(0.4, 0.8, p);
   }
 
@@ -422,11 +445,11 @@ export class Game {
     this.scene.add(new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), this.skyMat));
 
     this.sun = A.sun
-      ? new THREE.Mesh(new THREE.PlaneGeometry(20, 20 / A.sun.aspect), new THREE.MeshBasicMaterial({ map: A.sun.tex, transparent: true, fog: false, depthWrite: false }))
-      : new THREE.Mesh(new THREE.CircleGeometry(9, 32), new THREE.MeshBasicMaterial({ fog: false }));
+      ? new THREE.Mesh(new THREE.PlaneGeometry(this.stage === 'forest' ? 10 : 20, (this.stage === 'forest' ? 10 : 20) / A.sun.aspect), new THREE.MeshBasicMaterial({ map: A.sun.tex, transparent: true, fog: false, depthWrite: false }))
+      : new THREE.Mesh(new THREE.CircleGeometry(this.stage === 'forest' ? 5 : 9, 32), new THREE.MeshBasicMaterial({ fog: false }));
     this.sun.position.set(-30, 20, -250);
     this.sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.tex.glow, fog: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-    this.sunGlow.scale.set(70, 70, 1);
+    this.sunGlow.scale.setScalar(this.stage === 'forest' ? 28 : 70);
     this.sunGlow.position.set(-30, 20, -252);
     this.scene.add(this.sun, this.sunGlow);
 
@@ -446,7 +469,7 @@ export class Game {
     path.rotation.x = -Math.PI / 2;
     path.position.z = -100;
     path.receiveShadow = true;
-    let grassMat = new THREE.MeshLambertMaterial({ color: 0x7cc46a });
+    let grassMat = new THREE.MeshLambertMaterial({ color: STAGES[this.stage].sides });
     if (this.assets.grass) {
       const t = this.assets.grass.tex; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(45, 45);
       grassMat = new THREE.MeshLambertMaterial({ map: t });
@@ -457,6 +480,12 @@ export class Game {
     grass.receiveShadow = true;
     this.groundSurfaces = [path, grass];
     this.scene.add(path, grass);
+    if (this.stage === 'beach') {
+      const sea = new THREE.Mesh(new THREE.PlaneGeometry(123, 260), new THREE.MeshLambertMaterial({ color: 0x458b9c }));
+      sea.rotation.x = -Math.PI / 2; sea.position.set(-68.5, 0, -100); this.scene.add(sea);
+      const shallows = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 260), new THREE.MeshLambertMaterial({ color: 0x73b7b1 }));
+      shallows.rotation.x = -Math.PI / 2; shallows.position.set(-7.1, .01, -100); this.scene.add(shallows);
+    }
   }
 
   _buildScenery() {
@@ -488,6 +517,12 @@ export class Game {
         // image tree (always facing the camera, paper cut-out style)
         g.add(imageSprite(treeImgs[i % treeImgs.length], 4.5 + Math.random() * 2));
         g.position.set(side * (4 + Math.random() * 9), 0, -i * 3 + 10);
+      } else if (kind === 3 && this.stage !== 'path') {
+        for (let k = 0; k < 5; k++) {
+          const cap = new THREE.Mesh(new THREE.SphereGeometry(.18, 10, 8), new THREE.MeshLambertMaterial({color: this.stage === 'forest' ? 0xbc82a0 : 0xffe2bc}));
+          cap.scale.set(1.2, .6, 1); cap.position.set((k - 2) * .28, .22, 0); g.add(cap);
+        }
+        g.position.set(side * 3.5, 0, -i * 3 + 10);
       } else if (kind === 3) {
         // flower bed
         for (let k = 0; k < 6; k++) {
@@ -496,6 +531,16 @@ export class Game {
           g.add(f);
         }
         g.position.set(side * (3 + Math.random() * 2), 0, -i * 3 + 10);
+      } else if (this.stage !== 'path') {
+        const forest = this.stage === 'forest';
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.18, .26, 2, 8), new THREE.MeshLambertMaterial({color: forest ? 0x614b53 : 0x9e6c56}));
+        trunk.position.y = 1; g.add(trunk);
+        if (forest) {
+          for (let k = 0; k < 3; k++) { const crown = new THREE.Mesh(new THREE.ConeGeometry(1.4 - k * .25, 2.1, 9), new THREE.MeshLambertMaterial({color: [0x345d59, 0x42746a, 0x568079][k]})); crown.position.y = 2 + k * .9; g.add(crown); }
+        } else {
+          for (let k = 0; k < 6; k++) { const frond = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshLambertMaterial({color: [0x4b887b, 0x609c86, 0x78ac8b][k % 3]})); frond.scale.set(.3,.12,1.4); frond.position.set(Math.cos(k * Math.PI / 3), 2.5, Math.sin(k * Math.PI / 3)); frond.rotation.y = -k * Math.PI / 3; g.add(frond); }
+        }
+        g.scale.setScalar(1.2 + Math.random() * .4); g.position.set(side * (4 + Math.random() * 9), 0, -i * 3 + 10);
       } else {
         // round little tree
         const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.8, 7), trunk);

@@ -19,10 +19,16 @@ const MELODY = [
 const CHORDS = [48, 45, 41, 43, 48, 45, 41, 43]; // roots (C, A, F, G)
 const BASS = [0, null, 12, null, 7, null, 12, 7];  // pattern over the root
 
+const MUSIC = {
+  beach: { bpm: 100, melody: [74,null,78,81,null,78,76,null,74,null,71,73,74,null,78,null,79,null,78,76,null,74,71,null,73,76,null,81,78,null,76,null,78,null,81,83,81,null,78,76,74,null,78,76,74,null,71,null,71,74,null,79,78,null,76,74,73,null,76,78,76,null,73,null], roots: [50,47,43,45,50,47,43,45], bass: [0,null,null,7,12,null,7,null], type:'triangle', leadLength:1.25, leadGain:.19, bassLength:.95, bassGain:.32 },
+  forest: { bpm: 84, melody: [76,null,null,71,74,null,76,null,78,null,73,null,76,null,null,null,74,null,null,79,78,null,74,null,69,null,74,null,73,null,null,null,76,null,79,null,83,null,81,79,78,null,null,76,73,null,76,null,74,null,71,null,74,null,79,null,78,null,76,74,73,null,null,null], roots: [52,45,43,50,52,45,43,50], bass: [0,null,null,null,7,null,null,null], type:'sine', leadLength:1.55, leadGain:.20, bassLength:1.3, bassGain:.27 },
+};
+
 const freq = (n) => 440 * Math.pow(2, (n - 69) / 12);
 
 export class Sound {
   constructor() {
+    this.stage = 'path';
     this.ctx = null;
     this.muted = localStorage.getItem('muted') === '1';
     this.playing = false;
@@ -56,6 +62,8 @@ export class Sound {
     if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.5, this.ctx.currentTime, 0.05);
   }
 
+  setStage(stage) { this.stopMusic(); this.stage = stage; }
+
   startMusic() {
     if (!this.ctx || this.playing) return;
     this.playing = true;
@@ -71,16 +79,16 @@ export class Sound {
 
   _schedule() {
     while (this.nextTime < this.ctx.currentTime + 0.12) {
-      const i = this.step % MELODY.length;
-      const bar = Math.floor(i / 8), beat = i % 8;
-      const t = this.nextTime;
-      const m = MELODY[i];
-      if (m != null) this._tone(freq(m), t, STEP * 1.4, 'triangle', 0.22, this.musicBus);
-      const b = BASS[beat];
-      if (b != null) this._tone(freq(CHORDS[bar] + b - 12), t, STEP * 0.8, 'sine', 0.4, this.musicBus);
-      if (beat % 2 === 1) this._hat(t, 0.06);
-      if (beat === 0 || beat === 4) this._kick(t);
-      this.nextTime += STEP;
+      const music = MUSIC[this.stage];
+      const melody = music?.melody || MELODY, bass = music?.bass || BASS, roots = music?.roots || CHORDS;
+      const step = music ? 60 / music.bpm / 2 : STEP;
+      const i = this.step % melody.length;
+      const bar = Math.floor(i / 8), beat = i % 8, t = this.nextTime;
+      if (melody[i] != null) this._tone(freq(melody[i]), t, step * (music?.leadLength || 1.4), music?.type || 'triangle', music?.leadGain || .22, this.musicBus);
+      if (bass[beat] != null) this._tone(freq(roots[bar] + bass[beat] - 12), t, step * (music?.bassLength || .8), 'sine', music?.bassGain || .4, this.musicBus);
+      if (this.stage === 'path') { if (beat % 2 === 1) this._hat(t, .06); if (beat === 0 || beat === 4) this._kick(t); }
+      if (this.stage === 'beach') { if (beat === 3 || beat === 7) this._hat(t, .035); if (beat === 0) this._kick(t); }
+      this.nextTime += step;
       this.step++;
     }
   }
