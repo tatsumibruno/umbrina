@@ -25,6 +25,53 @@ and **keyboard**. There is no voice or hand control: they were removed on purpos
 - **Privacy:** the camera image is processed only in the browser. Never send video, images or data
   to servers, and no analytics.
 
+## Working as a team (Herdr GTD)
+
+Work on Umbrina is split between several agents in Herdr, coordinated through the `gtd` board (project
+**Umbrina**). Each task has a full history; that history, not your memory, is the source of truth.
+
+### Roles
+
+Agents are recognized by their **tab name** (`umbrina / pm`, …), shown by `gtd agents`. Terminal ids (`t5c`, …)
+change when terminals are reopened; never write them down as permanent.
+
+| Tab | Agent | Does | Doesn't |
+|---|---|---|---|
+| `lead` (orchestrator) | Claude | reads each board event, picks who works next, creates tasks when the person asks | write code, edit files or do the task itself |
+| `pm` | Claude | turns a request into a clear task: goal, scope, acceptance criteria, which files and rules apply; checks the result against the criteria; keeps `AGENTS.md` and `README.md` up to date | implement features |
+| `design` | Codex | anything the child sees or hears: layout, HUD, screens, copy in Brazilian Portuguese, images and prompts (see Images), icons, animation feel | game logic, gestures, service worker |
+| `developer` | Codex | implements in `src/`, `sw.js`, `index.html`; adds or updates tests; runs `node --test` | change scope or copy decided by pm/design without asking |
+
+### Flow of a task
+
+1. **Inbox**: the person (or the lead, when asked) creates the task.
+2. **pm**: refines it in the task notes (goal, acceptance criteria, what's out of scope). Hands off to `design` if
+   anything visible changes, otherwise to `developer`.
+3. **design**: decides the look, copy and assets; records them with `gtd note`, then hands off to `developer`.
+4. **developer**: implements, runs `node --test`, checks the PWA rules (`CORE` and `CACHE` in `sw.js`), commits locally,
+   then hands off to `pm`.
+5. **pm**: checks against the acceptance criteria. If something is missing, hands back with precise instructions;
+   if it's fine, `gtd done` with a summary for the person.
+6. **Review**: the person looks at it. **Nobody pushes to `main` before the person approves**: a push publishes the
+   game to GitHub Pages for real players. After approval, the person (or whoever they name) pushes.
+
+Small tasks may skip steps (a pure bug fix can go straight to `developer`); the lead decides that from the task.
+
+### Rules for every agent
+
+- **Your conversation is cleared before every board message.** Start with `gtd context ID`: notes, the whole history
+  and the project's agents. Anything you'll need later goes in the history, not in your head.
+- Record as you go: `gtd note ID "..."` for decisions, files changed, commands run and where you stopped.
+- Finish with one of:
+  - `gtd done ID "short summary of what changed"` when your part is complete;
+  - `gtd handoff ID TERMINAL "what was done, what's left"` to pass the task to the next role (look the terminal up
+    with `gtd agents`, by tab name), then stop;
+  - `gtd ask ID "question"` when only the person can decide, then stop.
+- Stay in your role. If a task needs another role, hand off instead of doing it.
+- Work only on the task you were given. Don't commit other tasks' uncommitted changes; check `git status` before committing.
+- Everything in this file still applies: static site, no build, relative paths, English code, Brazilian Portuguese on screen,
+  privacy of the camera image.
+
 ## Structure
 
 ```
