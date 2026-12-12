@@ -189,7 +189,7 @@ docs/workflow/      operating guide
 ## Images
 
 All visuals work without images: they are built from Three.js shapes and textures drawn on canvas.
-The images in `assets/` are optional and replace those visuals for the path stage. Praia, Floresta, Chuva and Neve use the same filenames in `assets/beach/`, `assets/forest/`, `assets/rain/` and `assets/snow/`. Missing stage images use that stage’s code-drawn visuals. `puddle.png` and `bat.png` are the jump and duck obstacle slots in every stage. The logo and explorer are shared from `assets/`. `src/assets.js` looks for each name in the `ASSETS`
+The images in `assets/` are optional and replace those visuals for Bosque, the path stage. Praia, Floresta, Chuva and Neve use the same filenames in `assets/beach/`, `assets/forest/`, `assets/rain/` and `assets/snow/`. Missing stage images use that stage’s code-drawn visuals. `puddle.png` and `bat.png` are the jump and duck obstacle slots in every stage. The logo and explorer are shared from `assets/`. `src/assets.js` looks for each name in the `ASSETS`
 list (with `HEAD`); whatever exists is used and anything missing keeps the visuals from code. A 404 in the console
 for an image that doesn't exist is normal. To undo a swap, just delete the file.
 
@@ -199,7 +199,7 @@ The beach palette is peach, sea-glass teal, rose and lilac; the forest palette i
 
 1. Generate the image in the same style as the others (style prompt and prompts below; generate them all in the
    same image-generator conversation to keep the look consistent).
-2. Save it in `assets/` for Caminho or in the stage folder listed above, with the **exact name** from the table (lowercase, no accents, hyphenated) and in the given format.
+2. Save it in `assets/` for Bosque or in the stage folder listed above, with the **exact name** from the table (lowercase, no accents, hyphenated) and in the given format.
 3. Commit locally and follow PM review and acceptance and the person’s publication approval. After the approved deployment, open the site with **Cmd+Shift+R** and look for this console line:
    `[Umbrina] images found in assets/: …`.
 
@@ -338,7 +338,7 @@ with a small smiling child-shadow silhouette next to it and a few little stars. 
 Beach images go in `assets/beach/`, forest images in `assets/forest/`, with the same file names as the table above.
 The names are slots, not subjects: `puddle.png` is the jump obstacle (sea pool / log), `bat.png` the duck obstacle
 (gull / owl), `tree-1..3.png` the tall scenery (palms / pines), `flowers.png` the low scenery (shells / mushrooms) and,
-in the forest, `sun.png` is the moon. A missing stage image uses that stage's code-drawn visual, never the Caminho image.
+in the forest, `sun.png` is the moon. A missing stage image uses that stage's code-drawn visual, never the Bosque image.
 The logo and `explorer-back.png` are shared from `assets/`. Generate each set in one conversation, starting with this style prompt:
 
 ```
@@ -360,8 +360,8 @@ Create a set of images for the children's browser game Umbrina. A child's shadow
 | `flowers.png` | Low, wide group of small ribbed peach, ivory and lilac seashells seen from the front. Transparent 1024 × 512 PNG, bases touching the bottom edge. |
 | `puddle.png` | Top-down shallow turquoise pool left by a wave, irregular wide oval, thin wet-sand rim, pale reflection and two ivory foam crescents. Transparent 1024 × 512 PNG, filling almost the whole width. |
 | `bat.png` | Front view of a friendly little ivory gull, long smooth open wings with lavender-gray tips in a shallow V, round body, short gold beak and two shiny plum eyes. Transparent 1024 × 512 PNG, wings spanning the width. |
-| `firefly.png` | Small round friendly firefly with a yellow-green glowing abdomen, tiny soft wings, and a delicate halo. Centered transparent 256 × 256 PNG. Match the firefly used on Caminho. |
-| `star.png` | Rounded golden five-pointed star with a small smiling face and a gentle warm halo. Centered transparent 512 × 512 PNG. Match the star used on Caminho. |
+| `firefly.png` | Small round friendly firefly with a yellow-green glowing abdomen, tiny soft wings, and a delicate halo. Centered transparent 256 × 256 PNG. Match the firefly used on Bosque. |
+| `star.png` | Rounded golden five-pointed star with a small smiling face and a gentle warm halo. Centered transparent 512 × 512 PNG. Match the star used on Bosque. |
 | `lighthouse.png` | End-of-Day Lighthouse seen from the front, tall tapering tower with cream and sea-glass teal stripes, small teal roof and yellow lit lantern near 82% of image height measured from the base. Transparent 512 × 1536 PNG, entire tower visible with its base touching the bottom edge. |
 
 #### Floresta (`assets/forest/`)
@@ -379,8 +379,8 @@ Create a set of images for the children's browser game Umbrina. A child's shadow
 | `flowers.png` | Low, wide group of round dusty-pink and pale peach mushrooms on a few mossy cushions, front view. Transparent 1024 × 512 PNG, bases touching the bottom edge. |
 | `puddle.png` | Top-down view of one low fallen branch spanning horizontally across the image, warm plum-brown bark, subtle pale grooves, two small moss patches and a light band where the outer bark curls away near the ends. Broad, rounded shape, transparent 1024 × 512 PNG, filling almost the whole width. |
 | `bat.png` | Front view of a sleepy friendly little owl in flight, rounded mauve body, pink-beige belly, two cream face discs with large plum pupils, tiny gold beak and gently spread fan-shaped violet wings. Transparent 1024 × 512 PNG, wings spanning the width. |
-| `firefly.png` | Small round friendly firefly with a yellow-green glowing abdomen, tiny soft wings, and a delicate halo. Centered transparent 256 × 256 PNG. Match the firefly used on Caminho. |
-| `star.png` | Rounded golden five-pointed star with a small smiling face and a gentle warm halo. Centered transparent 512 × 512 PNG. Match the star used on Caminho. |
+| `firefly.png` | Small round friendly firefly with a yellow-green glowing abdomen, tiny soft wings, and a delicate halo. Centered transparent 256 × 256 PNG. Match the firefly used on Bosque. |
+| `star.png` | Rounded golden five-pointed star with a small smiling face and a gentle warm halo. Centered transparent 512 × 512 PNG. Match the star used on Bosque. |
 | `lighthouse.png` | End-of-Day Lighthouse seen from the front, tall tapering tower with cream and dusty violet stripes, a small violet roof and a warm golden lantern near 82% of image height measured from the base. Transparent 512 × 1536 PNG, entire tower visible with its base touching the bottom edge. |
 
 ### Stage images and design (Chuva and Neve)

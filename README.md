@@ -23,7 +23,7 @@ e não há analytics nem anúncios.
 
 Abra **https://tatsumibruno.github.io/umbrina/** no Chrome ou no Safari, num computador com webcam.
 
-1. No menu, escolha o **ritmo** (Calminho ou Rapidinho) e o **lugar**: **Caminho**, **Praia**, **Floresta**, **Chuva** ou **Neve**. Todos chegam ao Farol do Fim do Dia, e o último lugar escolhido fica salvo neste navegador. Marque **Mostrar minha câmera** se quiser ver o que o jogo enxerga.
+1. No menu, escolha o **ritmo** (Calminho ou Rapidinho) e o **lugar**: **Bosque**, **Praia**, **Floresta**, **Chuva** ou **Neve**. Todos chegam ao Farol do Fim do Dia, e o último lugar escolhido fica salvo neste navegador. Marque **Mostrar minha câmera** se quiser ver o que o jogo enxerga.
 2. Clique em **Jogar com a câmera** e permita o acesso.
 3. Fique a uns **2 m** da câmera (criança pequena: ~1,5 m), com a cabeça e os ombros aparecendo.
 4. Uma preparação de 3 passos ensina o jogo a reconhecer seus movimentos: **fique parado** 2 s, **pule 2 vezes** e
@@ -83,7 +83,7 @@ O código e o [AGENTS.md](AGENTS.md) estão em inglês.
 ```
 index.html          página, HUD e telas
 src/main.js         liga tudo: menu, câmera/teclado, 1 ou 2 jogadores, HUD, log de debug, loop principal
-src/stages.js       cores e cenário de cada lugar (Caminho, Praia, Floresta, Chuva, Neve)
+src/stages.js       cores e cenário de cada lugar (Bosque, Praia, Floresta, Chuva, Neve)
 src/game.js         cena Three.js e regras do jogo: céu do entardecer à noite, cenário, obstáculos, vaga-lumes
 src/shadow.js       a personagem Umbrina, que imita a pose da câmera
 src/props.js        poças, morcegos, o farol e outros objetos

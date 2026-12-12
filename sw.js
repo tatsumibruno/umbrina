@@ -35,11 +35,16 @@ const CORE = [
 ];
 
 // Optional images (see src/assets.js): any that don't exist are simply skipped.
-const IMAGES = [
-  'explorer-back.png', 'sky-day.jpg', 'sky-night.jpg', 'sun.png', 'path.png', 'grass.png',
+const STAGE_IMAGES = [
+  'sky-day.jpg', 'sky-night.jpg', 'sun.png', 'path.png', 'grass.png',
   'tree-1.png', 'tree-2.png', 'tree-3.png', 'flowers.png', 'puddle.png', 'bat.png',
-  'firefly.png', 'star.png', 'lighthouse.png', 'logo.png',
-].map((f) => 'assets/' + f);
+  'firefly.png', 'star.png', 'lighthouse.png',
+];
+const IMAGES = [
+  'assets/explorer-back.png', 'assets/logo.png',
+  ...['assets', 'assets/beach', 'assets/forest', 'assets/rain', 'assets/snow']
+    .flatMap((folder) => STAGE_IMAGES.map((file) => `${folder}/${file}`)),
+];
 
 // Camera mode (keep in sync with src/pose.js and src/pose-worker.js)
 const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0';
