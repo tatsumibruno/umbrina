@@ -28,10 +28,10 @@ These are recovery rules, not an atomic board transaction; one lead processes ev
   a dependency or request information. Never assign the task to the lead's terminal.
 - `handoff pm|design|developer`: resolve the current terminal by tab name using
   `gtd agents`; send a complete `gtd-handoff-brief`. Do not reuse stored terminal IDs.
-- Implementation ready: arrange `technical-review`, then PM `acceptance-check`.
+- Implementation ready: route to PM (`technical-review`, then `acceptance-check`).
 - Parallel part ready: mark the child review and use `feature-split`; it is not parent acceptance.
 - `done` from PM after criterion-by-criterion validation: set the whole task to review.
-- `done` from another role on a whole task: route to technical review/PM, not the person.
+- `done` from another role on a whole task: route to PM, not the person.
 - `ask`: record the precise question with `gtd ask`. Dirty work retains its current
   owner until recovery; a manual block does not release the helper's ownership.
 

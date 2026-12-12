@@ -18,10 +18,10 @@ Verify assets use the agreed slots, ASSETS and optional IMAGES coverage, code fa
 CORE additions/removals, matching pinned CDN URLs and CACHE bump for CDN changes.
 Copy must match the contract. Missing deliverables go back to the responsible part.
 
-Commit integration fixes, run `python3 scripts/workflow.py check`, then request
-`technical-review`. Start the identified preview; inspect visuals, keyboard play and
+Commit integration fixes, run `python3 scripts/workflow.py check`. Start the identified preview; inspect visuals, keyboard play and
 fallbacks with an uncached/service-worker-blocked context. Test offline separately.
-Stop the preview and hand the parent to PM using `gtd-turn-end`.
+Stop the preview and hand the parent to PM using `gtd-turn-end`;
+PM reviews the integration (`technical-review`).
 
 Keep parent and child worktrees for revision until publication. Never remove another
 agent's worktree or silently ignore cleanup errors.

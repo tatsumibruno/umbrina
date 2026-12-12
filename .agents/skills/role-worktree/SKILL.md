@@ -5,7 +5,7 @@ description: Use when a PM, design or developer starts or resumes an Umbrina tas
 
 # Prepare or resume a task
 
-Read `docs/workflow/README.md`. Run commands inside the same environment where the
+Run commands inside the same environment where the
 worktrees were created. Keep the primary checkout on main; never prune from the host.
 
 ```bash
@@ -17,10 +17,10 @@ Use the returned absolute `path`. Sequential roles reuse `.worktrees/42` and
 A dirty or differently owned worktree stops preparation; preserve changes and ask
 the lead to reconcile ownership. Never force a checkout or discard edits.
 
-For a parallel child #43 of parent #42, after the contract is committed:
+For a parallel child #43 of parent #42, after the contract is committed (CONTRACT_SHA is its full commit):
 
 ```bash
-python3 scripts/workflow.py prepare 42 stage --part design --task-id 43 --role design --base gtd/42-stage
+python3 scripts/workflow.py prepare 42 stage --part design --task-id 43 --role design --base CONTRACT_SHA
 ```
 
 The developer part uses `--part dev --task-id 44 --role developer`. The positional

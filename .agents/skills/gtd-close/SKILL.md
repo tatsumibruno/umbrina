@@ -5,7 +5,7 @@ description: Use when the person has approved a specific Umbrina candidate and e
 
 # Publish an authorized candidate (lead)
 
-Read `gtd context ID`: require PM acceptance, technical review, full approved SHA and
+Read `gtd context ID`: require PM acceptance (it includes the code review), full approved SHA and
 recorded publication authorization. Approval persists across turns; do not ask again
 when already granted for this candidate. Approval of the result alone does not imply
 an unrequested publication. Record missing authorization and keep the task in review.
@@ -18,7 +18,7 @@ candidate before publishing; do not silently add unreviewed changes.
 Run the authorized local `--no-ff` merge, then:
 
 ```bash
-python3 scripts/workflow.py check
+.devcontainer/dev.sh python3 scripts/workflow.py check   # Node 22 is in the container; the host has 18
 python3 scripts/workflow.py release-check APPROVED_FULL_SHA
 ```
 
@@ -32,8 +32,10 @@ and version. If origin/main already has the approved merge, do not publish again
 If new commits appeared, return to review instead of treating old approval as current.
 
 After push, record the published commit and keep the task pending until GitHub Pages
-deployment succeeds and the public keyboard/console smoke check passes. A deploy
-failure is a publication blocker, not done. Do not assert success from elapsed time.
+`gh api repos/tatsumibruno/umbrina/pages/builds/latest` shows status `built` for the
+pushed main commit and https://tatsumibruno.github.io/umbrina/ answers 200. The lead
+does not play-test. A deploy failure is a publication blocker, not done. Do not
+assert success from elapsed time.
 
 Only then close the parent and its children with `gtd status ID done`, and report the
 actual live result. Cleanup is separate: stop task previews and remove only clean,

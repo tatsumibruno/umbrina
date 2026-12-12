@@ -8,10 +8,10 @@ are supported (`fcntl` locks). The game remains a static site with no build step
 
 Lead coordinates GTD and records history; PM defines criteria/contract and accepts;
 design produces assets and visual/copy decisions; developer implements and tests.
-An independent reviewer checks the candidate before PM acceptance. The person reviews
+The PM reviews the code before checking the criteria. The person reviews
 the accepted candidate and authorizes publication. The lead publishes only that version.
 
-Stages: refinement → design if needed → implementation → technical review → PM
+Stages: refinement → design if needed → implementation → PM review and
 acceptance → person review → authorized publication → deployment verified → done.
 A failed gate returns to its owner with evidence. A task can be blocked at any stage.
 The existing board status can stay doing while notes record the internal stage;
@@ -58,12 +58,12 @@ checks invalidate old evidence. Handoff refuses dirty or different commits.
 
 These checks do not prove visual quality, optional IMAGES completeness, CACHE bumps,
 service-worker runtime/offline behavior or body gestures. Review them explicitly.
-Use `technical-review` for independent code review and `acceptance-check` for PM
-validation. Record full SHA and where the browser/reviewer evidence can be found.
+The PM uses `technical-review` for the code and `acceptance-check` for the criteria.
+Record full SHA and where the browser/review evidence can be found.
 The helper's evidence field is a report, not an automated browser/review verdict.
 
 ```bash
-python3 scripts/workflow.py handoff 42 --from developer --to pm --summary 'Implementation ready' --evidence 'Reviewer and browser report references' --next 'Validate criteria'
+python3 scripts/workflow.py handoff 42 --from developer --to pm --summary 'Implementation ready' --evidence 'Browser report reference' --next 'Validate criteria'
 # PM, after checking every criterion and running full checks:
 python3 scripts/workflow.py handoff 42 --from pm --to review --summary 'Criteria passed' --evidence 'Criterion-by-criterion report reference'
 ```
@@ -88,8 +88,9 @@ Two worktrees receive different ports. `start --port 8000` is optional and fails
 occupied; it never kills the existing server. Start/stop retries are safe. Shutdown
 uses a per-instance token, not a guessed PID. Metadata/logs stay in Git internals.
 
-Open the printed URL with Playwright. For a browser outside the container, forward
-that port explicitly; the existing devcontainer forwards 8000 by default. Use a
+Open the printed URL with Playwright inside the container. The container publishes
+no ports, so previews are not reachable from outside. To try a branch from outside,
+serve its folder from the host: `python3 -m http.server 8080 -d ~/umbrina/.worktrees/ID`. Use a
 fresh browser context with service workers blocked for missing-image checks, and a
 separate SW-enabled context for offline tests. Restore renamed images, stop the
 preview before handing off, and record checks that could not be performed.
@@ -129,9 +130,11 @@ On dirty state, failed merge or missing evidence, preserve work and return a pre
 blocker. Never automatically reset, force a checkout or delete a worktree.
 
 Publish only with recorded approval of a full candidate SHA and authorization to
-publish. After the approved local merge and full checks on main:
+publish. After the approved local merge, run the full check on main in the container
+(the host has an older Node), then the release check on the host:
 
 ```bash
+.devcontainer/dev.sh python3 scripts/workflow.py check
 python3 scripts/workflow.py release-check APPROVED_FULL_SHA
 ```
 
@@ -140,7 +143,7 @@ identical tree, and requires a matching full verification receipt. It never chec
 human authorization or pushes. A candidate containing newer changes needs renewed
 review. If main advanced, integrate and review before release. On a failed push,
 resume from the actual local/remote state. Keep the task pending until deployment
-and public smoke checks succeed; cleanup is separate from deployment success.
+is confirmed; cleanup is separate from deployment success.
 
 ## Rehearsal and CI
 

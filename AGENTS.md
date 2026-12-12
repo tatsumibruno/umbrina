@@ -49,11 +49,11 @@ change when terminals are reopened; never write them down as permanent.
    anything visible changes, otherwise to `developer`.
 3. **design**: decides the look, copy and assets; records them in its GTD block, then hands off to `developer`.
 4. **developer**: implements, runs `node --test`, checks the PWA rules (`CORE` and `CACHE` in `sw.js`), commits locally,
-   then obtains independent technical review and hands off to `pm`.
-5. **pm**: checks against the acceptance criteria. If something is missing, hands back with precise instructions;
+   runs `python3 scripts/workflow.py check` and hands off to `pm`.
+5. **pm**: reviews the code and checks against the acceptance criteria. If something is missing, hands back with precise instructions;
    if it's fine, ends with `result: done` and a summary for the person.
 6. **Review**: the person looks at it. **Nobody pushes to `main` before the person approves**: a push publishes the
-   game to GitHub Pages for real players. After approval, the person (or whoever they name) pushes.
+   game to GitHub Pages for real players. After approval and authorization to publish, the lead merges and pushes (skill `gtd-close`).
 
 Small tasks may skip steps (a pure bug fix can go straight to `developer`); the lead decides that from the task.
 
@@ -72,7 +72,7 @@ Small tasks may skip steps (a pure bug fix can go straight to `developer`); the 
   result: done | handoff <role> | ask
   branch: <branch> @ <full sha of the candidate>
   summary: what changed (files, commits, tests run), or the question for the person
-  evidence: checks, reviewer and browser evidence; explicitly name untested behavior
+  evidence: checks and browser evidence; explicitly name untested behavior
   next: what's left for the next role (handoff only)
   ```
 - Stay in your role. If a task needs another role, hand off instead of doing it.
@@ -106,7 +106,8 @@ Use its helpers through Python 3; no helper operates GTD, messages others, merge
   syntax checks, CORE/CDN consistency and `node --test`. Partial checks do not count.
 - Use `scripts/preview.py start|status|stop`: dedicated port and verified root per
   worktree. Stop your preview at handoff. Never assume port 8000 serves your branch.
-- Implementation → independent technical review → PM acceptance → person review →
+  Previews are reachable only inside the container.
+- Implementation → PM code review and acceptance → person review →
   authorized publication. Each gate records the full candidate SHA and evidence.
 - `handoff lead` returns to coordination, never self-assignment. Repeated board events
   reconcile history and actual state before creating tasks or sending another handoff.
@@ -117,7 +118,7 @@ Use its helpers through Python 3; no helper operates GTD, messages others, merge
 - Main merges use `--no-ff` only after the person's approval. Publication needs recorded
   authorization for that candidate; do not ask twice for authorization already given.
   `release-check` verifies main matches the approved version, but does not grant permission.
-  Close tasks only after deployment and public smoke checks succeed.
+  Close tasks only after the deployment is confirmed.
 
 ### Skills
 
@@ -136,7 +137,7 @@ Use its helpers through Python 3; no helper operates GTD, messages others, merge
 | role-worktree | pm, design, developer | prepare/resume a task safely |
 | design-spec | design | assets, copy and visual decisions |
 | feature-integrate | developer | merge parallel deliverables |
-| technical-review | developer + independent reviewer | review the exact candidate before PM acceptance |
+| technical-review | pm | review the exact candidate's code before acceptance |
 | gtd-turn-end | pm, design, developer | report evidence and transfer ownership |
 
 ## Structure
@@ -160,7 +161,7 @@ manifest.webmanifest  PWA manifest (name, icons, colors); icons in assets/icons/
 assets/             optional path images; beach/ and forest/ contain stage-specific images (see Images below)
 tests/              gesture and workflow tests (Node's built-in runner, no dependencies)
 scripts/            local workflow and preview helpers (Python standard library)
-docs/workflow/      operating guide and approved workflow design
+docs/workflow/      operating guide
 ```
 
 ## When changing the code
@@ -193,7 +194,7 @@ The beach palette is peach, sea-glass teal, rose and lilac; the forest palette i
 1. Generate the image in the same style as the others (style prompt and prompts below; generate them all in the
    same image-generator conversation to keep the look consistent).
 2. Save it in `assets/` for path, `assets/beach/` for beach, or `assets/forest/` for forest, with the **exact name** from the table (lowercase, no accents, hyphenated) and in the given format.
-3. Commit locally and follow technical review, PM acceptance and the person’s publication approval. After the approved deployment, open the site with **Cmd+Shift+R** and look for this console line:
+3. Commit locally and follow PM review and acceptance and the person’s publication approval. After the approved deployment, open the site with **Cmd+Shift+R** and look for this console line:
    `[Umbrina] images found in assets/: …`.
 
 New image (not in the list yet): register the name in `ASSETS` (`src/assets.js`), use it in
@@ -413,7 +414,7 @@ couldn't move arms and legs. Her color is `SHADOW_COLOR`, at the top of `src/sha
 - Locally use `python3 scripts/preview.py start` from the task worktree, then drive the returned URL
   with Playwright. Check the reported root and commit, screenshot, console and keyboard run. Stop it with
   `python3 scripts/preview.py stop`. The fake webcam cannot validate body gestures; use tests and a real person.
-- Before a verified handoff: commit locally, run `python3 scripts/workflow.py check`, obtain technical
-  review and record applicable browser/offline evidence. Full checks require Node 22+ and a clean worktree.
+- Before a verified handoff: commit locally, run `python3 scripts/workflow.py check` and
+  record applicable browser/offline evidence. Full checks require Node 22+ and a clean worktree.
 - In the browser: after pushing, open https://tatsumibruno.github.io/umbrina/ with **Cmd+Shift+R**, play with the
   keyboard and check that the console has no errors. Camera mode needs a real person in front of the webcam.

@@ -135,13 +135,14 @@ python3 scripts/preview.py status
 python3 scripts/preview.py stop
 ```
 
-A prévia informa sua URL, pasta e commit e escolhe uma porta disponível. No
-devcontainer, encaminhe essa porta se o navegador estiver fora dele. A verificação
+A prévia informa sua URL, pasta e commit e escolhe uma porta disponível. Ela só
+abre dentro do devcontainer; para ver uma branch de fora, rode no host
+`python3 -m http.server 8080 -d .worktrees/ID`. A verificação
 completa roda sintaxe, conferências de cache/CDN e `node --test`; mudanças depois
 dela exigem nova verificação. Os testes também ensaiam o fluxo em repositórios
 temporários, sem publicar o jogo ou acessar o quadro GTD. O GitHub Actions executa
 as mesmas verificações em pushes para `main`/`gtd/**` e em pull requests.
 
-A entrega passa por revisão técnica independente, validação do PM e sua aprovação.
+A entrega passa pela revisão de código e validação do PM e pela sua aprovação.
 Publicação só ocorre com autorização para a versão revisada; a tarefa só termina
-depois de conferir o deploy e o jogo publicado.
+depois de confirmar o deploy.

@@ -5,23 +5,21 @@ description: Use when a container agent finishes an Umbrina task turn, reports a
 
 # Finish with reproducible evidence
 
-Read `docs/workflow/README.md`. A complete implementation is not yet accepted or published.
+A complete implementation is not yet accepted or published.
 
 1. Inspect `git status` and the diff. Stage only task-owned paths and commit locally
    with an English `[GTD #ID] ...` message. Never push.
 2. Developer: run `python3 scripts/workflow.py check` after the commit. Full checks
    require a clean tree and write evidence for that exact commit. Any commit or edit
    invalidates it; `--static-only` never counts as full verification.
-3. Obtain technical review (`technical-review`) before PM acceptance. Record the
-   reviewed SHA, reviewer and findings. Fixes require new checks and review evidence.
-4. For visible changes, use the preview helper and record the URL, tested commit,
+3. For visible changes, use the preview helper and record the URL, tested commit,
    keyboard actions, console findings and screenshot location. Missing optional image
    404s are expected. Record camera/body and offline checks not performed.
-5. Stop the preview, then generate the final block:
+4. Stop the preview, then generate the final block:
 
 ```bash
 python3 scripts/preview.py stop
-python3 scripts/workflow.py handoff 42 --from developer --to pm --summary 'Feature implemented' --evidence 'Technical review SHA and browser evidence location' --next 'Validate the acceptance criteria'
+python3 scripts/workflow.py handoff 42 --from developer --to pm --summary 'Feature implemented' --evidence 'Browser evidence location' --next 'Validate the acceptance criteria'
 ```
 
 Use the actual ID and evidence, never copy the example claims. `handoff` prints a
