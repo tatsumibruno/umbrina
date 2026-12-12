@@ -516,7 +516,7 @@ export class Game {
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const material = rain
       ? new THREE.LineBasicMaterial({color:0xc1d9ec, transparent:true, opacity:.23, depthWrite:false})
-      : new THREE.PointsMaterial({color:0xe7f1ff, size:.065, transparent:true, opacity:.4, depthWrite:false});
+      : new THREE.PointsMaterial({color:0xe7f1ff, map:this.tex.glow, size:7, sizeAttenuation:false, transparent:true, opacity:.48, depthWrite:false});
     this.weather = rain ? new THREE.LineSegments(geometry, material) : new THREE.Points(geometry, material);
     this.weather.userData.particles = Array.from({length:count}, () => ({
       x: 0, y: Math.random() * 10, z: -4 - Math.random() * 25,
@@ -619,12 +619,20 @@ export class Game {
         g.position.set(side * (3 + Math.random() * 2), 0, -i * 3 + 10);
       } else if (this.stage === 'rain' || this.stage === 'snow') {
         const tree = new THREE.Group(), rain = this.stage === 'rain';
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.14,.23,3.4,8), new THREE.MeshLambertMaterial({color:rain ? 0x795c50 : 0xe3e9f2})); trunk.position.y=1.7; trunk.rotation.z=(i%2 ? .08 : -.08); tree.add(trunk);
+        const bark = new THREE.MeshLambertMaterial(rain ? {color:0x795c50} : {color:0xe3e9f2, emissive:0xb4bdc9});
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.14,.23,3.4,8), bark); trunk.position.y=1.7; trunk.rotation.z=rain ? (i%2 ? .08 : -.08) : 0; tree.add(trunk);
         if (rain) {
           for (let k=0;k<5;k++) { const crown=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshLambertMaterial({color:k%2 ? 0x34675e : 0x548577})); crown.scale.set(.75,1.1,.65); crown.position.set((k-2)*.5,3.4-Math.abs(k-2)*.25,0); tree.add(crown); }
         } else {
           for (let k=0;k<4;k++) { const mark=new THREE.Mesh(new THREE.BoxGeometry(.2,.07,.03),new THREE.MeshBasicMaterial({color:0x65677f})); mark.position.set(k%2 ? .08 : -.08,.6+k*.65,.2); tree.add(mark); }
-          for (let k=0;k<3;k++) { const cap=new THREE.Mesh(new THREE.SphereGeometry(.6,12,8),new THREE.MeshLambertMaterial({color:0xe8f4ff})); cap.scale.set(1,.38,.6); cap.position.set(k%2 ? -.5 : .5,2+k*.55,0); tree.add(cap); }
+          const snow = new THREE.MeshLambertMaterial({color:0xe8f4ff, emissive:0xb4c2d0});
+          for (let k=0;k<3;k++) {
+            const side = k%2 ? -1 : 1, y = 2+k*.55;
+            const branch = new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,.8,8), bark);
+            branch.position.set(side*.36,y,0); branch.rotation.z=-side*1.15; tree.add(branch);
+            const cap = new THREE.Mesh(new THREE.SphereGeometry(.42,12,8),snow);
+            cap.scale.set(1.25,.7,.8); cap.position.set(side*.65,y+.2,0); tree.add(cap);
+          }
         }
         tree.scale.setScalar(1.1 + Math.random()*.5); g.add(tree); g.position.set(side*(4+Math.random()*9),0,-i*3+10);
       } else if (this.stage !== 'path') {
