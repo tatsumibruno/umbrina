@@ -1,61 +1,27 @@
 ---
 name: feature-integrate
-description: developer. Use when the lead hands you an Umbrina task to integrate a split feature: merge the design and dev branches into the integration branch gtd/ID-slug, wire the new images into ASSETS and sw.js, run the tests.
+description: Use when the Umbrina developer integrates completed parallel parts into their parent task branch.
 ---
 
-# Integrate design and code (developer)
+# Integrate reviewed parts (developer)
 
-Branches: `gtd/ID-slug` (integration, has the contract), `gtd/ID-slug-design`, `gtd/ID-slug-dev`.
+Claim the existing parent worktree through `role-worktree`, using the lead's exact
+`--resume-from` SHA. Read the contract and both child reports. Confirm the branch tips
+match the SHAs handed over; otherwise reconcile with lead before merging.
 
-## 1. Worktree on the integration branch
+Merge the dev and design commits separately with `git merge --no-ff` and English
+`[GTD #ID] ...` messages. Resolve conflicts by intent and contract, not blindly by
+file ownership. On ambiguity, record the conflict and return to lead/PM; do not reset
+or discard either side. Resume an existing merge before attempting another one.
 
-```bash
-cd /workspaces/umbrina
-git worktree list                    # gtd/ID-slug must not be checked out elsewhere
-git worktree add .worktrees/ID-int gtd/ID-slug
-cd .worktrees/ID-int
-```
+Verify assets use the agreed slots, ASSETS and optional IMAGES coverage, code fallbacks,
+CORE additions/removals, matching pinned CDN URLs and CACHE bump for CDN changes.
+Copy must match the contract. Missing deliverables go back to the responsible part.
 
-## 2. Merge both parts
+Commit integration fixes, run `python3 scripts/workflow.py check`, then request
+`technical-review`. Start the identified preview; inspect visuals, keyboard play and
+fallbacks with an uncached/service-worker-blocked context. Test offline separately.
+Stop the preview and hand the parent to PM using `gtd-turn-end`.
 
-```bash
-git merge --no-ff gtd/ID-slug-dev -m "[GTD #ID] Merge code"
-git merge --no-ff gtd/ID-slug-design -m "[GTD #ID] Merge images and copy"
-```
-
-The roles own different files, so conflicts mean someone crossed the line (see role-worktree). Resolve by the
-owner's version, and say so in the summary.
-
-## 3. Wire and check against the contract
-
-Go through `.gtd/ID/contract.md`:
-
-- every new image is in `ASSETS` (`src/assets.js`) and `IMAGES` (`sw.js`), with the code-drawn fallback still
-  working when the file is missing;
-- a file added to `src/` is in `CORE` (`sw.js`); a CDN URL change bumps `CACHE`;
-- every copy text from the contract is on screen, exactly as written;
-- nothing in the contract is missing on either side. If something is, don't make it up: `result: handoff lead`
-  with what's missing and from whom.
-
-Commit fixes as `[GTD #ID] Wire new images`.
-
-## 4. Verify
-
-```bash
-node --check src/*.js && node --test
-python3 -m http.server 8000 &         # from the worktree
-```
-
-Load http://localhost:8000/ with the playwright MCP: no console errors, the new stage/screen shows the images,
-and still works after renaming one image away (fallback). Put it back.
-
-## 5. Clean up and hand off
-
-```bash
-cd /workspaces/umbrina
-git worktree remove .worktrees/ID-int
-git worktree remove .worktrees/ID-dev 2>/dev/null; git worktree remove .worktrees/ID-design 2>/dev/null
-```
-
-End with the GTD block (gtd-turn-end): `result: handoff pm`, `branch: gtd/ID-slug @ <sha>`,
-`next: acceptance-check against .gtd/ID/contract.md`.
+Keep parent and child worktrees for revision until publication. Never remove another
+agent's worktree or silently ignore cleanup errors.

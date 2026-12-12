@@ -1,57 +1,42 @@
 ---
 name: gtd-close
-description: Lead only. Use when the person approves an Umbrina task in review ("aprovado", "pode fechar", "manda pro main"): merge its branch into main, push with the personal GitHub account, close the task and clean up branches and worktrees. Never without the person's explicit approval.
+description: Use when the person has approved a specific Umbrina candidate and explicitly authorized publication.
 ---
 
-# Close an approved task (lead)
+# Publish an authorized candidate (lead)
 
-Pushing to `main` publishes the game to GitHub Pages for real players. Do it only when the person said so for this
-task, in this conversation. "Aprovado" without "push" → merge locally and ask before pushing.
+Read `gtd context ID`: require PM acceptance, technical review, full approved SHA and
+recorded publication authorization. Approval persists across turns; do not ask again
+when already granted for this candidate. Approval of the result alone does not imply
+an unrequested publication. Record missing authorization and keep the task in review.
 
-## 1. Check
+Before any merge, verify clean main, correct personal remote/account and local main
+matching origin/main after fetch. Inspect the complete candidate diff. If main has
+advanced with other work, return integration to developer and review the resulting
+candidate before publishing; do not silently add unreviewed changes.
 
-```bash
-gtd context ID                                    # status review, the branch in the last notes
-cd ~/umbrina
-git status --short                                # must be clean, on main
-git fetch -q origin && git status -sb | head -1   # main == origin/main
-git log --oneline main..gtd/ID-slug
-```
-
-Anything unexpected (dirty tree, main behind, commits from other tasks on the branch): stop and tell the person.
-
-## 2. Merge
+Run the authorized local `--no-ff` merge, then:
 
 ```bash
-git merge --no-ff gtd/ID-slug -m "[GTD #ID] <task title in English>"
-node --test
+python3 scripts/workflow.py check
+python3 scripts/workflow.py release-check APPROVED_FULL_SHA
 ```
 
-## 3. Push (only with approval)
+Both must succeed before `git push origin main`. The helper checks version identity,
+not the person's authorization. Never push after a failed check. Preserve a failed
+merge/test state and report it; do not reset it away.
 
-The remote must be the personal account; check before pushing:
+Retry recovery: inspect main, candidate, origin/main and prior notes first. Reuse an
+already completed merge; a failed push resumes at push after rechecking authorization
+and version. If origin/main already has the approved merge, do not publish again.
+If new commits appeared, return to review instead of treating old approval as current.
 
-```bash
-git remote get-url origin                         # git@github-personal:tatsumibruno/umbrina.git
-ssh -T git@github-personal 2>&1 | head -1         # "Hi tatsumibruno!"
-git log -1 --format='%an <%ae>'                   # personal name and email
-git push origin main
-```
+After push, record the published commit and keep the task pending until GitHub Pages
+deployment succeeds and the public keyboard/console smoke check passes. A deploy
+failure is a publication blocker, not done. Do not assert success from elapsed time.
 
-If any of these doesn't match, don't push: tell the person what you saw.
-
-## 4. Close and clean up
-
-```bash
-gtd status ID done
-git branch -d gtd/ID-slug gtd/ID-slug-design gtd/ID-slug-dev 2>/dev/null
-```
-
-Worktrees were created in the container and have container paths: remove leftovers from there, never with
-`git worktree prune` on the host (it would drop every container worktree):
-
-```bash
-~/umbrina/.devcontainer/dev.sh git worktree remove .worktrees/ID-dev    # one per leftover in .worktrees/
-```
-
-Tell the person in one line: `#ID no main e publicado (deploy em ~1 min)`.
+Only then close the parent and its children with `gtd status ID done`, and report the
+actual live result. Cleanup is separate: stop task previews and remove only clean,
+released worktrees from inside their original environment; delete only merged local
+branches. Never prune on the host, force deletion or suppress cleanup errors. Cleanup
+failure does not undo a successful deploy; record the leftover precisely.

@@ -1,35 +1,32 @@
 ---
 name: gtd-handoff-brief
-description: Lead only. Use whenever you write the text of `gtd handoff` or `gtd assign` notes for an Umbrina agent in the devcontainer. That text is all the agent gets (it can't read the board history), so it must carry goal, criteria, what is done, what is left, branch and rules.
+description: Use when the Umbrina lead writes task notes, a handoff or a recovery instruction for a container agent.
 ---
 
-# Write a handoff brief (lead)
+# Supply the next turn's entire context
 
-The agent starts with a cleared conversation and no `gtd`. It gets only the task title, the task notes and your
-handoff text. Build the text from `gtd context ID` and the repo, in this shape:
+Build from `gtd context ID` and actual branch history. Agents start with cleared
+conversations and cannot access the board. Keep the brief concise; link committed
+contracts and evidence instead of duplicating them.
 
-```
-Role: <design | developer | pm>
-Goal: <one sentence, from the task notes>
-Acceptance criteria:
-- ...
-Done so far: <who did what, with branch and commits: gtd/12-stages-design @ a1b2c3d>
-Your part now: <concrete, verifiable>
-Not yours: <what another role owns; don't touch it>
-Branch / worktree: <branch to work on> in .worktrees/<id>-<role> (see role-worktree)
-Contract: .gtd/<parent id>/contract.md on <integration branch> (if there is one)
-Rules: <only the AGENTS.md rules that matter here: PWA lists in sw.js, pt-BR copy, images fallback, no push>
-End with the GTD block (gtd-turn-end).
-```
-
-Keep it under ~25 lines. Point at files and commits instead of pasting their content.
-
-Get the facts, don't recall them:
-
-```bash
-gtd context ID
-git -C ~/umbrina log --oneline --grep "GTD #ID" --all
-git -C ~/umbrina branch --list "gtd/ID-*"
+```text
+Role: pm | design | developer
+Task: #ID; parent #PARENT and part if applicable
+Goal: ...
+Acceptance criteria: ... (or committed contract path + SHA)
+Done: role, branch, full commit, checks/review evidence
+Your part: concrete deliverable and expected recipient
+Not yours: other owners and excluded scope
+Branch/worktree: exact branch and prepare command
+Contract: path and agreed full commit, or none
+Recovery: dirty files/merge/ownership state, or none
+Required checks: automated, browser, offline, camera as applicable
+End: gtd-turn-end block; commit locally; never push
 ```
 
-Then `gtd handoff ID TERMINAL "<brief>"` (or, for a fresh task, `gtd edit ID --notes "<brief>"` and `gtd assign ID TERMINAL`).
+Use `--task-id CHILD` when the branch belongs to a parent. Include `--resume-from
+FULL_SHA` only after explicitly routing a returned lead/person/review handoff. Never
+invent approval, review or tests. A simple PM refinement can have no branch yet.
+
+Resolve terminal IDs at dispatch time. Existing task: `gtd handoff`; a new task gets
+notes before `gtd assign`. Same-terminal follow-up: `gtd comment ... --by me`.

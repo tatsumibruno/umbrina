@@ -115,3 +115,33 @@ tests/              testes da detecção de pulo/agachamento
 ## Licença
 
 [MIT](LICENSE) © 2026 Bruno Yokio Tatsumi
+
+## Fluxo de desenvolvimento com agentes
+
+O guia de operação está em [docs/workflow/README.md](docs/workflow/README.md).
+As skills em `.agents/skills/` são compartilhadas com o Claude pelo link `.claude/skills`.
+
+Cada tarefa sequencial usa a mesma branch e pasta de trabalho entre PM, design e
+desenvolvedor. Os scripts precisam de Python 3, Git e Node 22 ou mais recente:
+
+```bash
+python3 scripts/workflow.py prepare 42 stage --role developer
+# Entre na pasta indicada pelo comando; use o ID e nome reais da tarefa.
+python3 scripts/workflow.py check --static-only
+# Depois de revisar e fazer o commit local:
+python3 scripts/workflow.py check
+python3 scripts/preview.py start
+python3 scripts/preview.py status
+python3 scripts/preview.py stop
+```
+
+A prévia informa sua URL, pasta e commit e escolhe uma porta disponível. No
+devcontainer, encaminhe essa porta se o navegador estiver fora dele. A verificação
+completa roda sintaxe, conferências de cache/CDN e `node --test`; mudanças depois
+dela exigem nova verificação. Os testes também ensaiam o fluxo em repositórios
+temporários, sem publicar o jogo ou acessar o quadro GTD. O GitHub Actions executa
+as mesmas verificações em pushes para `main`/`gtd/**` e em pull requests.
+
+A entrega passa por revisão técnica independente, validação do PM e sua aprovação.
+Publicação só ocorre com autorização para a versão revisada; a tarefa só termina
+depois de conferir o deploy e o jogo publicado.

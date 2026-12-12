@@ -1,64 +1,42 @@
 ---
 name: gtd-relay
-description: Lead only. Use on every "[GTD evento]" message for Umbrina, when an agent in the devcontainer ended a turn, asked something or reported done. Reads the agent's GTD block from `gtd context` and records it on the board (note, handoff, review, ask), then `gtd decided`.
+description: Use when the Umbrina lead receives a board event, repeated event, agent result or interrupted handoff.
 ---
 
-# Relay a board event (lead)
+# Reconcile and relay a board event (lead only)
 
-The agents in the devcontainer (`pm`, `design`, `developer`) have no `gtd`. They end every turn with a GTD block;
-you are the only one who can put it on the board. You coordinate: never do the task yourself.
+Read `gtd context ID`, including existing notes and decisions, before acting. The
+container agents cannot read or write GTD. Record their evidence, never implement work.
 
-## 1. Read the event
+Find the final GTD block and check task ID, role, branch/SHA, summary and evidence.
+If truncated, use `hc read TERMINAL --lines 80`. If still missing, request recovery
+with `gtd comment ID "..." --by me` or ask the person; do not infer completion.
+Never hand a task to the same terminal with `gtd handoff`; use a comment for a new turn.
 
-```bash
-gtd context ID
-```
+## Retry contract
 
-At the end of the history there is an `output` event: the last lines of the agent's screen. Find the block:
+Identify the event using the board event ID; when unavailable, use task ID + role +
+branch/SHA + result + summary. Look for its recorded decision before repeating it.
+Record an intent note before a transition; after an interruption, inspect the actual
+assignee/status and existing linked children to complete only the missing actions.
+An intent alone is not proof that an action succeeded. Finish with `gtd decided ID`.
+These are recovery rules, not an atomic board transaction; one lead processes events.
 
-```
-GTD #ID
-result: done | handoff <role> | ask
-branch: <branch> @ <short sha>
-summary: ...
-next: ...
-```
+## Routing
 
-If the block is missing, cut off, or for another task id, read more of the screen:
+- `handoff lead`: return to coordination. Read `next`, then split, integrate, resolve
+  a dependency or request information. Never assign the task to the lead's terminal.
+- `handoff pm|design|developer`: resolve the current terminal by tab name using
+  `gtd agents`; send a complete `gtd-handoff-brief`. Do not reuse stored terminal IDs.
+- Implementation ready: arrange `technical-review`, then PM `acceptance-check`.
+- Parallel part ready: mark the child review and use `feature-split`; it is not parent acceptance.
+- `done` from PM after criterion-by-criterion validation: set the whole task to review.
+- `done` from another role on a whole task: route to technical review/PM, not the person.
+- `ask`: record the precise question with `gtd ask`. Dirty work retains its current
+  owner until recovery; a manual block does not release the helper's ownership.
 
-```bash
-hc read TERMINAL --lines 80
-```
-
-Still nothing (the agent stopped midway, crashed, or ignored the protocol): don't guess. Either send it back
-(`gtd handoff ID SAME_TERMINAL "..."` is refused; use `gtd comment ID "End your turn with the GTD block (see gtd-turn-end)." --by me`)
-or ask the person with `gtd ask`.
-
-## 2. Record it
-
-Always first, so the history keeps what the agent did:
-
-```bash
-gtd note ID "<role> @ <branch> <sha>: <summary>"
-```
-
-## 3. Act on `result`
-
-| result | from | do |
-|---|---|---|
-| `handoff <role>` | anyone | `gtd agents`, find the terminal by tab name (`umbrina / <role>`), then `gtd handoff ID TERMINAL "<brief>"`; write the brief with the **gtd-handoff-brief** skill |
-| `done` | `pm`, after checking the criteria | `gtd status ID review`: it now waits for the person |
-| `done` | `design` or `developer` on a subtask (notes say "part of #N") | `gtd status ID review`, then check the parent with the **feature-split** skill (step "both parts done") |
-| `done` | `design` or `developer` on a whole task | hand off to `pm` to run **acceptance-check** |
-| `ask` | anyone | `gtd ask ID "<question, with the options the agent gave>"` |
-
-Never `gtd done` (it closes the task without the person's review). Closing is **gtd-close**, and only after the
-person approves.
-
-## 4. Close the event
-
-```bash
-gtd decided ID "<what you did and why, one sentence>"
-```
-
-Every event must end with `decided`, or the board escalates it to the person.
+Record role, branch, full SHA, evidence and pending checks using `gtd note` before
+routing. If a handoff returns from lead/person/review, include the exact SHA for
+`prepare --resume-from`. Only route after the answer/decision is actually recorded.
+Never close a parent or publish based on an agent saying done. Use `gtd-close` only
+with the person's recorded authorization. End every event with `gtd decided ID`.

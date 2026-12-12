@@ -1,35 +1,25 @@
 ---
 name: design-spec
-description: design. Use on any Umbrina task with images, on-screen copy or look-and-feel decisions: deliver assets that match the style and the contract, write pt-BR copy, and keep the Images section of AGENTS.md up to date.
+description: Use when Umbrina needs asset production, pt-BR copy or visual and animation decisions.
 ---
 
-# Deliver design work (design)
+# Deliver design decisions and assets
 
-Read first: the Images section of AGENTS.md (style, palettes, file table, prompts) and, if there is one,
-`.gtd/ID/contract.md`. Work in your worktree (**role-worktree**).
+Read AGENTS.md's Images section and the task contract. Claim the task via
+`role-worktree`. Design owns assets and the Images section; developer implements
+layout, HUD, animation logic and copy placement in code.
 
-## Images
+Use exact existing slots unless a new one is explicitly contracted. Inspect actual
+format, dimensions, alpha transparency, bottom alignment and seamless edges, plus
+the cozy picture-book style and stage palette. PNG dimensions alone do not prove
+transparency or visual quality. Keep stage-specific fallbacks and the shared identity.
 
-- Exact names and formats from the contract (or the Images table): lowercase, no accents, hyphenated; real
-  transparency for sprites; seamless where the table says so.
-- Same cozy picture-book style as the existing images; stage palettes as described in AGENTS.md.
-- Check each file before committing:
-  ```bash
-  python3 -c "import struct,sys; d=open(sys.argv[1],'rb').read(32); print(struct.unpack('>II', d[16:24]))" assets/beach/palm-1.png
-  ```
-  (PNG width × height; it must match the contract.)
-- If you can't generate the images yourself, write the prompts (style prompt + one per image) in the Images
-  section and, if the files must come from the person, end with `result: ask` listing the files and prompts.
-- New image: add it to the Images table and prompts. Registering it in code (`ASSETS`, `sw.js`) is the developer's.
+Supply final short pt-BR copy and concrete colors, sizes/timings or layout decisions.
+PM records shared decisions in the contract before parallel implementation. For small
+sequential work, put the decisions in the handoff or reference a committed spec.
+If image generation is unavailable, report the missing deliverables and prompts;
+do not label required but absent assets complete.
 
-## Copy (pt-BR)
-
-Simple, friendly, for kids and families; short enough for a tablet button. Deliver it in the contract's copy table
-(through the pm) or, in a sequential task, in your GTD block for the developer.
-
-## Look and feel without files
-
-Layout, animation feel or colors: describe them concretely (values, timings, hex) in the block's `summary`/`next`,
-so the developer can implement without guessing.
-
-End with the GTD block (gtd-turn-end): usually `result: handoff developer` (sequential) or `result: done` (subtask).
+Commit only owned paths. Use an identified preview when visual inspection applies;
+record its evidence and stop it. `gtd-turn-end`: sequential → developer; parallel
+part → lead for integration. No push and no removal of the shared task worktree.

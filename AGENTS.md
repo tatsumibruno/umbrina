@@ -49,7 +49,7 @@ change when terminals are reopened; never write them down as permanent.
    anything visible changes, otherwise to `developer`.
 3. **design**: decides the look, copy and assets; records them in its GTD block, then hands off to `developer`.
 4. **developer**: implements, runs `node --test`, checks the PWA rules (`CORE` and `CACHE` in `sw.js`), commits locally,
-   then hands off to `pm`.
+   then obtains independent technical review and hands off to `pm`.
 5. **pm**: checks against the acceptance criteria. If something is missing, hands back with precise instructions;
    if it's fine, ends with `result: done` and a summary for the person.
 6. **Review**: the person looks at it. **Nobody pushes to `main` before the person approves**: a push publishes the
@@ -60,7 +60,7 @@ Small tasks may skip steps (a pure bug fix can go straight to `developer`); the 
 ### Rules for every agent
 
 - **Your conversation is cleared before every board message.** Everything you need is in that message and in the
-  repo; anything the next role will need must go in your final GTD block, not in your head.
+  repo; the final GTD block must carry or reference committed context needed by the next role.
 - **`pm`, `design` and `developer` run in the devcontainer, where there is no `gtd`.** Don't try to run it (ignore the
   `gtd ...` lines in the board message). The board message brings the task and what the previous role passed on;
   read the repo and `git log` for the rest. The lead records your work on the board from your GTD block.
@@ -70,8 +70,9 @@ Small tasks may skip steps (a pure bug fix can go straight to `developer`); the 
   ```
   GTD #ID
   result: done | handoff <role> | ask
-  branch: <branch> @ <short sha of your last commit>
+  branch: <branch> @ <full sha of the candidate>
   summary: what changed (files, commits, tests run), or the question for the person
+  evidence: checks, reviewer and browser evidence; explicitly name untested behavior
   next: what's left for the next role (handoff only)
   ```
 - Stay in your role. If a task needs another role, hand off instead of doing it.
@@ -84,42 +85,59 @@ Small tasks may skip steps (a pure bug fix can go straight to `developer`); the 
 The lead runs outside the container and is the only agent with `gtd`. When an agent ends a turn, the board sends the
 lead an event (`[GTD evento]`); `gtd context ID` shows the end of that agent's screen, with its GTD block. The lead
 records it and acts on it (skill `gtd-relay`), and ends every event with `gtd decided`. It never runs `gtd done`:
-only the person closes a task (skill `gtd-close`). The lead coordinates; it never does a task itself, so never
+only the person authorizes closure; the lead records it after verified publication (skill `gtd-close`). The lead coordinates; it never does a task itself, so never
 assign a task to the lead's own terminal.
 
-### Branches, worktrees and commits
+### Reliable task workflow
 
-- **One branch per task:** `gtd/ID-slug` from `main`. When design and developer work in parallel (skill
-  `feature-split`), they get `gtd/ID-slug-design` and `gtd/ID-slug-dev`, and the developer merges both into
-  `gtd/ID-slug` (skill `feature-integrate`).
-- **Worktrees:** the checkout in `/workspaces/umbrina` stays on `main`; never switch branches there. Each role works
-  in `.worktrees/ID-<role>` (git-ignored), created from inside the container (skill `role-worktree`). Never run
-  `git worktree prune` on the host: the host sees other paths and would drop every container worktree.
-- **File owners:** design owns `assets/**` and the Images section of this file; the developer owns `src/**`,
-  `sw.js`, `index.html`, `tests/**` and `README.md`. Shared decisions (image names and sizes, on-screen copy) go
-  in the contract `.gtd/ID/contract.md`, written by the pm (skill `feature-contract`).
-- **Commits:** start with the task id, `[GTD #12] Add beach palm sprites`, so `git log --grep "GTD #12"` gives the
-  task's history inside the container.
-- **`main`:** merged with `--no-ff` and pushed only after the person approves (skill `gtd-close`).
+The operational contract is [docs/workflow/README.md](docs/workflow/README.md).
+Use its helpers through Python 3; no helper operates GTD, messages others, merges or pushes.
+
+- Sequential work uses one `gtd/ID-slug` branch and `.worktrees/ID` worktree, explicitly
+  passed between roles. The primary checkout stays on main. `role-worktree` uses
+  `python3 scripts/workflow.py prepare`; never open the same branch in a second worktree.
+- Parallel design/dev parts require a stable PM contract. Their branch/worktree uses
+  the parent ID and a part suffix; board reports use the child ID (`--task-id`).
+- Design owns assets and the Images section; developer owns code, tests, tooling and
+  README implementation updates; PM owns contracts, acceptance criteria and general
+  process documentation. PM validates README accuracy. Shared decisions go through PM.
+- Commits are English, prefixed `[GTD #ID]`. Commit only explicit task paths.
+- Run `python3 scripts/workflow.py check` after committing: clean exact SHA, individual
+  syntax checks, CORE/CDN consistency and `node --test`. Partial checks do not count.
+- Use `scripts/preview.py start|status|stop`: dedicated port and verified root per
+  worktree. Stop your preview at handoff. Never assume port 8000 serves your branch.
+- Implementation → independent technical review → PM acceptance → person review →
+  authorized publication. Each gate records the full candidate SHA and evidence.
+- `handoff lead` returns to coordination, never self-assignment. Repeated board events
+  reconcile history and actual state before creating tasks or sending another handoff.
+- An interruption preserves changes/ownership; a failed check blocks progress.
+  Agents report dirty paths, merge state and exact next action instead of guessing.
+- Keep worktrees for revision. Remove only clean, released worktrees after publication,
+  from the same environment that created them. Never prune container paths on the host.
+- Main merges use `--no-ff` only after the person's approval. Publication needs recorded
+  authorization for that candidate; do not ask twice for authorization already given.
+  `release-check` verifies main matches the approved version, but does not grant permission.
+  Close tasks only after deployment and public smoke checks succeed.
 
 ### Skills
 
-In `.agents/skills/` (Codex) and `.claude/skills/` (a link to the same folder, for Claude Code).
+`.agents/skills/` is shared with Claude through the `.claude/skills` symlink.
 
 | Skill | Who | When |
 |---|---|---|
-| `gtd-relay` | lead | every board event |
-| `gtd-handoff-brief` | lead | writing a handoff or the notes of a new task |
-| `gtd-new-task` | lead | the person asks for new work |
-| `gtd-status` | lead | the person asks how things are going |
-| `feature-split` | lead | a task needs design and code; a subtask is done |
-| `gtd-close` | lead | the person approved a task in review |
-| `acceptance-check` | pm | refining a request; checking a finished branch |
-| `feature-contract` | pm | a feature with both design and developer |
-| `role-worktree` | design, developer | starting work on a task branch |
-| `design-spec` | design | images, copy, look and feel |
-| `feature-integrate` | developer | merging the design and dev branches |
-| `gtd-turn-end` | pm, design, developer | the end of every turn |
+| gtd-new-task | lead | create and route requested work |
+| gtd-relay | lead | reconcile every event and retry |
+| gtd-handoff-brief | lead | supply the next agent's entire context |
+| gtd-status | lead | report actual progress and blockers |
+| feature-split | lead | independent parallel parts and integration readiness |
+| gtd-close | lead | publish the approved version and verify deployment |
+| acceptance-check | pm | refine requests and validate criteria |
+| feature-contract | pm | define shared decisions before parallel work |
+| role-worktree | pm, design, developer | prepare/resume a task safely |
+| design-spec | design | assets, copy and visual decisions |
+| feature-integrate | developer | merge parallel deliverables |
+| technical-review | developer + independent reviewer | review the exact candidate before PM acceptance |
+| gtd-turn-end | pm, design, developer | report evidence and transfer ownership |
 
 ## Structure
 
@@ -140,7 +158,9 @@ src/style.css       styles
 sw.js               service worker (offline / installable PWA); registered at the end of src/main.js
 manifest.webmanifest  PWA manifest (name, icons, colors); icons in assets/icons/
 assets/             optional path images; beach/ and forest/ contain stage-specific images (see Images below)
-tests/              tests for src/gestures.js (Node's built-in runner, no dependencies)
+tests/              gesture and workflow tests (Node's built-in runner, no dependencies)
+scripts/            local workflow and preview helpers (Python standard library)
+docs/workflow/      operating guide and approved workflow design
 ```
 
 ## When changing the code
@@ -173,7 +193,7 @@ The beach palette is peach, sea-glass teal, rose and lilac; the forest palette i
 1. Generate the image in the same style as the others (style prompt and prompts below; generate them all in the
    same image-generator conversation to keep the look consistent).
 2. Save it in `assets/` for path, `assets/beach/` for beach, or `assets/forest/` for forest, with the **exact name** from the table (lowercase, no accents, hyphenated) and in the given format.
-3. Commit and push. After about a minute, open the site with **Cmd+Shift+R** and look for this line in the console:
+3. Commit locally and follow technical review, PM acceptance and the person’s publication approval. After the approved deployment, open the site with **Cmd+Shift+R** and look for this console line:
    `[Umbrina] images found in assets/: …`.
 
 New image (not in the list yet): register the name in `ASSETS` (`src/assets.js`), use it in
@@ -390,10 +410,10 @@ couldn't move arms and legs. Her color is `SHADOW_COLOR`, at the top of `src/sha
 
 - Syntax: `node --check src/<file>.js` (check only; there is no build step).
 - Tests: `node --test` from the project root (Node 22 or newer).
-- Locally, before pushing (devcontainer in `.devcontainer/`): serve the root with
-  `python3 -m http.server 8000 &` and drive http://localhost:8000/ with the `playwright` MCP server
-  (headless Chromium). Load the page, take a screenshot, read the console messages, start a run with the
-  keyboard. The browser has a fake webcam already allowed: camera mode can be opened (no permission prompt), but it
-  sees a test pattern, so it can't check body gestures (that's what `node --test` is for).
+- Locally use `python3 scripts/preview.py start` from the task worktree, then drive the returned URL
+  with Playwright. Check the reported root and commit, screenshot, console and keyboard run. Stop it with
+  `python3 scripts/preview.py stop`. The fake webcam cannot validate body gestures; use tests and a real person.
+- Before a verified handoff: commit locally, run `python3 scripts/workflow.py check`, obtain technical
+  review and record applicable browser/offline evidence. Full checks require Node 22+ and a clean worktree.
 - In the browser: after pushing, open https://tatsumibruno.github.io/umbrina/ with **Cmd+Shift+R**, play with the
   keyboard and check that the console has no errors. Camera mode needs a real person in front of the webcam.

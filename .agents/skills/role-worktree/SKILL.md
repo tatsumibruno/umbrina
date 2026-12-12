@@ -1,42 +1,39 @@
 ---
 name: role-worktree
-description: design and developer (devcontainer agents). Use at the start of an Umbrina GTD task that names a branch, to work in your own git worktree under .worktrees/ so you never switch the branch under another agent, and to know which files you may touch.
+description: Use when a PM, design or developer starts or resumes an Umbrina task or parallel part.
 ---
 
-# Work in your own worktree
+# Prepare or resume a task
 
-All agents share `/workspaces/umbrina`. Its checkout stays on `main`: **never** `git checkout`/`git switch` there.
-Each task and role gets a worktree inside the repo (`.worktrees/` is git-ignored).
-
-## Start
+Read `docs/workflow/README.md`. Run commands inside the same environment where the
+worktrees were created. Keep the primary checkout on main; never prune from the host.
 
 ```bash
-cd /workspaces/umbrina
-git worktree list                                  # already there? just cd into it
-git worktree add .worktrees/ID-ROLE BRANCH         # BRANCH from the task notes / handoff
-cd .worktrees/ID-ROLE
-git log --oneline -5 && git status
+python3 scripts/workflow.py prepare 42 stage --role design
 ```
 
-`ROLE` is `design` or `dev`. If the branch doesn't exist, it's a sequential task: `git worktree add .worktrees/ID-ROLE -b gtd/ID-slug main`.
+Use the returned absolute `path`. Sequential roles reuse `.worktrees/42` and
+`gtd/42-stage`; they do not create one checkout per role. Repeat preparation safely.
+A dirty or differently owned worktree stops preparation; preserve changes and ask
+the lead to reconcile ownership. Never force a checkout or discard edits.
 
-Work, test and commit only inside the worktree. To serve it for a check: `python3 -m http.server 8000` from the
-worktree folder.
+For a parallel child #43 of parent #42, after the contract is committed:
 
-## Files you may touch
+```bash
+python3 scripts/workflow.py prepare 42 stage --part design --task-id 43 --role design --base gtd/42-stage
+```
 
-| Role | Owns | Never touches |
-|---|---|---|
-| design | `assets/**`, the Images section of AGENTS.md | `src/`, `sw.js`, `index.html`, `tests/` |
-| developer | `src/**`, `sw.js`, `index.html`, `tests/**`, `README.md` | `assets/**` (except deleting a file the contract drops) |
+The developer part uses `--part dev --task-id 44 --role developer`. The positional
+ID names the parent branch; `--task-id` names the actual board task. Use both in
+handoffs. Only create a missing part branch from the agreed integration commit.
 
-The contract (`.gtd/ID/contract.md`, when there is one) is the pm's. If it's wrong or missing something, don't
-work around it: stop and end with `result: ask` (or `handoff pm`) explaining what must change.
+A handoff releases ownership to its recipient. A return from lead, person or review
+requires the lead's explicit routing instruction and the recorded full commit:
+`prepare 42 stage --role developer --resume-from FULL_SHA`. This is routing evidence,
+not publication authorization. An active owner must hand off first.
 
-## Don'ts
-
-- No `git worktree prune` and no `git worktree remove` of other agents' folders.
-- No push, no merge into `main`. Merging the role branches is **feature-integrate** (developer).
-- Worktrees are created only from inside the container: the host sees different paths.
-
-End with the GTD block (gtd-turn-end), including `branch: <branch> @ <sha>`.
+Owners: design owns `assets/**` and AGENTS.md's Images section; developer owns
+`src/**`, `sw.js`, `index.html`, `tests/**`, tooling and README implementation updates;
+PM owns `.gtd/**`, acceptance criteria and general workflow documentation. Changes
+to shared decisions go through PM. Stop your preview before handing off. Keep the
+worktree for the next role; cleanup happens after publication, from its own environment.
