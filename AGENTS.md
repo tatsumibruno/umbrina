@@ -70,6 +70,7 @@ Small tasks may skip steps (a pure bug fix can go straight to `developer`); the 
   ```
   GTD #ID
   result: done | handoff <role> | ask
+  branch: <branch> @ <short sha of your last commit>
   summary: what changed (files, commits, tests run), or the question for the person
   next: what's left for the next role (handoff only)
   ```
@@ -81,20 +82,44 @@ Small tasks may skip steps (a pure bug fix can go straight to `developer`); the 
 ### The lead records for the container agents
 
 The lead runs outside the container and is the only agent with `gtd`. When an agent ends a turn, the board sends the
-lead an event (`[GTD evento]`); `gtd context ID` shows the end of that agent's screen, with its GTD block.
+lead an event (`[GTD evento]`); `gtd context ID` shows the end of that agent's screen, with its GTD block. The lead
+records it and acts on it (skill `gtd-relay`), and ends every event with `gtd decided`. It never runs `gtd done`:
+only the person closes a task (skill `gtd-close`). The lead coordinates; it never does a task itself, so never
+assign a task to the lead's own terminal.
 
-1. Record it: `gtd note ID "<role>: <summary>"`.
-2. Act on `result`:
-   - `handoff <role>`: `gtd agents`, then `gtd handoff ID TERMINAL "<summary> / <next>"`. The next role can't read
-     the history, so put in everything it needs.
-   - `done` from `pm` (criteria checked): `gtd status ID review`. Never `gtd done` from the lead: that closes the task
-     without the person's review. `done` from another role: hand off to `pm` to check it.
-   - `ask`: `gtd ask ID "<question>"`.
-   - No block (the agent stopped midway, or it scrolled off): read more with `hc read TERMINAL --lines 80`. If it's
-     still unclear, `gtd ask` the person instead of guessing.
-3. Finish with `gtd decided ID "..."`, as for every event.
+### Branches, worktrees and commits
 
-The lead coordinates; it never does a task itself, so never assign a task to the lead's own terminal.
+- **One branch per task:** `gtd/ID-slug` from `main`. When design and developer work in parallel (skill
+  `feature-split`), they get `gtd/ID-slug-design` and `gtd/ID-slug-dev`, and the developer merges both into
+  `gtd/ID-slug` (skill `feature-integrate`).
+- **Worktrees:** the checkout in `/workspaces/umbrina` stays on `main`; never switch branches there. Each role works
+  in `.worktrees/ID-<role>` (git-ignored), created from inside the container (skill `role-worktree`). Never run
+  `git worktree prune` on the host: the host sees other paths and would drop every container worktree.
+- **File owners:** design owns `assets/**` and the Images section of this file; the developer owns `src/**`,
+  `sw.js`, `index.html`, `tests/**` and `README.md`. Shared decisions (image names and sizes, on-screen copy) go
+  in the contract `.gtd/ID/contract.md`, written by the pm (skill `feature-contract`).
+- **Commits:** start with the task id, `[GTD #12] Add beach palm sprites`, so `git log --grep "GTD #12"` gives the
+  task's history inside the container.
+- **`main`:** merged with `--no-ff` and pushed only after the person approves (skill `gtd-close`).
+
+### Skills
+
+In `.agents/skills/` (Codex) and `.claude/skills/` (a link to the same folder, for Claude Code).
+
+| Skill | Who | When |
+|---|---|---|
+| `gtd-relay` | lead | every board event |
+| `gtd-handoff-brief` | lead | writing a handoff or the notes of a new task |
+| `gtd-new-task` | lead | the person asks for new work |
+| `gtd-status` | lead | the person asks how things are going |
+| `feature-split` | lead | a task needs design and code; a subtask is done |
+| `gtd-close` | lead | the person approved a task in review |
+| `acceptance-check` | pm | refining a request; checking a finished branch |
+| `feature-contract` | pm | a feature with both design and developer |
+| `role-worktree` | design, developer | starting work on a task branch |
+| `design-spec` | design | images, copy, look and feel |
+| `feature-integrate` | developer | merging the design and dev branches |
+| `gtd-turn-end` | pm, design, developer | the end of every turn |
 
 ## Structure
 
