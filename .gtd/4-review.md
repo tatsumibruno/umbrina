@@ -40,7 +40,7 @@ Result: **back to developer**. Two findings block acceptance; the rest passes.
   twice: identical scene object counts per stage, no console errors beyond optional-image 404s.
 - Stage saved in `localStorage` and restored after reload (Neve); story text and fallback icons per design.
 - Gameplay unchanged: no `CFG`/`DIFFICULTY` edits; `src/gestures.js` and `sw.js` untouched; no new `src/` file.
-- Copy pt-BR as specified; README and AGENTS.md list the new stages and folders.
+- Copy pt-BR as specified; README and AGENTS.md list the new stages and folders (PM updated the AGENTS.md Structure lines in its own commit).
 
 ## Not verified
 

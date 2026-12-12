@@ -145,7 +145,7 @@ Use its helpers through Python 3; no helper operates GTD, messages others, merge
 ```
 index.html          page, HUD, screens (menu, calibration, ending) and importmap
 src/main.js         wires everything: menu, camera/keyboard, 1 or 2 players, HUD, debug log, main loop
-src/stages.js       stage palettes and scenery settings (path, beach, forest)
+src/stages.js       stage palettes and scenery settings (path, beach, forest, rain, snow)
 src/game.js         Three.js scene and game rules: sky, ground, scenery, spawning, collisions, difficulty (CFG, DIFFICULTY)
 src/shadow.js       the Umbrina character, built from shapes so it can mirror the camera pose
 src/props.js        canvas textures, image sprites, puddles, bats, lighthouse and the holding-hands light
@@ -158,7 +158,7 @@ src/assets.js       list of optional images in assets/ (anything missing uses th
 src/style.css       styles
 sw.js               service worker (offline / installable PWA); registered at the end of src/main.js
 manifest.webmanifest  PWA manifest (name, icons, colors); icons in assets/icons/
-assets/             optional path images; beach/ and forest/ contain stage-specific images (see Images below)
+assets/             optional path images; beach/, forest/, rain/ and snow/ contain stage-specific images (see Images below)
 tests/              gesture and workflow tests (Node's built-in runner, no dependencies)
 scripts/            local workflow and preview helpers (Python standard library)
 docs/workflow/      operating guide
