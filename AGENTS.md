@@ -45,13 +45,13 @@ change when terminals are reopened; never write them down as permanent.
 ### Flow of a task
 
 1. **Inbox**: the person (or the lead, when asked) creates the task.
-2. **pm**: refines it in the task notes (goal, acceptance criteria, what's out of scope). Hands off to `design` if
+2. **pm**: refines it in its GTD block (goal, acceptance criteria, what's out of scope; the lead records it). Hands off to `design` if
    anything visible changes, otherwise to `developer`.
-3. **design**: decides the look, copy and assets; records them with `gtd note`, then hands off to `developer`.
+3. **design**: decides the look, copy and assets; records them in its GTD block, then hands off to `developer`.
 4. **developer**: implements, runs `node --test`, checks the PWA rules (`CORE` and `CACHE` in `sw.js`), commits locally,
    then hands off to `pm`.
 5. **pm**: checks against the acceptance criteria. If something is missing, hands back with precise instructions;
-   if it's fine, `gtd done` with a summary for the person.
+   if it's fine, ends with `result: done` and a summary for the person.
 6. **Review**: the person looks at it. **Nobody pushes to `main` before the person approves**: a push publishes the
    game to GitHub Pages for real players. After approval, the person (or whoever they name) pushes.
 
@@ -59,18 +59,42 @@ Small tasks may skip steps (a pure bug fix can go straight to `developer`); the 
 
 ### Rules for every agent
 
-- **Your conversation is cleared before every board message.** Start with `gtd context ID`: notes, the whole history
-  and the project's agents. Anything you'll need later goes in the history, not in your head.
-- Record as you go: `gtd note ID "..."` for decisions, files changed, commands run and where you stopped.
-- Finish with one of:
-  - `gtd done ID "short summary of what changed"` when your part is complete;
-  - `gtd handoff ID TERMINAL "what was done, what's left"` to pass the task to the next role (look the terminal up
-    with `gtd agents`, by tab name), then stop;
-  - `gtd ask ID "question"` when only the person can decide, then stop.
+- **Your conversation is cleared before every board message.** Everything you need is in that message and in the
+  repo; anything the next role will need must go in your final GTD block, not in your head.
+- **`pm`, `design` and `developer` run in the devcontainer, where there is no `gtd`.** Don't try to run it (ignore the
+  `gtd ...` lines in the board message). The board message brings the task and what the previous role passed on;
+  read the repo and `git log` for the rest. The lead records your work on the board from your GTD block.
+- **End every turn with a GTD block, as the very last thing you write.** The lead only sees the last lines of your
+  screen, so keep it under 10 lines and write nothing after it:
+
+  ```
+  GTD #ID
+  result: done | handoff <role> | ask
+  summary: what changed (files, commits, tests run), or the question for the person
+  next: what's left for the next role (handoff only)
+  ```
 - Stay in your role. If a task needs another role, hand off instead of doing it.
 - Work only on the task you were given. Don't commit other tasks' uncommitted changes; check `git status` before committing.
 - Everything in this file still applies: static site, no build, relative paths, English code, Brazilian Portuguese on screen,
   privacy of the camera image.
+
+### The lead records for the container agents
+
+The lead runs outside the container and is the only agent with `gtd`. When an agent ends a turn, the board sends the
+lead an event (`[GTD evento]`); `gtd context ID` shows the end of that agent's screen, with its GTD block.
+
+1. Record it: `gtd note ID "<role>: <summary>"`.
+2. Act on `result`:
+   - `handoff <role>`: `gtd agents`, then `gtd handoff ID TERMINAL "<summary> / <next>"`. The next role can't read
+     the history, so put in everything it needs.
+   - `done` from `pm` (criteria checked): `gtd status ID review`. Never `gtd done` from the lead: that closes the task
+     without the person's review. `done` from another role: hand off to `pm` to check it.
+   - `ask`: `gtd ask ID "<question>"`.
+   - No block (the agent stopped midway, or it scrolled off): read more with `hc read TERMINAL --lines 80`. If it's
+     still unclear, `gtd ask` the person instead of guessing.
+3. Finish with `gtd decided ID "..."`, as for every event.
+
+The lead coordinates; it never does a task itself, so never assign a task to the lead's own terminal.
 
 ## Structure
 
