@@ -23,12 +23,12 @@ e não há analytics nem anúncios.
 
 Abra **https://tatsumibruno.github.io/umbrina/** no Chrome ou no Safari, num computador com webcam.
 
-1. No menu, escolha o **ritmo** (Calminho ou Rapidinho) e o **lugar**: **Caminho**, **Praia** ou **Floresta**. Todos chegam ao Farol do Fim do Dia, e o último lugar escolhido fica salvo neste navegador. Marque **Mostrar minha câmera** se quiser ver o que o jogo enxerga.
+1. No menu, escolha o **ritmo** (Calminho ou Rapidinho) e o **lugar**: **Caminho**, **Praia**, **Floresta**, **Chuva** ou **Neve**. Todos chegam ao Farol do Fim do Dia, e o último lugar escolhido fica salvo neste navegador. Marque **Mostrar minha câmera** se quiser ver o que o jogo enxerga.
 2. Clique em **Jogar com a câmera** e permita o acesso.
 3. Fique a uns **2 m** da câmera (criança pequena: ~1,5 m), com a cabeça e os ombros aparecendo.
 4. Uma preparação de 3 passos ensina o jogo a reconhecer seus movimentos: **fique parado** 2 s, **pule 2 vezes** e
    **abaixe** um pouquinho. A corrida começa sozinha.
-5. Pule de verdade nas poças (na Praia, poças do mar; na Floresta, troncos) e agache pros morcegos (gaivotas na Praia, corujas na Floresta)!
+5. Pule de verdade nas poças (na Praia, poças do mar; na Floresta, troncos; na Neve, montinhos de neve) e agache pros morcegos (gaivotas na Praia, corujas na Floresta, passarinhos na Chuva e pipas na Neve)!
 
 Sem webcam? Clique em **Jogar com o teclado**.
 
@@ -83,7 +83,7 @@ O código e o [AGENTS.md](AGENTS.md) estão em inglês.
 ```
 index.html          página, HUD e telas
 src/main.js         liga tudo: menu, câmera/teclado, 1 ou 2 jogadores, HUD, log de debug, loop principal
-src/stages.js       cores e cenário de cada lugar (Caminho, Praia, Floresta)
+src/stages.js       cores e cenário de cada lugar (Caminho, Praia, Floresta, Chuva, Neve)
 src/game.js         cena Three.js e regras do jogo: céu do entardecer à noite, cenário, obstáculos, vaga-lumes
 src/shadow.js       a personagem Umbrina, que imita a pose da câmera
 src/props.js        poças, morcegos, o farol e outros objetos
@@ -108,7 +108,7 @@ tests/              testes da detecção de pulo/agachamento
   agachamento continua ajustando essas medidas, e a referência acompanha a pessoa quando ela chega mais perto ou
   mais longe. Detalhes no começo de `src/gestures.js`.
 - **Imagens:** todo o visual funciona sem imagens, desenhado em código. Arquivos em `assets/` com os nomes certos
-  substituem esse visual. As imagens da Praia ficam em `assets/beach/` e as da Floresta em `assets/forest/`, com os mesmos nomes
+  substituem esse visual. As imagens da Praia ficam em `assets/beach/`, as da Floresta em `assets/forest/`, as da Chuva em `assets/rain/` e as da Neve em `assets/snow/`, com os mesmos nomes
   (`puddle.png` é sempre o obstáculo de pular e `bat.png` o de abaixar). Os nomes, tamanhos e prompts de cada imagem estão na seção Images do
   **[AGENTS.md](AGENTS.md)**, que também traz as regras do projeto para agentes de código.
 

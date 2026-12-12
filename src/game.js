@@ -110,7 +110,7 @@ export class Game {
 
   _buildStageScene() {
     const before = new Set(this.scene.children);
-    this._buildSky(); this._buildGround(); this._buildScenery();
+    this._buildSky(); this._buildGround(); this._buildScenery(); this._buildWeather();
     this.stageObjects = this.scene.children.filter((child) => !before.has(child));
   }
 
@@ -125,7 +125,7 @@ export class Game {
       if (!Object.values(this.assets).some((asset) => asset?.tex === this.tex[key])) this.tex[key]?.dispose();
     }
     this.assets = assets;
-    this.tex = makeTextures(STAGES[this.stage].ground);
+    this.tex = makeTextures(STAGES[this.stage].ground, this.stage);
     if (assets.path) { const t = assets.path.tex; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 50); this.tex.path.dispose(); this.tex.path = t; }
     if (assets.firefly) { this.tex.firefly.dispose(); this.tex.firefly = assets.firefly.tex; this.tex.fireflyImg = true; }
     if (assets.star) { this.tex.star.dispose(); this.tex.star = assets.star.tex; this.tex.starImg = true; }
@@ -174,10 +174,11 @@ export class Game {
     this.t = 0;
     for (const s of this.shadows) Object.assign(s.state, { y: 0, vy: 0, crouch: false, invulnUntil: 0, buffered: -Infinity });
     for (const s of this.shadows) s.resetPose();
+    this._resetWeather();
     this._applySky(0);
   }
 
-  start() { this.reset(); this.running = true; }
+  start() { this.reset(); this.running = true; if (this.weather) this.weather.visible = true; }
 
   get progress() { return Math.min(1, this.distance / this.cfg.goal); }
 
@@ -212,6 +213,7 @@ export class Game {
     this.t += dt;
     const cfg = this.cfg;
     const n = this.shadows.length;
+    if (this.running) this._updateWeather(dt);
 
     // sideways position of the shadows (together = close, holding hands)
     const spread = n === 1 ? 0 : this.together ? 0.62 : 1.15;
@@ -250,7 +252,7 @@ export class Game {
         this.nextFlyIn = 40 + Math.random() * 30;
       }
       if (!this.lighthouse && remaining < 110) {
-        this.lighthouse = makeLighthouse(this.tex, this.assets.lighthouse, STAGES[this.stage].lighthouse);
+        this.lighthouse = makeLighthouse(this.tex, this.assets.lighthouse, STAGES[this.stage].lighthouse, this.stage);
         this.scene.add(this.lighthouse);
       }
       if (this.lighthouse) this.lighthouse.position.set(-3.6, 0, -remaining - 12); // beside the end of the path
@@ -409,7 +411,7 @@ export class Game {
     this.scene.fog.color.copy(c.bottom);
     if (!this.assets.sun) this.sun.material.color.copy(c.sun);
     this.sunGlow.material.color.copy(c.sun);
-    const sy = this.stage === 'forest' ? lerp(42, 33, smooth(0, 1, p)) : lerp(this.stage === 'beach' ? 10 : 26, -6, smooth(0, 1, p));
+    const sy = (this.stage === 'forest' || this.stage === 'snow') ? lerp(42, 33, smooth(0, 1, p)) : lerp(this.stage === 'beach' ? 10 : 26, -6, smooth(0, 1, p));
     this.sun.position.y = sy; this.sunGlow.position.y = sy;
     this.hemi.intensity = 0.35 + c.light * 0.9;
     this.hemi.color.copy(c.top).lerp(new THREE.Color(0xffffff), 0.5);
@@ -452,13 +454,19 @@ export class Game {
     this.scene.add(new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), this.skyMat));
 
     this.sun = A.sun
-      ? new THREE.Mesh(new THREE.PlaneGeometry(this.stage === 'forest' ? 10 : 20, (this.stage === 'forest' ? 10 : 20) / A.sun.aspect), new THREE.MeshBasicMaterial({ map: A.sun.tex, transparent: true, fog: false, depthWrite: false }))
-      : new THREE.Mesh(new THREE.CircleGeometry(this.stage === 'forest' ? 5 : 9, 32), new THREE.MeshBasicMaterial({ fog: false }));
+      ? new THREE.Mesh(new THREE.PlaneGeometry((this.stage === 'forest' || this.stage === 'snow' || this.stage === 'rain') ? 10 : 20, ((this.stage === 'forest' || this.stage === 'snow' || this.stage === 'rain') ? 10 : 20) / A.sun.aspect), new THREE.MeshBasicMaterial({ map: A.sun.tex, transparent: true, fog: false, depthWrite: false }))
+      : new THREE.Mesh(new THREE.CircleGeometry((this.stage === 'forest' || this.stage === 'snow' || this.stage === 'rain') ? 5 : 9, 32), new THREE.MeshBasicMaterial({ fog: false }));
     this.sun.position.set(-30, 20, -250);
     this.sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.tex.glow, fog: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-    this.sunGlow.scale.setScalar(this.stage === 'forest' ? 28 : 70);
+    this.sunGlow.scale.setScalar((this.stage === 'forest' || this.stage === 'snow' || this.stage === 'rain') ? 28 : 70);
     this.sunGlow.position.set(-30, 20, -252);
     this.scene.add(this.sun, this.sunGlow);
+    if (this.stage === 'rain' && !A.skyDay && !A.skyNight) {
+      for (let i=0; i<7; i++) {
+        const cloud = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({color:0x748394, transparent:true, opacity:.35, fog:false}));
+        cloud.scale.set(24 + i%3*8, 4 + i%2*2, 1); cloud.position.set(-80+i*27, 42+i%2*8, -200); this.scene.add(cloud);
+      }
+    }
 
     const pts = [];
     for (let i = 0; i < 500; i++) {
@@ -499,6 +507,48 @@ export class Game {
     }
   }
 
+  _buildWeather() {
+    this.weather = null;
+    if (this.stage !== 'rain' && this.stage !== 'snow') return;
+    const rain = this.stage === 'rain', count = rain ? 64 : 48;
+    const positions = new Float32Array(count * (rain ? 6 : 3));
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const material = rain
+      ? new THREE.LineBasicMaterial({color:0xc1d9ec, transparent:true, opacity:.23, depthWrite:false})
+      : new THREE.PointsMaterial({color:0xe7f1ff, size:.065, transparent:true, opacity:.4, depthWrite:false});
+    this.weather = rain ? new THREE.LineSegments(geometry, material) : new THREE.Points(geometry, material);
+    this.weather.userData.particles = Array.from({length:count}, () => ({
+      x: (Math.random() - .5) * 28, y: Math.random() * 12, z: -5 - Math.random() * 40,
+      speed: rain ? 8 + Math.random() * 3 : .7 + Math.random() * .6,
+      length: .18 + Math.random() * .16, phase: Math.random() * Math.PI * 2,
+    }));
+    this.weather.frustumCulled = false; this.weather.visible = false;
+    this.scene.add(this.weather);
+    this._updateWeather(0);
+  }
+
+  _resetWeather() {
+    if (!this.weather) return;
+    this.weather.visible = false;
+    for (const p of this.weather.userData.particles) p.y = Math.random() * 12;
+    this._updateWeather(0);
+  }
+
+  _updateWeather(dt) {
+    if (!this.weather) return;
+    const rain = this.stage === 'rain', position = this.weather.geometry.attributes.position;
+    this.weather.userData.particles.forEach((p, i) => {
+      p.y -= p.speed * dt;
+      if (rain) { p.x += 1.2 * dt; if (p.x > 14) p.x -= 28; }
+      if (p.y < 0) p.y += 12;
+      const x = p.x + (rain ? 0 : Math.sin((this.t || 0) + p.phase) * .2);
+      if (rain) { position.setXYZ(i * 2, x, p.y, p.z); position.setXYZ(i * 2 + 1, x - .025, p.y + p.length, p.z); }
+      else position.setXYZ(i, x, p.y, p.z);
+    });
+    position.needsUpdate = true;
+  }
+
   _buildScenery() {
     this.scenery = [];
     this.lamps = [];
@@ -530,6 +580,17 @@ export class Game {
         // image tree (always facing the camera, paper cut-out style)
         g.add(imageSprite(treeImgs[i % treeImgs.length], 4.5 + Math.random() * 2));
         g.position.set(side * (4 + Math.random() * 9), 0, -i * 3 + 10);
+      } else if (kind === 3 && (this.stage === 'rain' || this.stage === 'snow')) {
+        for (let k = 0; k < 5; k++) {
+          const x = (k - 2) * .3;
+          if (this.stage === 'rain') {
+            const reed = new THREE.Mesh(new THREE.ConeGeometry(.08,.65,6), new THREE.MeshLambertMaterial({color:k%2 ? 0x548577 : 0x80aa96})); reed.position.set(x,.32,0); reed.rotation.z=(k-2)*.15; g.add(reed);
+          } else {
+            const shrub = new THREE.Mesh(new THREE.SphereGeometry(.22,10,8), new THREE.MeshLambertMaterial({color:0xaa506f})); shrub.position.set(x,.17,0); g.add(shrub);
+            const cap = new THREE.Mesh(new THREE.SphereGeometry(.17,10,8), new THREE.MeshLambertMaterial({color:0xe8f4ff})); cap.scale.y=.4; cap.position.set(x,.33,0); g.add(cap);
+          }
+        }
+        g.position.set(side * 3.5, 0, -i * 3 + 10);
       } else if (kind === 3 && this.stage !== 'path') {
         const forest = this.stage === 'forest';
         for (let k = 0; k < 5; k++) {
@@ -551,6 +612,16 @@ export class Game {
           g.add(f);
         }
         g.position.set(side * (3 + Math.random() * 2), 0, -i * 3 + 10);
+      } else if (this.stage === 'rain' || this.stage === 'snow') {
+        const tree = new THREE.Group(), rain = this.stage === 'rain';
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.14,.23,3.4,8), new THREE.MeshLambertMaterial({color:rain ? 0x795c50 : 0xe3e9f2})); trunk.position.y=1.7; trunk.rotation.z=(i%2 ? .08 : -.08); tree.add(trunk);
+        if (rain) {
+          for (let k=0;k<5;k++) { const crown=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshLambertMaterial({color:k%2 ? 0x34675e : 0x548577})); crown.scale.set(.75,1.1,.65); crown.position.set((k-2)*.5,3.4-Math.abs(k-2)*.25,0); tree.add(crown); }
+        } else {
+          for (let k=0;k<4;k++) { const mark=new THREE.Mesh(new THREE.BoxGeometry(.2,.07,.03),new THREE.MeshBasicMaterial({color:0x65677f})); mark.position.set(k%2 ? .08 : -.08,.6+k*.65,.2); tree.add(mark); }
+          for (let k=0;k<3;k++) { const cap=new THREE.Mesh(new THREE.SphereGeometry(.6,12,8),new THREE.MeshLambertMaterial({color:0xe8f4ff})); cap.scale.set(1,.38,.6); cap.position.set(k%2 ? -.5 : .5,2+k*.55,0); tree.add(cap); }
+        }
+        tree.scale.setScalar(1.1 + Math.random()*.5); g.add(tree); g.position.set(side*(4+Math.random()*9),0,-i*3+10);
       } else if (this.stage !== 'path') {
         const forest = this.stage === 'forest';
         const tree = new THREE.Group();
