@@ -10,7 +10,10 @@ recorded publication authorization. Approval persists across turns; do not ask a
 when already granted for this candidate. Approval of the result alone does not imply
 an unrequested publication. Record missing authorization and keep the task in review.
 
-Before any merge, verify clean main, correct personal remote/account and local main
+Before any merge, verify the recorded PR is open, targets main, and its head is the
+approved full SHA. If the head differs, stop and return the candidate for PM acceptance
+and renewed person review and authorization; update the same PR after acceptance.
+Verify clean main, correct personal remote/account and local main
 matching origin/main after fetch. Inspect the complete candidate diff. If main has
 advanced with other work, return integration to developer and review the resulting
 candidate before publishing; do not silently add unreviewed changes.
@@ -22,7 +25,7 @@ Run the authorized local `--no-ff` merge, then:
 python3 scripts/workflow.py release-check APPROVED_FULL_SHA
 ```
 
-Both must succeed before `git push origin main`. The helper checks version identity,
+Both must succeed before `git push origin main`; GitHub then marks the PR merged. The helper checks version identity,
 not the person's authorization. Never push after a failed check. Preserve a failed
 merge/test state and report it; do not reset it away.
 

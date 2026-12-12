@@ -12,7 +12,7 @@ The PM reviews the code before checking the criteria. The person reviews
 the accepted candidate and authorizes publication. The lead publishes only that version.
 
 Stages: refinement → design if needed → implementation → PM review and
-acceptance → person review → authorized publication → deployment verified → done.
+acceptance → lead opens or updates PR → person review → authorized publication → deployment verified → done.
 A failed gate returns to its owner with evidence. A task can be blocked at any stage.
 The existing board status can stay doing while notes record the internal stage;
 review means waiting for the person. Do not invent unsupported board statuses.
@@ -72,6 +72,13 @@ The printed block is the final message. It does not post to the board. Repeating
 identical handoff before the recipient claims ownership returns the identical block.
 A manual blocker block can report dirty work but does not release local ownership.
 
+After PM acceptance of a whole task, the lead pushes its task branch, opens or reuses
+its PR to main, verifies the open PR head is the accepted SHA, and records its URL and
+SHA before setting the board to review. The person has authorized branch pushes and
+PR creation at this gate without asking each time. Container agents never push. If the
+PR cannot be opened or verified, report the blocker and do not present it as ready.
+After a revised candidate receives new PM acceptance, update the same PR.
+
 ## Identified previews
 
 ```bash
@@ -130,7 +137,9 @@ On dirty state, failed merge or missing evidence, preserve work and return a pre
 blocker. Never automatically reset, force a checkout or delete a worktree.
 
 Publish only with recorded approval of a full candidate SHA and authorization to
-publish. After the approved local merge, run the full check on main in the container
+publish. Verify the open PR targets main and its head matches that SHA; if it differs,
+return for acceptance and renewed person review and authorization. After the approved
+local `--no-ff` merge, run the full check on main in the container
 (the host has an older Node), then the release check on the host:
 
 ```bash
@@ -142,7 +151,8 @@ This read-only check requires main to be that commit or its two-parent merge wit
 identical tree, and requires a matching full verification receipt. It never checks
 human authorization or pushes. A candidate containing newer changes needs renewed
 review. If main advanced, integrate and review before release. On a failed push,
-resume from the actual local/remote state. Keep the task pending until deployment
+resume from the actual local/remote state. Pushing the merge to main publishes the
+game and GitHub marks the PR merged. Keep the task pending until deployment
 is confirmed; cleanup is separate from deployment success.
 
 ## Rehearsal and CI

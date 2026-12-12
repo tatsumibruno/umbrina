@@ -9,7 +9,7 @@ Read `gtd list --project Umbrina --json` and `gtd agents`. Inspect context for b
 review and publishing tasks. Report in Portuguese, with decisions needed first.
 
 For each relevant task include ID, outcome, current responsible role, completed step,
-next step and blocker. Review entries include branch/SHA and how to try the result: on the host,
+next step and blocker. Person-review entries include the PR link, branch/SHA and how to try the result: on the host,
 `python3 -m http.server 8080 -d ~/umbrina/.worktrees/ID` (previews in the container
 are not reachable from outside).
 Distinguish implementation ready, PM review/acceptance, person review and
