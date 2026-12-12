@@ -48,3 +48,44 @@ Result: **back to developer**. Two findings block acceptance; the rest passes.
   compare stages. The particle pools are small (64/48), but a real desktop Chrome check is still needed.
 - Offline play of Chuva/Neve on this candidate (the developer recorded an offline start earlier).
 - Camera mode with a real person; tablets.
+
+---
+
+# GTD #4 · PM re-review of 55d3f8745d720374fab7f311f2967c9bda9bc4bb
+
+Diff since d294525: `src/game.js` only (+11 / −3), both in the Neve code paths.
+
+## Technical review
+
+- Snow `PointsMaterial` now uses the shared `this.tex.glow` canvas texture, `size: 7` with
+  `sizeAttenuation: false`, opacity .48; color `#E7F1FF`, 48 flakes, fall speed and drift unchanged.
+  `glow` is rebuilt per stage by `makeTextures` and not owned by the material, so the stage switch
+  (`disposeObject` disposes geometries and materials, not maps) stays leak free, same as `sunGlow`.
+- Birches: trunk and branches share an emissive ivory Lambert material; three short branches with
+  rounded snow clumps (`SphereGeometry(.42)`, scale 1.25/.7/.8) on them; snow-only trunks are now upright.
+  Rain trees untouched. Materials shared within a tree; `disposeObject` deduplicates them.
+- No change to `CFG`, `DIFFICULTY`, gestures, `sw.js`, CORE or CDN. Lane rule unaffected (spawn code unchanged).
+
+## Findings rechecked
+
+1. Snowfall visible: **fixed**. Soft round 7 px dots read against the dusk sky and, more faintly but
+   visibly, against the night snow; smaller and cooler than fireflies.
+2. Birches: **fixed**. Ivory trunks with plum-gray marks, short branches carrying rounded snow clumps,
+   still white at dusk and night.
+
+## Evidence
+
+- `workflow.py check` verified on 55d3f87 (syntax, CORE, CDN, node --test).
+- Developer screenshots /tmp/umbrina-4-snow-010.png, /tmp/umbrina-4-snow-097.png;
+  PM real-time Neve fast keyboard run: reached the ending in 280 s (101 fireflies, 1 of 3 stars), snow and birches visible at mid-run dusk and at the night ending; console only optional `assets/snow/` image 404s plus a headless service-worker registration warning (InvalidStateError, document state in automation).
+
+## Result
+
+**Accepted** on 55d3f8745d720374fab7f311f2967c9bda9bc4bb. All criteria in `.gtd/4-brief.md` now pass.
+
+## Still needs a real person
+
+- Frame rate on a real desktop Chrome and on tablets (headless software rendering can't measure it).
+- Offline play of Chuva/Neve on this candidate.
+- Camera mode with a real person jumping and crouching in Chuva and Neve.
+- How the snowflakes look to a child on a real screen (they're intentionally gentle and fainter against the snowy ground).
