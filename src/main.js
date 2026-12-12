@@ -24,6 +24,8 @@ const sound = new Sound();
 const copy = {
   path: { intro:'A noite está chegando, e sombra não vive no escuro!', action:'antes do sol se pôr: pule as <b>poças</b>{puddle}, abaixe dos <b>morcegos</b>{bat}', how:'<b>Pule</b> de verdade pras poças e <b>agache</b> pros morcegos.', hints:['PULA!','ABAIXA!'] },
   beach: { intro:'O céu da praia ficou cor-de-rosa!', action:': pule as <b>poças do mar</b>{puddle}, passe por baixo das <b>gaivotas</b>{bat}', how:'<b>Pule</b> por cima das poças do mar e <b>agache</b> pra passar por baixo das gaivotas.', hints:['PULE A POÇA!','GAIVOTAS! ABAIXA!'] },
+  rain: { intro:'A chuva fez poças pelo caminho!', action:': pule as <b>poças</b>{puddle}, passe por baixo dos <b>passarinhos</b>{bat}', how:'<b>Pule</b> por cima das poças e <b>agache</b> pra passar por baixo dos passarinhos.', hints:['PULE A POÇA!','PASSARINHO! ABAIXA!'] },
+  snow: { intro:'A neve cobriu o caminho!', action:': pule os <b>montinhos de neve</b>{puddle}, passe por baixo das <b>pipas</b>{bat}', how:'<b>Pule</b> por cima dos montinhos de neve e <b>agache</b> pra passar por baixo das pipas.', hints:['PULE O MONTINHO!','PIPA! ABAIXA!'] },
   forest: { intro:'A lua já apareceu entre as árvores!', action:': pule os <b>troncos</b>{puddle}, passe por baixo das <b>corujas</b>{bat}', how:'<b>Pule</b> por cima dos troncos e <b>agache</b> pra passar por baixo das corujas.', hints:['PULE O TRONCO!','CORUJAS! ABAIXA!'] },
 };
 let stage = Object.hasOwn(STAGES, localStorage.getItem('stage')) ? localStorage.getItem('stage') : 'path';
@@ -33,7 +35,8 @@ async function setStage(id) {
   const selected = stage, request = ++stageRequest;
   localStorage.setItem('stage', stage); setChoice('stage', 'stage', stage);
   const c = copy[stage];
-  const icon = (name, art) => art[name] ? `<span class="art illustrated" style="background-image:url('${art[name].url}')" aria-hidden="true"></span>` : '';
+  const fallback = { rain: { puddle:'💧', bat:'🐦', firefly:'✨' }, snow: { puddle:'❄️', bat:'🪁', firefly:'✨' } };
+  const icon = (name, art) => art[name] ? `<span class="art illustrated" style="background-image:url('${art[name].url}')" aria-hidden="true"></span>` : (fallback[selected]?.[name] ? `<span aria-hidden="true"> ${fallback[selected][name]}</span>` : '');
   const renderStory = (art) => { $('menu').querySelector('.story').innerHTML = `${c.intro}<br>Corra com a sua sombra até o <b>Farol do Fim do Dia</b>${stage === 'path' ? ' ' : ''}${c.action.replace('{puddle}', icon('puddle', art)).replace('{bat}', icon('bat', art))} e junte <b>vaga-lumes</b>${icon('firefly', art)}.`; };
   renderStory({}); syncStartButton();
   $('btnStart').disabled = $('btnKeys').disabled = true;

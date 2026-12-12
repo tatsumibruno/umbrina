@@ -18,7 +18,7 @@ function canvasTex(size, draw) {
   return t;
 }
 
-export function makeTextures(colors = ['#e8c79a', '#dcb886', '#f3d9b1']) {
+export function makeTextures(colors = ['#e8c79a', '#dcb886', '#f3d9b1'], stage = 'path') {
   const glow = canvasTex(128, (g, s) => {
     const r = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
     r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.25, 'rgba(255,255,255,0.6)'); r.addColorStop(1, 'rgba(255,255,255,0)');
@@ -43,6 +43,13 @@ export function makeTextures(colors = ['#e8c79a', '#dcb886', '#f3d9b1']) {
   });
   const path = canvasTex(64, (g) => {
     g.fillStyle = colors[0]; g.fillRect(0, 0, 64, 64);
+    if (stage === 'rain') {
+      g.strokeStyle = colors[1]; g.lineWidth = 2;
+      for (let y = 0; y <= 64; y += 16) { g.beginPath(); g.moveTo(0,y); g.lineTo(64,y); g.stroke(); for (let x = (y % 32 ? 8 : 0); x < 64; x += 16) { g.beginPath(); g.moveTo(x,y); g.lineTo(x,y+16); g.stroke(); } }
+      g.strokeStyle = colors[2]; g.lineWidth = 1; for (let i=0;i<12;i++) { const x=(i*19)%64, y=(i*23)%64; g.beginPath(); g.moveTo(x,y); g.lineTo(x+4,y); g.stroke(); }
+      return;
+    }
+    if (stage === 'snow') { g.fillStyle = colors[1]; g.fillRect(14,0,3,64); g.fillRect(47,0,3,64); return; }
     g.fillStyle = colors[1]; g.fillRect(0, 0, 64, 32);
     g.fillStyle = colors[2];
     for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(Math.random() * 64, Math.random() * 64, 2, 0, 7); g.fill(); }
@@ -62,6 +69,21 @@ export function imageSprite(a, height) {
 
 // ---------- obstacles ----------
 export function makePuddle(tex, img, stage = 'path') {
+  if (!img && (stage === 'rain' || stage === 'snow')) {
+    const g = new THREE.Group();
+    const oval = (color, x, z, y) => {
+      const mesh = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
+      mesh.rotation.x = -Math.PI / 2; mesh.scale.set(x, z, 1); mesh.position.y = y; g.add(mesh);
+    };
+    oval(stage === 'rain' ? 0x224f62 : 0x546b9a, 1.9, .85, .02);
+    oval(stage === 'rain' ? 0x318a9c : 0xe8f4ff, 1.78, .73, .03);
+    if (stage === 'snow') oval(0xb9b8d9, .8, .14, .04);
+    if (stage === 'rain') for (const x of [-.6, .6]) {
+      const arc = new THREE.Mesh(new THREE.RingGeometry(.38, .42, 32, 1, .2, 2.4), new THREE.MeshBasicMaterial({color:0xc9f3f1, side:THREE.DoubleSide}));
+      arc.rotation.x = -Math.PI / 2; arc.scale.set(1, .5, 1); arc.position.set(x,.04,0); g.add(arc);
+    }
+    g.userData.anim = () => {}; return g;
+  }
   if (!img && stage === 'forest') {
     const g = new THREE.Group();
     const bark = new THREE.MeshLambertMaterial({ color: 0x745259 });
@@ -138,8 +160,18 @@ export function makeBats(img, stage = 'path') {
     });
     return g;
   }
-  const bodyMat = new THREE.MeshLambertMaterial({ color: stage === 'beach' ? 0xfff3df : stage === 'forest' ? 0xa589a4 : 0x6a4c93 });
-  const wingMat = new THREE.MeshLambertMaterial({ color: stage === 'beach' ? 0xdfddeb : stage === 'forest' ? 0x786b91 : 0x4e3870, side: THREE.DoubleSide });
+  if (stage === 'snow') {
+    for (const x of [-1.3, 0, 1.3]) {
+      const shape = new THREE.Shape(); shape.moveTo(0,.5); shape.lineTo(.42,0); shape.lineTo(0,-.5); shape.lineTo(-.42,0); shape.closePath();
+      const kite = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({color:0xe77782, side:THREE.DoubleSide}));
+      kite.position.set(x,1.5,0); g.add(kite);
+      const bar = new THREE.Mesh(new THREE.PlaneGeometry(.045,.85), new THREE.MeshBasicMaterial({color:0xfff1d6, side:THREE.DoubleSide})); kite.add(bar);
+      const tail = new THREE.Mesh(new THREE.PlaneGeometry(.07,.32), new THREE.MeshBasicMaterial({color:0xfff1d6, side:THREE.DoubleSide})); tail.position.set(.1,-.61,0); tail.rotation.z=.4; kite.add(tail);
+    }
+    g.userData.anim = (t) => g.children.forEach((kite,i) => { kite.position.y = 1.5 + Math.sin(t * 2 + i) * .08; }); return g;
+  }
+  const bodyMat = new THREE.MeshLambertMaterial({ color: stage === 'rain' ? 0xfae7cf : stage === 'beach' ? 0xfff3df : stage === 'forest' ? 0xa589a4 : 0x6a4c93 });
+  const wingMat = new THREE.MeshLambertMaterial({ color: stage === 'rain' ? 0x476d9a : stage === 'beach' ? 0xdfddeb : stage === 'forest' ? 0x786b91 : 0x4e3870, side: THREE.DoubleSide });
   const white = new THREE.MeshBasicMaterial({ color: stage === 'forest' ? 0xfff0d8 : 0xffffff });
   const dark = new THREE.MeshBasicMaterial({ color: stage === 'forest' ? 0x372b49 : stage === 'beach' ? 0x332d48 : 0x1a1030 });
   const pink = new THREE.MeshBasicMaterial({ color: 0xff9fc0 });
@@ -148,7 +180,7 @@ export function makeBats(img, stage = 'path') {
   if (stage === 'path') {
     wingShape.lineTo(0.9, 0.35); wingShape.lineTo(0.75, 0.05); wingShape.lineTo(0.55, 0.12);
     wingShape.lineTo(0.4, -0.05); wingShape.lineTo(0.2, 0.05); wingShape.lineTo(0, -0.15);
-  } else if (stage === 'beach') {
+  } else if (stage === 'beach' || stage === 'rain') {
     wingShape.quadraticCurveTo(.5,.28,.92,.32); wingShape.quadraticCurveTo(1,.26,.85,.17); wingShape.quadraticCurveTo(.45,-.08,0,-.14);
   } else {
     wingShape.quadraticCurveTo(.5,.22,.8,.16); wingShape.quadraticCurveTo(.9,.05,.8,-.02); wingShape.quadraticCurveTo(.7,-.16,.6,-.09); wingShape.quadraticCurveTo(.5,-.23,.4,-.13); wingShape.quadraticCurveTo(.2,-.2,0,-.14);
@@ -188,6 +220,10 @@ export function makeBats(img, stage = 'path') {
         const belly = new THREE.Mesh(new THREE.SphereGeometry(.22, 12, 10), new THREE.MeshLambertMaterial({color: 0xdfc4be})); belly.scale.set(1, 1.15, .25); belly.position.set(0,-.12,.27); b.add(belly);
       }
     }
+    if (stage === 'rain') {
+      const tail = new THREE.Shape(); tail.moveTo(0,0); tail.lineTo(-.24,-.4); tail.lineTo(0,-.3); tail.lineTo(.24,-.4); tail.closePath();
+      const feathers = new THREE.Mesh(new THREE.ShapeGeometry(tail), wingMat); feathers.position.set(0,-.2,-.02); b.add(feathers);
+    }
     b.add(body);
     b.position.set(x, 1.5, 0);
     g.add(b);
@@ -202,7 +238,7 @@ export function makeBats(img, stage = 'path') {
   return g;
 }
 
-export function makeLighthouse(tex, img, colors = [0xfdf6ec, 0xe76f6f]) {
+export function makeLighthouse(tex, img, colors = [0xfdf6ec, 0xe76f6f], stage = 'path') {
   const g = new THREE.Group();
   if (img) {
     const H = 11;
@@ -236,6 +272,7 @@ export function makeLighthouse(tex, img, colors = [0xfdf6ec, 0xe76f6f]) {
   const beamPivot = new THREE.Group();
   beamPivot.position.y = 8.6;
   beamPivot.add(beam);
+  if (stage === 'snow') { const cap = new THREE.Mesh(new THREE.ConeGeometry(.91, .4, 16), new THREE.MeshLambertMaterial({color:0xe8f4ff})); cap.position.y = 9.88; g.add(cap); }
   g.add(lantern, roof, glow, beamPivot);
   g.userData.anim = (t) => { beamPivot.rotation.y = t * 1.2; glow.material.opacity = 0.8 + Math.sin(t * 3) * 0.2; };
   return g;
