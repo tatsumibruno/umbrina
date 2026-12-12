@@ -519,10 +519,14 @@ export class Game {
       : new THREE.PointsMaterial({color:0xe7f1ff, size:.065, transparent:true, opacity:.4, depthWrite:false});
     this.weather = rain ? new THREE.LineSegments(geometry, material) : new THREE.Points(geometry, material);
     this.weather.userData.particles = Array.from({length:count}, () => ({
-      x: (Math.random() - .5) * 28, y: Math.random() * 12, z: -5 - Math.random() * 40,
+      x: 0, y: Math.random() * 10, z: -4 - Math.random() * 25,
       speed: rain ? 8 + Math.random() * 3 : .7 + Math.random() * .6,
       length: .18 + Math.random() * .16, phase: Math.random() * Math.PI * 2,
     }));
+    for (const p of this.weather.userData.particles) {
+      p.x = (Math.random() - .5) * 18;
+      if (p.z > -8 && Math.abs(p.x) < 2.6) p.x = (p.x < 0 ? -1 : 1) * (2.6 + Math.random() * 6.4);
+    }
     this.weather.frustumCulled = false; this.weather.visible = false;
     this.scene.add(this.weather);
     this._updateWeather(0);
@@ -531,7 +535,7 @@ export class Game {
   _resetWeather() {
     if (!this.weather) return;
     this.weather.visible = false;
-    for (const p of this.weather.userData.particles) p.y = Math.random() * 12;
+    for (const p of this.weather.userData.particles) p.y = Math.random() * 10;
     this._updateWeather(0);
   }
 
@@ -540,8 +544,9 @@ export class Game {
     const rain = this.stage === 'rain', position = this.weather.geometry.attributes.position;
     this.weather.userData.particles.forEach((p, i) => {
       p.y -= p.speed * dt;
-      if (rain) { p.x += 1.2 * dt; if (p.x > 14) p.x -= 28; }
-      if (p.y < 0) p.y += 12;
+      if (rain) { p.x += 1.2 * dt; if (p.x > 9) p.x -= 18; }
+      if (p.y < 0) p.y += 10;
+      if (p.z > -8 && Math.abs(p.x) < 2.8) p.x = 2.8;
       const x = p.x + (rain ? 0 : Math.sin((this.t || 0) + p.phase) * .2);
       if (rain) { position.setXYZ(i * 2, x, p.y, p.z); position.setXYZ(i * 2 + 1, x - .025, p.y + p.length, p.z); }
       else position.setXYZ(i, x, p.y, p.z);
