@@ -27,5 +27,5 @@ For finished work:
 Do not fix implementation during acceptance. Failure → `handoff developer` with
 specific criteria and evidence; technical re-review follows fixes. All pass →
 `handoff --from pm --to review` with the accepted full SHA and where to find evidence.
-Keep the worktree for revisions. This marks readiness for the person's review,
-not publication. Finish with `gtd-turn-end`.
+Keep the worktree for revisions. This reports PM acceptance to the lead; the lead
+opens or updates the PR before setting the task to person review. Finish with `gtd-turn-end`.

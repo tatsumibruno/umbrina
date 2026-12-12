@@ -52,7 +52,11 @@ change when terminals are reopened; never write them down as permanent.
    runs `python3 scripts/workflow.py check` and hands off to `pm`.
 5. **pm**: reviews the code and checks against the acceptance criteria. If something is missing, hands back with precise instructions;
    if it's fine, ends with `result: done` and a summary for the person.
-6. **Review**: the person looks at it. **Nobody pushes to `main` before the person approves**: a push publishes the
+6. **Review**: after PM acceptance, the lead pushes the task branch, opens or updates its PR to `main`,
+   records the PR URL and accepted SHA, and sets review. The person has authorized this branch push and PR
+   creation without asking each time; container agents never push. If the PR cannot be opened, report the
+   blocker instead of presenting the task as ready. The person reviews the PR.
+   **Nobody pushes to `main` before the person approves**: a push publishes the
    game to GitHub Pages for real players. After approval and authorization to publish, the lead merges and pushes (skill `gtd-close`).
 
 Small tasks may skip steps (a pure bug fix can go straight to `developer`); the lead decides that from the task.
@@ -107,15 +111,17 @@ Use its helpers through Python 3; no helper operates GTD, messages others, merge
 - Use `scripts/preview.py start|status|stop`: dedicated port and verified root per
   worktree. Stop your preview at handoff. Never assume port 8000 serves your branch.
   Previews are reachable only inside the container.
-- Implementation → PM code review and acceptance → person review →
-  authorized publication. Each gate records the full candidate SHA and evidence.
+- Implementation → PM code review and acceptance → lead pushes the task branch and opens or updates
+  its PR → person review → authorized publication. Record the PR URL, full candidate SHA and evidence.
 - `handoff lead` returns to coordination, never self-assignment. Repeated board events
   reconcile history and actual state before creating tasks or sending another handoff.
 - An interruption preserves changes/ownership; a failed check blocks progress.
   Agents report dirty paths, merge state and exact next action instead of guessing.
 - Keep worktrees for revision. Remove only clean, released worktrees after publication,
   from the same environment that created them. Never prune container paths on the host.
-- Main merges use `--no-ff` only after the person's approval. Publication needs recorded
+- Verify the PR head matches the approved SHA before publication; a revised candidate needs new PM
+  acceptance and updates the same PR. Main merges use `--no-ff` only after the person's approval.
+  Pushing the merge to main publishes the game and GitHub marks the PR merged. Publication needs recorded
   authorization for that candidate; do not ask twice for authorization already given.
   `release-check` verifies main matches the approved version, but does not grant permission.
   Close tasks only after the deployment is confirmed.

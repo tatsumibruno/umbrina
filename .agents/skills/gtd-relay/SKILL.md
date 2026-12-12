@@ -30,7 +30,14 @@ These are recovery rules, not an atomic board transaction; one lead processes ev
   `gtd agents`; send a complete `gtd-handoff-brief`. Do not reuse stored terminal IDs.
 - Implementation ready: route to PM (`technical-review`, then `acceptance-check`).
 - Parallel part ready: mark the child review and use `feature-split`; it is not parent acceptance.
-- `done` from PM after criterion-by-criterion validation: set the whole task to review.
+- `done` from PM after criterion-by-criterion validation of the whole task: verify the
+  accepted branch and full SHA, then push that task branch and open a PR to `main`.
+  The person has authorized this branch push and PR creation without asking again;
+  container agents never push. Find and reuse the existing PR on retries or after a
+  revised candidate receives new PM acceptance; update its branch to the accepted SHA.
+  Verify the PR is open, targets `main`, and its head is the accepted full SHA. Record
+  its URL and SHA in the task before setting review. If pushing, opening, updating or
+  verifying the PR fails, record the blocker and do not present the task as ready.
 - `done` from another role on a whole task: route to PM, not the person.
 - `ask`: record the precise question with `gtd ask`. Dirty work retains its current
   owner until recovery; a manual block does not release the helper's ownership.
