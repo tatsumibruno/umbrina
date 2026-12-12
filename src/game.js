@@ -561,6 +561,7 @@ export class Game {
     const leaves = [0x5fbf6a, 0x4caf5e, 0x7bd18a, 0x9ad07a].map((c) => new THREE.MeshLambertMaterial({ color: c }));
     const flowerMats = [0xff8fb1, 0xffd166, 0xffffff, 0xb39dff].map((c) => new THREE.MeshLambertMaterial({ color: c }));
     const treeImgs = [this.assets.tree1, this.assets.tree2, this.assets.tree3].filter(Boolean);
+    let treeIndex = 0;
     for (let i = 0; i < 44; i++) {
       const side = this.stage !== 'path' && i % 3 === 0 ? (Math.floor(i / 6) % 2 ? 1 : -1) : (i % 2 ? 1 : -1);
       const g = new THREE.Group();
@@ -583,8 +584,10 @@ export class Game {
         g.position.set(side * (3 + Math.random() * 2), 0, -i * 3 + 10);
       } else if (kind !== 3 && treeImgs.length) {
         // image tree (always facing the camera, paper cut-out style)
-        g.add(imageSprite(treeImgs[i % treeImgs.length], 4.5 + Math.random() * 2));
-        g.position.set(side * (4 + Math.random() * 9), 0, -i * 3 + 10);
+        const variant = this.stage === 'path' ? i : treeIndex++;
+        g.add(imageSprite(treeImgs[variant % treeImgs.length], 4.5 + Math.random() * 2));
+        const offset = this.stage === 'beach' && side < 0 ? 4.6 + Math.random() : 4 + Math.random() * 9;
+        g.position.set(side * offset, 0, -i * 3 + 10);
       } else if (kind === 3 && (this.stage === 'rain' || this.stage === 'snow')) {
         for (let k = 0; k < 5; k++) {
           const x = (k - 2) * .3;
