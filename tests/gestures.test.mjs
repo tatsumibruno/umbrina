@@ -101,3 +101,29 @@ test('losing the person does not trigger anything', () => {
   assert.ok(d.lost);
   assert.ok(!outs.some((o) => o.jump));
 });
+
+test('a normal crouch is held while the child stays down', () => {
+  const { d, clock } = calibrate();
+  const down = feed(d, clock, 2000, shifted(0.06));
+  assert.ok(down.at(-1).crouch, 'a 2 s crouch should still count');
+});
+
+test('stepping back does not leave the shadow crouched forever', () => {
+  const { d, clock } = calibrate();
+  // the child steps back: the shoulders settle lower in the image and stay there
+  const away = feed(d, clock, 5000, shifted(0.06));
+  assert.ok(!away.at(-1).crouch, 'should stand up again after re-anchoring');
+  assert.ok(away.some((o) => o.rebase), 'should re-anchor the reference');
+  // from the new spot, jumping and crouching still work
+  const jumped = [...feed(d, clock, 300, shifted(0.06 - 0.08)), ...feed(d, clock, 500, shifted(0.06))];
+  assert.equal(jumped.filter((o) => o.jump).length, 1);
+  const down = feed(d, clock, 800, shifted(0.12));
+  assert.ok(down.at(-1).crouch, 'should crouch from the new spot');
+});
+
+test('stepping closer does not block the next jumps', () => {
+  const { d, clock } = calibrate();
+  feed(d, clock, 5000, shifted(-0.06));
+  const outs = [...feed(d, clock, 300, shifted(-0.06 - 0.08)), ...feed(d, clock, 500, shifted(-0.06))];
+  assert.equal(outs.filter((o) => o.jump).length, 1);
+});

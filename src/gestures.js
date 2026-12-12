@@ -7,6 +7,9 @@
 //    depth). Thresholds come from these measurements, no slider.
 // 2. During the game, every detected jump/crouch updates those measurements, the
 //    reference position follows the person and the scale follows the distance.
+// 3. If the person settles somewhere else (steps back or closer, the camera moves),
+//    the signal stays away from the reference; after a few seconds the reference
+//    jumps to the new spot, so the shadow never stays crouched by itself.
 //
 // Signal: average vertical offset of the shoulders and nose (whatever is
 // visible) from the reference, divided by the "body scale". MediaPipe's y grows
@@ -30,6 +33,7 @@ export const DEFAULTS = {
   crouchMinHoldMs: 450,   // once crouched, hold for at least this long
   landingIgnoreMs: 550,   // bending the knees on landing doesn't count as a crouch
   adaptRate: 0.2,
+  rebaseMs: 3000,         // away from the reference (or crouched) this long = new standing spot
 };
 
 function visOk(p, min) { return p && (p.visibility ?? 1) >= min; }
@@ -80,6 +84,8 @@ export class GestureDetector {
     this.suppressCrouchUntil = 0;
     this.jumpArmed = true;
     this.lastJumpAt = -Infinity;
+    this.awaySince = 0;       // since when the signal is outside the drift band
+    this.rebases = 0;
     this.lost = true;
     this.message = '';
   }
@@ -248,9 +254,13 @@ export class GestureDetector {
     // learns the real size of this person's jumps
     if (this.excursion) {
       this.excursion.peak = Math.max(this.excursion.peak, up);
-      if (up < jumpTh * 0.4 || now - this.excursion.start > 1200) {
-        const p = clamp(this.excursion.peak, this.jumpAmp * 0.5, this.jumpAmp * 2);
-        this.jumpAmp += (p - this.jumpAmp) * o.adaptRate;
+      const landed = up < jumpTh * 0.4;
+      if (landed || now - this.excursion.start > 1200) {
+        // only real jumps (that came back down) teach the size; a timeout is a posture change
+        if (landed) {
+          const p = clamp(this.excursion.peak, this.jumpAmp * 0.5, this.jumpAmp * 2);
+          this.jumpAmp += (p - this.jumpAmp) * o.adaptRate;
+        }
         this.excursion = null;
       }
     }
@@ -273,6 +283,19 @@ export class GestureDetector {
       }
     }
 
+    // ---- the person settled somewhere else: move the reference there ----
+    // The slow follow below only works for small offsets. A bigger one (the child
+    // stepped back, so the shoulders sit lower in the image) used to read as a
+    // crouch forever, and no jump could get past the threshold either.
+    if (Math.abs(dy) < crouchTh * 0.8 && !this.crouching) this.awaySince = 0;
+    else if (!this.awaySince) this.awaySince = now;
+    else if (now - this.awaySince > o.rebaseMs) {
+      this._rebase(dy, now);
+      out.crouch = false;
+      out.rebase = true;
+      return;
+    }
+
     // ---- the reference follows the person while they stand still ----
     // (also absorbs the child slowly moving closer/farther or changing places)
     const [ht, hd] = this.hist[0];
@@ -285,6 +308,23 @@ export class GestureDetector {
     }
 
     out.crouch = this.crouching;
+  }
+
+  /** Takes the current position as the new standing reference. */
+  _rebase(dy, now) {
+    const k = dy * this.scale;
+    this.base.shoulderY += k;
+    if (this.base.noseY != null) this.base.noseY += k;
+    this.sdy = 0;
+    this.dy = 0;
+    this.hist = [[now, 0]];
+    this.excursion = null;
+    this.crouching = false;
+    this.crouchCandSince = 0;
+    this.suppressCrouchUntil = now + this.opts.landingIgnoreMs;
+    this.jumpArmed = true;
+    this.awaySince = 0;
+    this.rebases++;
   }
 
   /** Lines for the debug panel, in normalized image y. */
@@ -301,7 +341,8 @@ export class GestureDetector {
   debugText() {
     return `dy: ${this.dy.toFixed(2)} · vel: ${this.vel.toFixed(1)}/s\n` +
       `auto threshold: jump < ${(-this.jumpTh).toFixed(2)} · crouch > ${this.crouchTh.toFixed(2)}\n` +
-      `learned: jump ${this.jumpAmp.toFixed(2)} · crouch ${this.crouchDepth.toFixed(2)} · noise ${this.noise.toFixed(3)}`;
+      `learned: jump ${this.jumpAmp.toFixed(2)} · crouch ${this.crouchDepth.toFixed(2)} · noise ${this.noise.toFixed(3)}` +
+      ` · re-anchored ${this.rebases}x`;
   }
 
   _log(now, m, out) {
@@ -310,7 +351,7 @@ export class GestureDetector {
       dy: +this.dy.toFixed(3), vel: +this.vel.toFixed(2),
       jumpTh: +this.jumpTh.toFixed(3), crouchTh: +this.crouchTh.toFixed(3),
       noise: +this.noise.toFixed(3), jumpAmp: +this.jumpAmp.toFixed(3), crouchDepth: +this.crouchDepth.toFixed(3),
-      jump: out.jump || undefined, crouch: out.crouch || undefined,
+      jump: out.jump || undefined, crouch: out.crouch || undefined, rebase: out.rebase || undefined,
       nose: m ? m.noseY != null : undefined, hip: m ? m.hipY != null : undefined,
     });
     if (this.log.length > 1800) this.log.splice(0, this.log.length - 1800); // ~60 s
