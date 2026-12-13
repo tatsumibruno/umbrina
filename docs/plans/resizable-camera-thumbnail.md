@@ -1,0 +1,83 @@
+# Plan: Resizable and movable camera thumbnail
+
+Branch: `feature/resizable-camera-thumbnail`
+
+## Goal
+The camera thumbnail ("Mostrar minha câmera", `V` key) is fixed today at 240 px in the bottom-left corner.
+The family can make it bigger to see the child's pose better, or smaller so it covers less of the path,
+and drag it to another spot. The size and position are remembered between runs and visits.
+
+## Scope
+- A resize handle on the thumbnail's top-right corner: dragging it with mouse, pen or finger changes the size,
+  always keeping the video's aspect ratio.
+- Dragging the thumbnail body moves it anywhere on screen.
+- Size and position are clamped so the thumbnail stays fully on screen (also after the window is resized)
+  and never smaller or bigger than sensible limits.
+- Size and position are saved in `localStorage` and restored on load.
+- The canvas draws at the displayed size, so a big thumbnail stays sharp.
+
+## Out of scope
+- Resizing or moving the debug panel (`D`).
+- Keyboard shortcuts for size or position.
+- Showing the thumbnail on the menu (it stays hidden there, as today).
+
+## Acceptance criteria
+- [ ] With the thumbnail visible during a run, dragging the corner handle grows and shrinks it; the video
+      is never stretched.
+- [ ] Width is clamped between 160 px and `min(640 px, 60% of the window width)`; height follows the aspect.
+- [ ] Dragging the thumbnail moves it; it cannot be dragged partly off screen.
+- [ ] Shrinking the browser window pulls the thumbnail back fully on screen (and smaller if needed).
+- [ ] After reloading the page, the thumbnail comes back with the same size and position.
+- [ ] Without any saved value, the thumbnail looks exactly like today (240 px, bottom-left, 16 px margin).
+- [ ] Dragging the thumbnail never triggers a jump, a crouch or other game input, and works with touch
+      (no page scroll or zoom while dragging).
+- [ ] The thumbnail and handle never cover the round buttons (sound, camera, recalibrate) in their default spot.
+- [ ] `node --test` passes, including the new layout tests.
+
+## Design
+Status: pending
+
+### Assets
+None: the handle and the hover/drag states are drawn in CSS/SVG inline, in the style of the round buttons.
+
+### Copy (pt-BR)
+- [ ] Thumbnail tooltip (`title`): "Câmera: arraste para mover, puxe o cantinho para mudar o tamanho (V esconde)"
+- [ ] Resize handle `aria-label` / `title`: "Mudar o tamanho da câmera"
+
+### Visual notes
+- [ ] Resize handle: small rounded corner grip (about 28 px, at least 44 px touch area) in the round-button
+      gradient (`#ffd59e` → `#ff9f7a`) with the lilac accent `#b39dff`; visible on hover/focus and always on
+      touch devices; diagonal arrows or three short grip lines.
+- [ ] Cursors and states: `grab` / `grabbing` on the body, `nesw-resize` on the handle; while dragging, a
+      slightly brighter border (`#ffd59e99`) and a soft glow, matching `.round-btn:hover`.
+- [ ] Default look unchanged: 240 px, rounded 12 px corners, `#ffffff55` border, shadow.
+
+## Development
+Status: pending
+
+- [ ] Pure layout helper: new `src/thumb-layout.js` (no DOM) with `clampThumb({ x, y, w }, aspect, viewport)`
+      returning a rect kept on screen and within the size limits, plus the defaults (240 px, 16 px margin,
+      bottom-left). Add it to `CORE` in `sw.js` and bump `CACHE`.
+- [ ] Tests: `tests/thumb-layout.test.mjs` for default placement, min/max width, aspect kept, off-screen
+      positions pulled back, small viewport shrinking the thumbnail.
+- [ ] Markup: wrap `#camThumb` in a `#camThumbBox` container in `index.html` with a resize handle button
+      (copy from the Design section); move the fixed positioning and the `hidden` toggle to the container in
+      `src/style.css` and `src/main.js` (`drawCameraViews`). Give the box `pointer-events: auto` and
+      `touch-action: none`; keep it below the round buttons' z-index.
+- [ ] Drag and resize in `src/main.js`: Pointer Events with `setPointerCapture` for move (body) and resize
+      (handle, anchored at the bottom-left corner), `stopPropagation` so game input is untouched; apply the rect
+      through `clampThumb`; save `{ x, y, w }` to `localStorage` (`camThumbRect`) on pointer up; restore on load
+      and re-clamp on `resize`. Ignore bad saved values.
+- [ ] Sharp drawing: in `drawCameraViews`, set the canvas `width`/`height` from the displayed width times
+      `devicePixelRatio` (capped) instead of the fixed 240, only when it changes.
+- [ ] Browser check with `scripts/preview.py` + Playwright: drag to move and resize with the mouse, reload
+      persistence, window resize clamp, no jump while dragging; record in Progress.
+- [ ] `sw.js`: add `src/thumb-layout.js` to `CORE`, bump `CACHE`.
+- [ ] `README.md`: mention that the camera thumbnail can be moved and resized. `AGENTS.md`: add
+      `src/thumb-layout.js` to Structure.
+
+Depends on design: the handle look and the copy. Development can start with a plain handle and the copy
+above; design refines `src/style.css` / the handle markup afterwards.
+
+## Progress
+- 2026-12-13 plan: created
