@@ -69,7 +69,13 @@
     <small>D: esconde/mostra · V: miniatura da câmera · C: recalibrar · L: baixa log · M: som · Esc: menu</small>
   </div>
   <!-- Camera thumbnail with the detected pose ("Mostrar minha câmera" option in the menu, or the V key) -->
-  <canvas id="camThumb" class="hidden" width="240" height="180" title="Câmera (V esconde/mostra)"></canvas>
+  <div id="camThumbBox" class="hidden">
+    <canvas id="camThumb" width="240" height="180" title="Câmera: arraste para mover, puxe o cantinho para mudar o tamanho (V esconde)"></canvas>
+    <!-- out of the tab order: it only answers to dragging -->
+    <button type="button" id="camThumbResize" tabindex="-1" title="Mudar o tamanho da câmera" aria-label="Mudar o tamanho da câmera">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h14v14M11 4l9 9M16 4l4 4" /></svg>
+    </button>
+  </div>
   <video id="video" playsinline muted></video>
 
   <!-- Screens -->

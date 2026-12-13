@@ -313,7 +313,7 @@ function drawCameraViews(camOn) {
   // poses in player order (P1, P2), for drawing
   const drawOpts = { poses: playerPoses.slice(0, players), detectors };
   const thumbOn = showThumb && camOn && mode !== 'menu';
-  $('camThumb').classList.toggle('hidden', !thumbOn);
+  $('camThumbBox').classList.toggle('hidden', !thumbOn);
   if (thumbOn) {
     const tw = 240, th = Math.round(tw / pose.aspect);
     if ($('camThumb').height !== th) $('camThumb').height = th;

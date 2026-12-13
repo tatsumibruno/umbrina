@@ -60,7 +60,7 @@ Status: in progress
       bottom-left). Add it to `CORE` in `sw.js` and bump `CACHE`.
 - [x] Tests: `tests/thumb-layout.test.mjs` for default placement, min/max width, aspect kept, off-screen
       positions pulled back, small viewport shrinking the thumbnail.
-- [ ] Markup: wrap `#camThumb` in a `#camThumbBox` container in `index.html` with a resize handle button
+- [x] Markup: wrap `#camThumb` in a `#camThumbBox` container in `index.html` with a resize handle button
       (copy from the Design section); move the fixed positioning and the `hidden` toggle to the container in
       `src/style.css` and `src/main.js` (`drawCameraViews`). Give the box `pointer-events: auto` and
       `touch-action: none`; keep it below the round buttons' z-index.
@@ -84,3 +84,4 @@ above; design refines `src/style.css` / the handle markup afterwards.
 - 2026-12-13 develop: started
 - 2026-12-13 develop: layout helper `src/thumb-layout.js`, added to `sw.js` CORE (cache v3)
 - 2026-12-13 develop: layout tests
+- 2026-12-13 develop: `#camThumbBox` with a plain resize handle (kept out of the tab order, since keyboard resizing is out of scope); design can restyle it
