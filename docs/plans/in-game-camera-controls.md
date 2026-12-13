@@ -38,11 +38,44 @@ and then continues it from where it stopped.
 Status: in progress
 
 ### Assets
-- [ ] Inline SVG icons (no image files) for the two buttons, in the style of the sound button's SVG in
-      `index.html` (gradient fill, rounded strokes): a camera icon with an "on" and an "off" state (e.g. a
-      slash like the muted speaker), and a "recalibrate" icon (e.g. a little figure with a circular arrow).
-      Deliver the SVG markup in this plan (`index.html` is owned by development), or commit it in
-      `index.html` if development agrees in Progress.
+- [x] Inline SVG icons for the camera view and recalibration controls.
+
+**Camera view** (`#btnCamera`)
+
+```html
+<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="cameraGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd59e" />
+      <stop offset="1" stop-color="#ff9f7a" />
+    </linearGradient>
+  </defs>
+  <path class="camera-body" fill="url(#cameraGrad)"
+    d="M12 13h16a4 4 0 0 1 4 4v3l8-5a2 2 0 0 1 3 1.7v14.6a2 2 0 0 1-3 1.7l-8-5v3a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V17a4 4 0 0 1 4-4z" />
+  <g class="camera-slash" fill="none" stroke-linecap="round">
+    <path d="M9 8l30 32" stroke="#2b2147" stroke-width="6.4" />
+    <path d="M9 8l30 32" stroke="#b39dff" stroke-width="3.2" />
+  </g>
+</svg>
+```
+
+**Recalibrate** (`#btnRecalib`)
+
+```html
+<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="recalibGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd59e" />
+      <stop offset="1" stop-color="#ff9f7a" />
+    </linearGradient>
+  </defs>
+  <path d="M38 16A16 16 0 1 0 40 26m-3-18 1 8-8 1" fill="none"
+    stroke="#b39dff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="24" cy="17" r="3.4" fill="url(#recalibGrad)" />
+  <path d="M24 22v5m-6-2 6-3 6 3m-11 8 5-6 5 6" fill="none"
+    stroke="url(#recalibGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
+```
 
 ### Copy (pt-BR)
 - [ ] Camera button `aria-label`/`title`: "Mostrar minha câmera (V)" / "Esconder minha câmera (V)"
@@ -50,9 +83,19 @@ Status: in progress
 - [ ] Calibration screen, extra line shown only when the run is paused: "A corrida está pausada. Ela continua quando você terminar!"
 
 ### Visual notes
-Same size, border, gradient and hover/press feel as `#btnSound` (58×58 round, `src/style.css`).
-Stack them vertically above the sound button, or in a row to its left; pick whichever doesn't cover the
-lane on a tablet. The camera button shows a clear "on" state when the thumbnail is visible.
+Stack the 58 × 58 px buttons vertically along the right edge with a 10 px gap. Keep sound at
+`right: 16px; bottom: 16px`, camera at `bottom: 84px`, and recalibrate at `bottom: 152px`.
+Use the shared sound button background, border, shadow, hover and press styles with 34 × 34 px icons.
+Follow the same bottom-to-top order in the markup and tab sequence (sound, camera, recalibrate).
+Show a 2 px peach focus-visible outline with a 3 px offset on the round controls.
+
+When the thumbnail is hidden, keep `.camera-slash` visible and display `.camera-body` at 60%
+opacity. When the thumbnail is visible, apply `.camera-visible` to `#btnCamera`, hide the slash,
+restore the camera body to full opacity, and use the peach border color (`#ffd59e99`).
+Set the camera label and title to the available action in both states.
+
+Show the paused-run line as a `.small` paragraph below the calibration instruction and above
+the progress bar during recalibration of an active run.
 
 ## Development
 Status: pending
@@ -69,3 +112,4 @@ Depends on design: icons and copy; until then use simple placeholder SVGs and th
 ## Progress
 - 2026-12-13 plan: created
 - 2026-12-13 design: started
+- 2026-12-13 design: supplied inline camera and recalibration SVGs and selected the right-edge stack. Chromium mockup at 768 × 1024, 1024 × 768, 820 × 600 and 1280 × 720 confirmed no overlap with the HUD, hint, action label, camera thumbnail or calibration panel. Reviewed both camera icon states at display size and checked visible keyboard focus.
