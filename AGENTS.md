@@ -83,6 +83,7 @@ src/pose-worker.js  runs MediaPipe in a Worker, so the game doesn't freeze while
 src/gestures.js     jump/crouch detection with calibration and automatic tuning (pure, no DOM)
 src/audio.js        music and sound effects generated with Web Audio (no audio files)
 src/assets.js       list of optional images in assets/ (anything missing uses the visuals drawn in code)
+src/thumb-layout.js  size and position of the camera thumbnail: limits, default corner, saved value (pure, no DOM)
 src/style.css       styles
 sw.js               service worker (offline / installable PWA); registered at the end of src/main.js
 manifest.webmanifest  PWA manifest (name, icons, colors); icons in assets/icons/

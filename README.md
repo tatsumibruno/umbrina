@@ -32,7 +32,7 @@ Abra **https://tatsumibruno.github.io/umbrina/** no Chrome ou no Safari, num com
 
 Sem webcam? Clique em **Jogar com o teclado**.
 
-Durante uma corrida com câmera, use o botão de câmera para mostrar ou esconder a miniatura. O botão de preparação refaz os três passos; a corrida fica pausada e continua quando você terminar.
+Durante uma corrida com câmera, use o botão de câmera para mostrar ou esconder a miniatura. Dá pra **arrastar a miniatura** pra outro lugar da tela e **puxar o cantinho** de cima pra deixar maior ou menor; o navegador lembra do tamanho e do lugar. O botão de preparação refaz os três passos; a corrida fica pausada e continua quando você terminar.
 
 ### Instalar no tablet (funciona sem internet)
 
@@ -95,6 +95,7 @@ src/pose.js         câmera + MediaPipe Pose Landmarker + desenho do esqueleto
 src/pose-worker.js  roda o MediaPipe num Worker, pra o jogo nunca travar
 src/audio.js        música original e efeitos com Web Audio
 src/assets.js       lista das imagens opcionais de assets/
+src/thumb-layout.js  tamanho e posição da miniatura da câmera (sem DOM)
 src/style.css       estilos
 sw.js               service worker: guarda o jogo pra funcionar offline (PWA)
 manifest.webmanifest  nome, ícones e cores do app instalado

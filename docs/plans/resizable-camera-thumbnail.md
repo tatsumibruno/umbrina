@@ -73,7 +73,7 @@ Status: in progress
 - [ ] Browser check with `scripts/preview.py` + Playwright: drag to move and resize with the mouse, reload
       persistence, window resize clamp, no jump while dragging; record in Progress.
 - [x] `sw.js`: add `src/thumb-layout.js` to `CORE`, bump `CACHE`.
-- [ ] `README.md`: mention that the camera thumbnail can be moved and resized. `AGENTS.md`: add
+- [x] `README.md`: mention that the camera thumbnail can be moved and resized. `AGENTS.md`: add
       `src/thumb-layout.js` to Structure.
 
 Depends on design: the handle look and the copy. Development can start with a plain handle and the copy
@@ -87,3 +87,4 @@ above; design refines `src/style.css` / the handle markup afterwards.
 - 2026-12-13 develop: `#camThumbBox` with a plain resize handle (kept out of the tab order, since keyboard resizing is out of scope); design can restyle it
 - 2026-12-13 develop: drag to move and resize (mouse and touch), saved in `camThumbRect`
 - 2026-12-13 develop: thumbnail canvas drawn at the displayed size (pixel ratio capped at 2)
+- 2026-12-13 develop: README and AGENTS.md structure
