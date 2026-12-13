@@ -78,7 +78,7 @@ Status: in progress
 ```
 
 ### Copy (pt-BR)
-- [ ] Camera button `aria-label`/`title`: "Mostrar minha câmera (V)" / "Esconder minha câmera (V)"
+- [x] Camera button `aria-label`/`title`: "Mostrar minha câmera (V)" / "Esconder minha câmera (V)"
 - [ ] Recalibrate button `aria-label`/`title`: "Refazer a preparação da câmera (C)"
 - [ ] Calibration screen, extra line shown only when the run is paused: "A corrida está pausada. Ela continua quando você terminar!"
 
@@ -113,3 +113,4 @@ Depends on design: icons and copy; until then use simple placeholder SVGs and th
 - 2026-12-13 plan: created
 - 2026-12-13 design: started
 - 2026-12-13 design: supplied inline camera and recalibration SVGs and selected the right-edge stack. Chromium mockup at 768 × 1024, 1024 × 768, 820 × 600 and 1280 × 720 confirmed no overlap with the HUD, hint, action label, camera thumbnail or calibration panel. Reviewed both camera icon states at display size and checked visible keyboard focus.
+- 2026-12-13 design: finalized both pt-BR camera button labels and titles.
