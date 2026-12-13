@@ -10,10 +10,14 @@
     "source=${localEnv:HOME}/.ssh/id_personal_github.pub,target=/home/node/.ssh/id_personal_github.pub,type=bind,readonly",
     // Agent logins/history survive rebuilds; isolated from the host's ~/.claude and ~/.codex.
     "source=umbrina-claude,target=/home/node/.claude,type=volume",
-    "source=umbrina-codex,target=/home/node/.codex,type=volume"
+    "source=umbrina-codex,target=/home/node/.codex,type=volume",
+    // GitHub CLI login, made once inside the container; the host token never enters it.
+    "source=umbrina-gh,target=/home/node/.config/gh,type=volume"
   ],
   "containerEnv": {
-    "SSH_AUTH_SOCK": ""
+    "SSH_AUTH_SOCK": "",
+    // origin may use a host-only SSH alias that gh can't resolve in here.
+    "GH_REPO": "tatsumibruno/umbrina"
   },
   "remoteEnv": {
     "SSH_AUTH_SOCK": ""

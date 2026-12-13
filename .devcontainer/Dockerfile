@@ -6,6 +6,17 @@ RUN apt-get update \
       git openssh-client ca-certificates curl ripgrep less procps python3 \
  && rm -rf /var/lib/apt/lists/*
 
+# GitHub CLI from GitHub's own apt repository (Debian's package is far behind).
+RUN install -d -m 755 /etc/apt/keyrings \
+ && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+      -o /etc/apt/keyrings/githubcli-archive-keyring.gpg \
+ && chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
+ && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+      > /etc/apt/sources.list.d/github-cli.list \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends gh \
+ && rm -rf /var/lib/apt/lists/*
+
 USER node
 ENV NPM_CONFIG_PREFIX=/home/node/.npm-global \
     PATH=/home/node/.npm-global/bin:$PATH \
@@ -30,7 +41,7 @@ RUN PW=$(find /home/node/.npm-global/lib/node_modules/@playwright/mcp -path '*/p
  && node "$PW" install --only-shell chromium
 
 # Directories that become volumes / bind-mount targets must exist and be owned by node.
-RUN mkdir -p /home/node/.ssh /home/node/.claude /home/node/.codex /home/node/.config/git \
+RUN mkdir -p /home/node/.ssh /home/node/.claude /home/node/.codex /home/node/.config/git /home/node/.config/gh \
  && chmod 700 /home/node/.ssh
 
 # SSH: only the personal key, never an agent (keeps any forwarded host agent out of the picture).
