@@ -98,7 +98,7 @@ Show the paused-run line as a `.small` paragraph below the calibration instructi
 the progress bar during recalibration of an active run.
 
 ## Development
-Status: pending
+Status: in progress
 
 - [ ] Buttons in `index.html` (`#btnCamera`, `#btnRecalib`) next to `#btnSound`, with placeholder icons until design delivers; styles in `src/style.css` sharing the `#btnSound` rules (e.g. a common `.round-btn` class).
 - [ ] `src/main.js`: wire `#btnCamera` to `setThumb(!showThumb)` and reflect the state (class + `aria-label`/`title`) inside `setThumb`; wire `#btnRecalib` to `beginCalibration()`; `e.stopPropagation()` like the sound button; show both only when `useCamera && mode !== 'menu'` (update visibility in `updateHud`).
@@ -117,3 +117,4 @@ Depends on design: icons and copy; until then use simple placeholder SVGs and th
 - 2026-12-13 design: finalized the pt-BR recalibration button label and title.
 - 2026-12-13 design: finalized the pt-BR paused-run line.
 - 2026-12-13 design: done
+- 2026-12-13 develop: started
