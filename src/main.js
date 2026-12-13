@@ -50,6 +50,7 @@ async function setStage(id) {
 let pose = null;            // PoseTracker (loaded only when the camera is used)
 let mode = 'menu';          // menu | calibrating | playing | win
 let useCamera = false;
+let resumeAfterCalibration = false;
 // The 2-kids mode is hidden for now. Set to true to bring back the "Quem joga" choice in the menu.
 const TWO_PLAYERS_ENABLED = false;
 let players = TWO_PLAYERS_ENABLED ? +(localStorage.getItem('players') || 1) : 1;
@@ -105,18 +106,20 @@ function syncMute() {
   b.setAttribute('aria-label', sound.muted ? 'Som desligado' : 'Som ligado');
 }
 $('btnSound').onclick = (e) => { e.stopPropagation(); sound.unlock(); sound.setMuted(!sound.muted); syncMute(); };
+$('btnCamera').onclick = (e) => { e.stopPropagation(); setThumb(!showThumb); };
+$('btnRecalib').onclick = (e) => { e.stopPropagation(); beginCalibration(); };
 syncMute();
 
 addEventListener('keydown', (e) => {
   sound.unlock();
   if (e.repeat) return;
   if (e.code === 'KeyM') { sound.setMuted(!sound.muted); syncMute(); }
-  if ((mode === 'playing' || mode === 'win') && (e.code === 'Space' || e.code === 'ArrowUp')) { e.preventDefault(); doJump(null, 'teclado'); }
+  if ((mode === 'playing' || mode === 'win') && (e.code === 'Space' || e.code === 'ArrowUp') && e.target.tagName !== 'BUTTON') { e.preventDefault(); doJump(null, 'teclado'); }
   if (e.code === 'ArrowDown') { e.preventDefault(); keys.crouch = true; }
   if (e.code === 'KeyD') $('debug').classList.toggle('hidden');
   if (e.code === 'KeyV') setThumb(!showThumb);
-  if (e.code === 'KeyC' && useCamera) beginCalibration();
-  if (e.code === 'Enter' && mode === 'win') startRun();
+  if (e.code === 'KeyC' && useCamera && mode !== 'menu') beginCalibration();
+  if (e.code === 'Enter' && mode === 'win' && e.target.tagName !== 'BUTTON') startRun();
   if (e.code === 'KeyL') downloadLog();
   if (e.code === 'Escape' && mode !== 'menu') backToMenu();
 });
@@ -152,6 +155,8 @@ async function startCamera() {
 }
 
 function beginCalibration() {
+  resumeAfterCalibration = resumeAfterCalibration || mode === 'playing';
+  $('calibPaused').classList.toggle('hidden', !resumeAfterCalibration);
   mode = 'calibrating';
   game.running = false;
   makeDetectors();
@@ -184,6 +189,7 @@ $('btnKeys').onclick = () => { useCamera = false; startRun(); };
 $('btnAgain').onclick = () => startRun();
 $('btnMenu').onclick = () => backToMenu();
 function backToMenu() {
+  resumeAfterCalibration = false;
   mode = 'menu';
   game.reset();
   sound.stopMusic();
@@ -208,7 +214,13 @@ function setPlayers(n) {
   if (pose) pose.numPoses = n;
   syncStartButton();
 }
-function setThumb(on) { showThumb = on; localStorage.setItem('camThumb', on ? '1' : '0'); $('showCamera').checked = on; }
+function setThumb(on) {
+  showThumb = on; localStorage.setItem('camThumb', on ? '1' : '0'); $('showCamera').checked = on;
+  const button = $('btnCamera');
+  const label = on ? 'Esconder minha câmera (V)' : 'Mostrar minha câmera (V)';
+  button.classList.toggle('camera-visible', on);
+  button.setAttribute('aria-label', label); button.title = label;
+}
 $('showCamera').onchange = (event) => setThumb(event.target.checked);
 setThumb(showThumb);
 document.querySelectorAll('.stage').forEach((b) => (b.onclick = () => setStage(b.dataset.stage)));
@@ -264,7 +276,12 @@ function updateCamera(now) {
     if (!d.ready) allCalibrated = false;
     if (ev.jump) doJump(players === 1 ? null : i, '');
   });
-  if (mode === 'calibrating' && allCalibrated && anyJustCalibrated) startRun();
+  if (mode === 'calibrating' && allCalibrated && anyJustCalibrated) {
+    if (resumeAfterCalibration) {
+      resumeAfterCalibration = false;
+      mode = 'playing'; show(null); game.running = true;
+    } else startRun();
+  }
 
   // together? (2 players close to each other → holding hands + superjump)
   if (players === 2 && playerPoses[0] && playerPoses[1]) {
@@ -312,6 +329,8 @@ function drawCameraViews(camOn) {
 
 /** On-screen action, next-obstacle hint and progress to the lighthouse. */
 function updateHud(now, inputs) {
+  $('btnCamera').classList.toggle('hidden', !useCamera || mode === 'menu');
+  $('btnRecalib').classList.toggle('hidden', !useCamera || mode === 'menu');
   if (mode === 'playing') {
     const anyCrouch = inputs.some((x) => x.crouch);
     $('action').textContent = anyCrouch ? 'ABAIXADO' : (now - flashT < 600 ? $('action').textContent : '');
@@ -352,7 +371,7 @@ function loop(now) {
   const inputs = Array.from({ length: players }, (_, i) => ({ crouch: shared || (camOn && gestureCrouch[i]) }));
   updateHud(now, inputs);
 
-  game.update(dt, now, inputs, camOn ? playerPoses : []);
+  game.update(resumeAfterCalibration && mode === 'calibrating' ? 0 : dt, now, inputs, camOn ? playerPoses : []);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);

@@ -100,12 +100,12 @@ the progress bar during recalibration of an active run.
 ## Development
 Status: in progress
 
-- [ ] Buttons in `index.html` (`#btnCamera`, `#btnRecalib`) next to `#btnSound`, with placeholder icons until design delivers; styles in `src/style.css` sharing the `#btnSound` rules (e.g. a common `.round-btn` class).
-- [ ] `src/main.js`: wire `#btnCamera` to `setThumb(!showThumb)` and reflect the state (class + `aria-label`/`title`) inside `setThumb`; wire `#btnRecalib` to `beginCalibration()`; `e.stopPropagation()` like the sound button; show both only when `useCamera && mode !== 'menu'` (update visibility in `updateHud`).
-- [ ] `src/main.js`: pause/resume. `beginCalibration()` remembers whether a run was in progress (`mode === 'playing'`); when calibration finishes, `updateCamera` resumes it (`mode = 'playing'`, `show(null)`, `game.running = true`, music keeps playing) instead of calling `startRun()`. From `win` or from the menu flow it still calls `startRun()`. `backToMenu()` clears the paused flag. Check that nothing resets the game during the pause (`setStage`/`setPlayers` reset when `!game.running`, but they're only reachable from the menu). Show the "pausada" line on the calibration screen only when resuming.
+- [x] Buttons in `index.html` (`#btnCamera`, `#btnRecalib`) next to `#btnSound`, with placeholder icons until design delivers; styles in `src/style.css` sharing the `#btnSound` rules (e.g. a common `.round-btn` class).
+- [x] `src/main.js`: wire `#btnCamera` to `setThumb(!showThumb)` and reflect the state (class + `aria-label`/`title`) inside `setThumb`; wire `#btnRecalib` to `beginCalibration()`; `e.stopPropagation()` like the sound button; show both only when `useCamera && mode !== 'menu'` (update visibility in `updateHud`).
+- [x] `src/main.js`: pause/resume. `beginCalibration()` remembers whether a run was in progress (`mode === 'playing'`); when calibration finishes, `updateCamera` resumes it (`mode = 'playing'`, `show(null)`, `game.running = true`, music keeps playing) instead of calling `startRun()`. From `win` or from the menu flow it still calls `startRun()`. `backToMenu()` clears the paused flag. Check that nothing resets the game during the pause (`setStage`/`setPlayers` reset when `!game.running`, but they're only reachable from the menu). Show the "pausada" line on the calibration screen only when resuming.
 - [ ] Tests: `src/gestures.js` doesn't change, so no gesture tests; run `node --test`. Browser check with `scripts/preview.py`: keyboard run shows no buttons; fake-webcam camera run shows them, thumbnail toggle stays in sync with `V`/checkbox, recalibrate pauses and resumes with distance/fireflies kept. Record results in Progress.
-- [ ] `sw.js`: not needed (no new files; same-origin files are network-first).
-- [ ] `README.md`: mention the two on-screen buttons in "Como jogar" / "Se algo não funcionar", and that `C` now pauses and continues the run.
+- [x] `sw.js`: not needed (no new files; same-origin files are network-first).
+- [x] `README.md`: mention the two on-screen buttons in "Como jogar" / "Se algo não funcionar", and that `C` now pauses and continues the run.
 
 Depends on design: icons and copy; until then use simple placeholder SVGs and the copy above as written.
 
@@ -118,3 +118,4 @@ Depends on design: icons and copy; until then use simple placeholder SVGs and th
 - 2026-12-13 design: finalized the pt-BR paused-run line.
 - 2026-12-13 design: done
 - 2026-12-13 develop: started
+- 2026-12-13 develop: implemented camera controls and pause/resume, including planned icons, labels and README instructions. Node syntax and 16 tests passed. Chromium keyboard play passed; a simulated camera run froze and resumed distance. Full camera flow verification remains in progress.

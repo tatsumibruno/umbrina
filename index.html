@@ -33,7 +33,7 @@
   <div id="hint"></div>
   <div id="together" class="hidden">Juntinhas! Superpulo</div>
   <div id="action"></div>
-  <button id="btnSound" title="Som (M)" aria-label="Som ligado">
+  <button id="btnSound" class="round-btn" title="Som (M)" aria-label="Som ligado">
     <svg viewBox="0 0 48 48" aria-hidden="true">
       <defs>
         <linearGradient id="sndGrad" x1="0" y1="0" x2="1" y2="1">
@@ -44,6 +44,21 @@
       <path class="wave w1" d="M32 19q3 5 0 10" />
       <path class="wave w2" d="M36.5 14.5q6.5 9.5 0 19" />
       <g class="off"><path d="M33 19l9 10M42 19l-9 10" /></g>
+    </svg>
+  </button>
+  <button id="btnCamera" class="round-btn hidden" title="Mostrar minha câmera (V)" aria-label="Mostrar minha câmera (V)">
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <defs><linearGradient id="cameraGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd59e" /><stop offset="1" stop-color="#ff9f7a" /></linearGradient></defs>
+      <path class="camera-body" fill="url(#cameraGrad)" d="M12 13h16a4 4 0 0 1 4 4v3l8-5a2 2 0 0 1 3 1.7v14.6a2 2 0 0 1-3 1.7l-8-5v3a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V17a4 4 0 0 1 4-4z" />
+      <g class="camera-slash" fill="none" stroke-linecap="round"><path d="M9 8l30 32" stroke="#2b2147" stroke-width="6.4" /><path d="M9 8l30 32" stroke="#b39dff" stroke-width="3.2" /></g>
+    </svg>
+  </button>
+  <button id="btnRecalib" class="round-btn hidden" title="Refazer a preparação da câmera (C)" aria-label="Refazer a preparação da câmera (C)">
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <defs><linearGradient id="recalibGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd59e" /><stop offset="1" stop-color="#ff9f7a" /></linearGradient></defs>
+      <path d="M38 16A16 16 0 1 0 40 26m-3-18 1 8-8 1" fill="none" stroke="#b39dff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="24" cy="17" r="3.4" fill="url(#recalibGrad)" />
+      <path d="M24 22v5m-6-2 6-3 6 3m-11 8 5-6 5 6" fill="none" stroke="url(#recalibGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
   </button>
 
@@ -102,6 +117,7 @@
     <div class="panel hidden" id="calib">
       <p id="calibStep" class="small"></p>
       <h2 id="calibMsg">Fique parado, em pé, olhando pra câmera.</h2>
+      <p id="calibPaused" class="small hidden">A corrida está pausada. Ela continua quando você terminar!</p>
       <div class="bar"><div id="calibBar"></div></div>
       <p class="small dim">Sua sombra já está te imitando lá atrás</p>
     </div>

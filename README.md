@@ -32,6 +32,8 @@ Abra **https://tatsumibruno.github.io/umbrina/** no Chrome ou no Safari, num com
 
 Sem webcam? Clique em **Jogar com o teclado**.
 
+Durante uma corrida com câmera, use o botão de câmera para mostrar ou esconder a miniatura. O botão de preparação refaz os três passos; a corrida fica pausada e continua quando você terminar.
+
 ### Instalar no tablet (funciona sem internet)
 
 O Umbrina pode ser instalado como um aplicativo e depois funciona **offline**. Abra o site uma vez com internet e:
@@ -69,7 +71,7 @@ O jogo recompensa ficar junto, não ganhar do outro.
 - **A câmera não abre:** confira a permissão de câmera do navegador para o site. A página precisa estar em HTTPS
   (o GitHub Pages já está).
 - **Os pulos ou agachamentos não são reconhecidos:** afaste-se até a cabeça e os ombros aparecerem bem, deixe o
-  ambiente bem iluminado e aperte `C` para refazer a preparação. Ligar **Mostrar minha câmera** (ou `V`) mostra o que o jogo está vendo.
+  ambiente bem iluminado e aperte `C` ou o botão de preparação para refazer a preparação. A corrida pausa e continua depois. Ligar **Mostrar minha câmera**, apertar `V` ou tocar no botão de câmera mostra o que o jogo está vendo.
 - **Ainda não ficou bom:** aperte `L` durante o jogo. Ele baixa um arquivo `umbrina-log-….json` com os últimos ~60 s
   do sinal (posição, limiares, detecções), que mostra exatamente o que aconteceu.
 
