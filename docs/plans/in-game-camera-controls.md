@@ -35,7 +35,7 @@ and then continues it from where it stopped.
 - [ ] The buttons don't cover the HUD, hints or the camera thumbnail (bottom-left), also on a tablet-sized screen.
 
 ## Design
-Status: in progress
+Status: done
 
 ### Assets
 - [x] Inline SVG icons for the camera view and recalibration controls.
@@ -116,3 +116,4 @@ Depends on design: icons and copy; until then use simple placeholder SVGs and th
 - 2026-12-13 design: finalized both pt-BR camera button labels and titles.
 - 2026-12-13 design: finalized the pt-BR recalibration button label and title.
 - 2026-12-13 design: finalized the pt-BR paused-run line.
+- 2026-12-13 design: done
