@@ -42,8 +42,10 @@ in progress, and design and development update it as they go. The skills are in 
 
 1. **plan**: reads the code, asks the person about anything ambiguous, creates `feature/<slug>` from `main`,
    commits the plan and opens a draft PR. If nothing visible changes, Design is `not needed`.
-2. **design** and **develop**: can run at the same time on the same branch. Each one works through its own
-   checklist, commits each item together with the plan update and pushes (`git pull --rebase` first).
+2. **design** and **develop**: can run at the same time on the same branch. Each run creates its own git
+   worktree in `.worktrees/<role>-<slug>` (detached at the PR branch), works through its own checklist,
+   commits each item together with the plan update and pushes (`git pull --rebase origin <branch>` first),
+   and removes the worktree when it finishes.
 3. **handoff**: the role that finishes last copies the final plan into the PR description, deletes the plan
    file and marks the PR ready for review. If the other role isn't done, it comments on the PR and stops.
 4. **Review and publication**: the person reviews the PR and merges it on GitHub. Merging into `main`

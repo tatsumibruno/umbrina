@@ -20,8 +20,9 @@ plan ──► draft PR (feature/<slug>, docs/plans/<slug>.md)
    opens the draft PR. The plan has a goal, scope, acceptance criteria and two checklists, Design and
    Development, each with a `Status` (`pending`, `in progress`, `done`; Design can be `not needed`).
 2. **design** and **develop** take the PR number (or list the recent drafts and ask). They can run at
-   the same time. Each item of their checklist is one commit with the item and the ticked plan, pushed
-   right away after `git pull --rebase`. Each role only edits its own section of the plan, plus a line
+   the same time, each in a new worktree of its own (see Worktrees below). Each item of their checklist
+   is one commit with the item and the ticked plan, pushed right away after
+   `git pull --rebase origin <branch>`. Each role only edits its own section of the plan, plus a line
    in Progress.
 3. **handoff** runs automatically at the end of design and develop. It checks the caller's part and
    then the other one. If the other part isn't done, it comments on the PR and stops. If everything is
@@ -29,6 +30,19 @@ plan ──► draft PR (feature/<slug>, docs/plans/<slug>.md)
    `gh pr ready`.
 4. The person reviews the PR. Changes requested in review are done on the same branch with design or
    develop. Merging the PR publishes the game in about a minute.
+
+## Worktrees
+
+Every design or develop run works in a new git worktree, never in the main checkout, so the two roles
+never share a working tree:
+
+- created at the start in `.worktrees/<role>-<slug>` (git-ignored) with
+  `git worktree add --detach <path> origin/<branch>`. HEAD is detached because git checks a branch out
+  in only one place, so pulls and pushes name the branch: `git pull --rebase origin <branch>` and
+  `git push origin HEAD:<branch>`;
+- `handoff` runs in the same worktree;
+- removed at the end with `git worktree remove` once it is clean and everything is pushed, also when the
+  run stops on a blocked item. A worktree with unpushed work is kept and reported, never forced away.
 
 ## The plan file
 
