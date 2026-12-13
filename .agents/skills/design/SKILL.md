@@ -61,19 +61,28 @@ Set `Status: in progress` in the Design section, add a line to Progress
 
 For each unchecked item in the Design section:
 
-1. Produce it.
+1. Produce it. Assets are delivered as **real files committed under `assets/`**, never as
+   content pasted into the plan. The plan only lists, ticks and links them.
    - Images: follow AGENTS.md "Images": exact file name and folder, format and size, real alpha
      for sprites, the object touching the bottom edge where required, seamless tiles and skies,
      the same picture-book style and the stage palette. Look at each image before committing it.
    - Copy: Brazilian Portuguese, simple and friendly for kids and families. Write the exact text
      into the plan so development can use it as written.
+   - Icons and other vector art: one `.svg` file per icon or state under `assets/` (e.g.
+     `assets/icons/camera-on.svg`, `assets/icons/camera-off.svg`), self-contained (its own
+     `viewBox`, colors and gradients, no CSS classes from the page). Development references the
+     file and decides how to load it. Never put SVG markup, base64 or other file content in the plan.
    - New images or prompts: update the tables and prompts in AGENTS.md "Images".
+   - The plan item names an asset without a file path, or asks for the content in the plan: still
+     deliver a file under `assets/`, write its path in the item, and add an unchecked Development
+     item to wire it in (noted in Progress).
 2. Tick the item in the plan (`- [x]`) and add a Progress line, e.g.
    `- <YYYY-MM-DD> design: assets/rain/puddle.png`.
-3. Commit the item and the plan together, then push:
+3. Commit the item and the plan together, then push. An asset item's commit must contain the
+   asset files themselves: if `git status` shows only the plan, the item isn't done.
 
 ```bash
-git add <the item's files> docs/plans/<slug>.md
+git add assets/<the item's files> docs/plans/<slug>.md   # copy items: only the plan
 git commit -m "Add <item> for <feature>"
 git pull --rebase origin <branch>
 git push origin HEAD:<branch>
@@ -91,6 +100,9 @@ Rules:
   `(blocked: <reason>)` to it, record it in Progress and go on with the rest.
 
 ## 4. Finish
+
+Before closing, check that every ticked asset item exists on the branch:
+`git diff --stat origin/main...HEAD -- assets/` lists each of them. A missing file reopens its item.
 
 When every Design item is checked, set `Status: done`, add `- <YYYY-MM-DD> design: done`,
 commit and push. If something is blocked, leave the status `in progress`.
