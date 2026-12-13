@@ -53,7 +53,7 @@ None: the handle and the hover/drag states are drawn in CSS/SVG inline, in the s
 - [ ] Default look unchanged: 240 px, rounded 12 px corners, `#ffffff55` border, shadow.
 
 ## Development
-Status: pending
+Status: in progress
 
 - [ ] Pure layout helper: new `src/thumb-layout.js` (no DOM) with `clampThumb({ x, y, w }, aspect, viewport)`
       returning a rect kept on screen and within the size limits, plus the defaults (240 px, 16 px margin,
@@ -81,3 +81,4 @@ above; design refines `src/style.css` / the handle markup afterwards.
 
 ## Progress
 - 2026-12-13 plan: created
+- 2026-12-13 develop: started
