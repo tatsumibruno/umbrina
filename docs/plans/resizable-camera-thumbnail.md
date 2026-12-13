@@ -55,7 +55,7 @@ None: the handle and the hover/drag states are drawn in CSS/SVG inline, in the s
 ## Development
 Status: in progress
 
-- [ ] Pure layout helper: new `src/thumb-layout.js` (no DOM) with `clampThumb({ x, y, w }, aspect, viewport)`
+- [x] Pure layout helper: new `src/thumb-layout.js` (no DOM) with `clampThumb({ x, y, w }, aspect, viewport)`
       returning a rect kept on screen and within the size limits, plus the defaults (240 px, 16 px margin,
       bottom-left). Add it to `CORE` in `sw.js` and bump `CACHE`.
 - [ ] Tests: `tests/thumb-layout.test.mjs` for default placement, min/max width, aspect kept, off-screen
@@ -72,7 +72,7 @@ Status: in progress
       `devicePixelRatio` (capped) instead of the fixed 240, only when it changes.
 - [ ] Browser check with `scripts/preview.py` + Playwright: drag to move and resize with the mouse, reload
       persistence, window resize clamp, no jump while dragging; record in Progress.
-- [ ] `sw.js`: add `src/thumb-layout.js` to `CORE`, bump `CACHE`.
+- [x] `sw.js`: add `src/thumb-layout.js` to `CORE`, bump `CACHE`.
 - [ ] `README.md`: mention that the camera thumbnail can be moved and resized. `AGENTS.md`: add
       `src/thumb-layout.js` to Structure.
 
@@ -82,3 +82,4 @@ above; design refines `src/style.css` / the handle markup afterwards.
 ## Progress
 - 2026-12-13 plan: created
 - 2026-12-13 develop: started
+- 2026-12-13 develop: layout helper `src/thumb-layout.js`, added to `sw.js` CORE (cache v3)
