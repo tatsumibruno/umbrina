@@ -15,7 +15,7 @@ and **keyboard**. There is no voice or hand control: they were removed on purpos
   Dependencies only from a CDN (`importmap` in `index.html` for `three`; MediaPipe imported by URL in `src/pose-worker.js` and `src/pose.js`).
   Pin the version in CDN URLs.
 - **Publishing:** the game runs on GitHub Pages: https://tatsumibruno.github.io/umbrina/
-  (branch `main`, root folder, HTTPS, which the camera requires). Publishing = commit and push to `main`;
+  (branch `main`, root folder, HTTPS, which the camera requires). Publishing = the person merging a PR into `main`;
   the deploy takes about a minute.
 - **Relative paths** (`src/...`, `assets/...`), because the site is served from `/umbrina/`, not the domain root.
 - The `.nojekyll` file must stay at the root.
@@ -25,126 +25,46 @@ and **keyboard**. There is no voice or hand control: they were removed on purpos
 - **Privacy:** the camera image is processed only in the browser. Never send video, images or data
   to servers, and no analytics.
 
-## Working as a team (Herdr GTD)
+## Working on a feature
 
-Work on Umbrina is split between several agents in Herdr, coordinated through the `gtd` board (project
-**Umbrina**). Each task has a full history; that history, not your memory, is the source of truth.
+Every feature goes through a draft pull request. The plan lives in the PR branch while the work is
+in progress, and design and development update it as they go. The skills are in `.agents/skills/`
+(shared with Claude through the `.claude/skills` symlink); Claude and Codex read the same files.
 
-### Roles
-
-Agents are recognized by their **tab name** (`umbrina / pm`, …), shown by `gtd agents`. Terminal ids (`t5c`, …)
-change when terminals are reopened; never write them down as permanent.
-
-| Tab | Agent | Does | Doesn't |
-|---|---|---|---|
-| `lead` (orchestrator) | Claude | reads each board event, picks who works next, creates tasks when the person asks | write code, edit files or do the task itself |
-| `pm` | Claude | turns a request into a clear task: goal, scope, acceptance criteria, which files and rules apply; checks the result against the criteria; keeps `AGENTS.md` and `README.md` up to date | implement features |
-| `design` | Codex | anything the child sees or hears: layout, HUD, screens, copy in Brazilian Portuguese, images and prompts (see Images), icons, animation feel | game logic, gestures, service worker |
-| `developer` | Codex | implements in `src/`, `sw.js`, `index.html`; adds or updates tests; runs `node --test` | change scope or copy decided by pm/design without asking |
-
-### Flow of a task
-
-1. **Inbox**: the person (or the lead, when asked) creates the task.
-2. **pm**: refines it in its GTD block (goal, acceptance criteria, what's out of scope; the lead records it). Hands off to `design` if
-   anything visible changes, otherwise to `developer`.
-3. **design**: decides the look, copy and assets; records them in its GTD block, then hands off to `developer`.
-4. **developer**: implements, runs `node --test`, checks the PWA rules (`CORE` and `CACHE` in `sw.js`), commits locally,
-   runs `python3 scripts/workflow.py check` and hands off to `pm`.
-5. **pm**: reviews the code and checks against the acceptance criteria. If something is missing, hands back with precise instructions;
-   if it's fine, ends with `result: done` and a summary for the person.
-6. **Review**: after PM acceptance, the lead pushes the task branch, opens or updates its PR to `main`,
-   records the PR URL and accepted SHA, and sets review. The person has authorized this branch push and PR
-   creation without asking each time; container agents never push. If the PR cannot be opened, report the
-   blocker instead of presenting the task as ready. The person reviews the PR.
-   **Nobody pushes to `main` before the person approves**: a push publishes the
-   game to GitHub Pages for real players. After approval and authorization to publish, the lead merges and pushes (skill `gtd-close`).
-
-Small tasks may skip steps (a pure bug fix can go straight to `developer`); the lead decides that from the task.
-
-### Rules for every agent
-
-- **Your conversation is cleared before every board message.** Everything you need is in that message and in the
-  repo; the final GTD block must carry or reference committed context needed by the next role.
-- **`pm`, `design` and `developer` run in the devcontainer, where there is no `gtd`.** Don't try to run it (ignore the
-  `gtd ...` lines in the board message). The board message brings the task and what the previous role passed on;
-  read the repo and `git log` for the rest. The lead records your work on the board from your GTD block.
-- **End every turn with a GTD block, as the very last thing you write.** The lead only sees the last lines of your
-  screen, so keep it under 10 lines and write nothing after it:
-
-  ```
-  GTD #ID
-  result: done | handoff <role> | ask
-  branch: <branch> @ <full sha of the candidate>
-  summary: what changed (files, commits, tests run), or the question for the person
-  evidence: checks and browser evidence; explicitly name untested behavior
-  next: what's left for the next role (handoff only)
-  ```
-- Stay in your role. If a task needs another role, hand off instead of doing it.
-- Work only on the task you were given. Don't commit other tasks' uncommitted changes; check `git status` before committing.
-- Everything in this file still applies: static site, no build, relative paths, English code, Brazilian Portuguese on screen,
-  privacy of the camera image.
-
-### The lead records for the container agents
-
-The lead runs outside the container and is the only agent with `gtd`. When an agent ends a turn, the board sends the
-lead an event (`[GTD evento]`); `gtd context ID` shows the end of that agent's screen, with its GTD block. The lead
-records it and acts on it (skill `gtd-relay`), and ends every event with `gtd decided`. It never runs `gtd done`:
-only the person authorizes closure; the lead records it after verified publication (skill `gtd-close`). The lead coordinates; it never does a task itself, so never
-assign a task to the lead's own terminal.
-
-### Reliable task workflow
-
-The operational contract is [docs/workflow/README.md](docs/workflow/README.md).
-Use its helpers through Python 3; no helper operates GTD, messages others, merges or pushes.
-
-- Sequential work uses one `gtd/ID-slug` branch and `.worktrees/ID` worktree, explicitly
-  passed between roles. The primary checkout stays on main. `role-worktree` uses
-  `python3 scripts/workflow.py prepare`; never open the same branch in a second worktree.
-- Parallel design/dev parts require a stable PM contract. Their branch/worktree uses
-  the parent ID and a part suffix; board reports use the child ID (`--task-id`).
-- Design owns assets and the Images section; developer owns code, tests, tooling and
-  README implementation updates; PM owns contracts, acceptance criteria and general
-  process documentation. PM validates README accuracy. Shared decisions go through PM.
-- Commits are English, prefixed `[GTD #ID]`. Commit only explicit task paths.
-- Run `python3 scripts/workflow.py check` after committing: clean exact SHA, individual
-  syntax checks, CORE/CDN consistency and `node --test`. Partial checks do not count.
-- Use `scripts/preview.py start|status|stop`: dedicated port and verified root per
-  worktree. Stop your preview at handoff. Never assume port 8000 serves your branch.
-  Previews are reachable only inside the container.
-- Implementation → PM code review and acceptance → lead pushes the task branch and opens or updates
-  its PR → person review → authorized publication. Record the PR URL, full candidate SHA and evidence.
-- `handoff lead` returns to coordination, never self-assignment. Repeated board events
-  reconcile history and actual state before creating tasks or sending another handoff.
-- An interruption preserves changes/ownership; a failed check blocks progress.
-  Agents report dirty paths, merge state and exact next action instead of guessing.
-- Keep worktrees for revision. Remove only clean, released worktrees after publication,
-  from the same environment that created them. Never prune container paths on the host.
-- Verify the PR head matches the approved SHA before publication; a revised candidate needs new PM
-  acceptance and updates the same PR. Main merges use `--no-ff` only after the person's approval.
-  Pushing the merge to main publishes the game and GitHub marks the PR merged. Publication needs recorded
-  authorization for that candidate; do not ask twice for authorization already given.
-  `release-check` verifies main matches the approved version, but does not grant permission.
-  Close tasks only after the deployment is confirmed.
-
-### Skills
-
-`.agents/skills/` is shared with Claude through the `.claude/skills` symlink.
-
-| Skill | Who | When |
+| Skill | When | Output |
 |---|---|---|
-| gtd-new-task | lead | create and route requested work |
-| gtd-relay | lead | reconcile every event and retry |
-| gtd-handoff-brief | lead | supply the next agent's entire context |
-| gtd-status | lead | report actual progress and blockers |
-| feature-split | lead | independent parallel parts and integration readiness |
-| gtd-close | lead | publish the approved version and verify deployment |
-| acceptance-check | pm | refine requests and validate criteria |
-| feature-contract | pm | define shared decisions before parallel work |
-| role-worktree | pm, design, developer | prepare/resume a task safely |
-| design-spec | design | assets, copy and visual decisions |
-| feature-integrate | developer | merge parallel deliverables |
-| technical-review | pm | review the exact candidate's code before acceptance |
-| gtd-turn-end | pm, design, developer | report evidence and transfer ownership |
+| plan | the person asks for a new feature | draft PR on `feature/<slug>` with the plan in `docs/plans/<slug>.md`, design and development split |
+| design | a planned feature needs assets or copy (input: the draft PR) | assets committed and pushed, plan progress updated with each commit |
+| develop | a planned feature needs code (input: the draft PR) | code and tests committed and pushed, plan progress updated with each commit |
+| handoff | runs automatically at the end of design and develop | when both parts are done: plan moved into the PR description, plan file deleted, PR marked ready for review |
+
+### Flow
+
+1. **plan**: reads the code, asks the person about anything ambiguous, creates `feature/<slug>` from `main`,
+   commits the plan and opens a draft PR. If nothing visible changes, Design is `not needed`.
+2. **design** and **develop**: can run at the same time on the same branch. Each one works through its own
+   checklist, commits each item together with the plan update and pushes (`git pull --rebase` first).
+3. **handoff**: the role that finishes last copies the final plan into the PR description, deletes the plan
+   file and marks the PR ready for review. If the other role isn't done, it comments on the PR and stops.
+4. **Review and publication**: the person reviews the PR and merges it on GitHub. Merging into `main`
+   publishes the game, so agents never merge and never push to `main`.
+
+### Who owns what
+
+- **design**: anything the child sees or hears: `assets/**`, on-screen copy in Brazilian Portuguese, layout,
+  HUD, icons, animation feel, and the "Images" section of this file.
+- **develop**: `src/**`, `index.html`, `sw.js`, `tests/**`, tooling, and README updates for controls and structure.
+  Uses the copy from the plan as written; asks the person before changing scope.
+- A role that finds work for the other one adds an unchecked item to the other section and notes it in the
+  plan's Progress, instead of doing it.
+
+### Rules
+
+- Commit messages in English. Stage explicit paths only and check `git status` before committing.
+- Run `python3 scripts/workflow.py check` on the final, clean commit of the development part.
+- Everything in this file still applies: static site, no build, relative paths, English code, Brazilian
+  Portuguese on screen, privacy of the camera image.
+- More detail: [docs/workflow/README.md](docs/workflow/README.md).
 
 ## Structure
 
@@ -200,7 +120,7 @@ The beach palette is peach, sea-glass teal, rose and lilac; the forest palette i
 1. Generate the image in the same style as the others (style prompt and prompts below; generate them all in the
    same image-generator conversation to keep the look consistent).
 2. Save it in `assets/` for Bosque or in the stage folder listed above, with the **exact name** from the table (lowercase, no accents, hyphenated) and in the given format.
-3. Commit locally and follow PM review and acceptance and the person’s publication approval. After the approved deployment, open the site with **Cmd+Shift+R** and look for this console line:
+3. Commit it on the feature branch (skill `design`). After the person merges the PR, open the site with **Cmd+Shift+R** and look for this console line:
    `[Umbrina] images found in assets/: …`.
 
 New image (not in the list yet): register the name in `ASSETS` (`src/assets.js`), use it in
@@ -476,10 +396,10 @@ couldn't move arms and legs. Her color is `SHADOW_COLOR`, at the top of `src/sha
 
 - Syntax: `node --check src/<file>.js` (check only; there is no build step).
 - Tests: `node --test` from the project root (Node 22 or newer).
-- Locally use `python3 scripts/preview.py start` from the task worktree, then drive the returned URL
+- Locally use `python3 scripts/preview.py start` from the checkout, then drive the returned URL
   with Playwright. Check the reported root and commit, screenshot, console and keyboard run. Stop it with
   `python3 scripts/preview.py stop`. The fake webcam cannot validate body gestures; use tests and a real person.
-- Before a verified handoff: commit locally, run `python3 scripts/workflow.py check` and
-  record applicable browser/offline evidence. Full checks require Node 22+ and a clean worktree.
-- In the browser: after pushing, open https://tatsumibruno.github.io/umbrina/ with **Cmd+Shift+R**, play with the
+- Before finishing the development part: commit, run `python3 scripts/workflow.py check` and
+  record browser/offline checks in the plan. Full checks require Node 22+ and a clean checkout.
+- In the browser: after the PR is merged, open https://tatsumibruno.github.io/umbrina/ with **Cmd+Shift+R**, play with the
   keyboard and check that the console has no errors. Camera mode needs a real person in front of the webcam.

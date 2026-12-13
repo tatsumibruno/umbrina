@@ -1,0 +1,75 @@
+---
+name: design
+description: Use to produce the design part of a planned Umbrina feature (assets, pt-BR copy, visual decisions) from its draft PR. Commits and pushes each item and keeps the plan's progress up to date, then runs handoff.
+---
+
+# Design a planned feature
+
+Input: the number or URL of a draft PR created by `plan`. Output: commits pushed to the PR
+branch with the planned assets, each one also updating the plan file.
+
+## 1. Pick the PR
+
+If no PR was given, list the recent drafts and ask the person which one:
+
+```bash
+gh pr list --draft --limit 10 --json number,title,headRefName,updatedAt
+```
+
+Then check out its branch and read the plan:
+
+```bash
+gh pr view <n> --json headRefName,isDraft,body
+git fetch origin && git switch <branch> && git pull --rebase
+```
+
+The plan is the file in `docs/plans/` on that branch. Read the whole plan and `AGENTS.md`
+(especially "Images"). If the PR is not a draft, or the plan has no file, stop and tell the person.
+If Design is `not needed` or already `done`, say so and go straight to step 4.
+
+## 2. Start
+
+Set `Status: in progress` in the Design section, add a line to Progress
+(`- <YYYY-MM-DD> design: started`), commit and push.
+
+## 3. Work item by item
+
+For each unchecked item in the Design section:
+
+1. Produce it.
+   - Images: follow AGENTS.md "Images": exact file name and folder, format and size, real alpha
+     for sprites, the object touching the bottom edge where required, seamless tiles and skies,
+     the same picture-book style and the stage palette. Look at each image before committing it.
+   - Copy: Brazilian Portuguese, simple and friendly for kids and families. Write the exact text
+     into the plan so development can use it as written.
+   - New images or prompts: update the tables and prompts in AGENTS.md "Images".
+2. Tick the item in the plan (`- [x]`) and add a Progress line, e.g.
+   `- <YYYY-MM-DD> design: assets/rain/puddle.png`.
+3. Commit the item and the plan together, then push:
+
+```bash
+git add <the item's files> docs/plans/<slug>.md
+git commit -m "Add <item> for <feature>"
+git pull --rebase && git push
+```
+
+Rules:
+
+- Stay in design: don't edit `src/`, `index.html`, `sw.js` or `tests/`. If code is needed to show
+  an asset, that is development's job; if the plan forgot it, add an unchecked item to the
+  Development section and mention it in Progress.
+- Development may be pushing to the same branch: always `git pull --rebase` before pushing.
+  If the plan conflicts, keep both sides' changes and only touch the Design section.
+- Stage explicit paths only; check `git status` before each commit. Commit messages in English.
+- If you can't produce an item (e.g. no image generation available), leave it unchecked, add
+  `(blocked: <reason>)` to it, record it in Progress and go on with the rest.
+
+## 4. Finish
+
+When every Design item is checked, set `Status: done`, add `- <YYYY-MM-DD> design: done`,
+commit and push. If something is blocked, leave the status `in progress`.
+
+Then **run the `handoff` skill** (`.agents/skills/handoff/SKILL.md`) as role `design` with the
+same PR. Do this automatically, without asking.
+
+Never push to `main` and never merge.

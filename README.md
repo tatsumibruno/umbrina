@@ -118,31 +118,24 @@ tests/              testes da detecção de pulo/agachamento
 
 ## Fluxo de desenvolvimento com agentes
 
-O guia de operação está em [docs/workflow/README.md](docs/workflow/README.md).
-As skills em `.agents/skills/` são compartilhadas com o Claude pelo link `.claude/skills`.
+Cada novidade vira um pull request. As skills ficam em `.agents/skills/` e são compartilhadas com o
+Claude pelo link `.claude/skills`. O guia completo está em [docs/workflow/README.md](docs/workflow/README.md).
 
-Cada tarefa sequencial usa a mesma branch e pasta de trabalho entre PM, design e
-desenvolvedor. Os scripts precisam de Python 3, Git e Node 22 ou mais recente:
+1. **plan**: planeja a novidade e abre um PR em rascunho, com o plano em `docs/plans/`, separando o
+   design (imagens e textos) da programação.
+2. **design** e **develop**: recebem o número do PR, fazem cada item do plano e enviam um commit por
+   item, marcando o progresso no plano. Os dois podem trabalhar ao mesmo tempo.
+3. **handoff**: roda sozinho no fim de cada um. Quando tudo está pronto, leva o plano para a descrição
+   do PR, apaga o arquivo e deixa o PR pronto para revisão.
+4. Você revisa o PR e faz o merge. O merge em `main` publica o jogo.
+
+Os scripts precisam de Python 3, Git, `gh` e Node 22 ou mais recente:
 
 ```bash
-python3 scripts/workflow.py prepare 42 stage --role developer
-# Entre na pasta indicada pelo comando; use o ID e nome reais da tarefa.
-python3 scripts/workflow.py check --static-only
-# Depois de revisar e fazer o commit local:
-python3 scripts/workflow.py check
-python3 scripts/preview.py start
-python3 scripts/preview.py status
+python3 scripts/workflow.py check   # sintaxe, cache/CDN do sw.js e node --test
+python3 scripts/preview.py start    # prévia local, com URL, pasta e commit
 python3 scripts/preview.py stop
 ```
 
-A prévia informa sua URL, pasta e commit e escolhe uma porta disponível. Ela só
-abre dentro do devcontainer; para ver uma branch de fora, rode no host
-`python3 -m http.server 8080 -d .worktrees/ID`. A verificação
-completa roda sintaxe, conferências de cache/CDN e `node --test`; mudanças depois
-dela exigem nova verificação. Os testes também ensaiam o fluxo em repositórios
-temporários, sem publicar o jogo ou acessar o quadro GTD. O GitHub Actions executa
-as mesmas verificações em pushes para `main`/`gtd/**` e em pull requests.
-
-A entrega passa pela revisão de código e validação do PM e pela sua aprovação.
-Publicação só ocorre com autorização para a versão revisada; a tarefa só termina
-depois de confirmar o deploy.
+A prévia só abre dentro do devcontainer. O GitHub Actions roda as mesmas verificações em pushes para
+`main`/`feature/**` e em pull requests.

@@ -26,3 +26,8 @@ if ssh -T git@github.com 2>&1 | grep -q 'successfully authenticated'; then
 else
   echo 'WARNING: GitHub SSH check failed'
 fi
+
+# GitHub CLI: the login is kept in the umbrina-gh volume.
+if ! gh auth status >/dev/null 2>&1; then
+  echo 'GitHub CLI not logged in: run "gh auth login" once inside the container'
+fi
