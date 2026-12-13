@@ -35,7 +35,7 @@ and then continues it from where it stopped.
 - [ ] The buttons don't cover the HUD, hints or the camera thumbnail (bottom-left), also on a tablet-sized screen.
 
 ## Design
-Status: pending
+Status: in progress
 
 ### Assets
 - [ ] Inline SVG icons (no image files) for the two buttons, in the style of the sound button's SVG in
@@ -68,3 +68,4 @@ Depends on design: icons and copy; until then use simple placeholder SVGs and th
 
 ## Progress
 - 2026-12-13 plan: created
+- 2026-12-13 design: started
