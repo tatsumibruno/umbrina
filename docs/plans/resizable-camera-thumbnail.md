@@ -68,7 +68,7 @@ Status: in progress
       (handle, anchored at the bottom-left corner), `stopPropagation` so game input is untouched; apply the rect
       through `clampThumb`; save `{ x, y, w }` to `localStorage` (`camThumbRect`) on pointer up; restore on load
       and re-clamp on `resize`. Ignore bad saved values.
-- [ ] Sharp drawing: in `drawCameraViews`, set the canvas `width`/`height` from the displayed width times
+- [x] Sharp drawing: in `drawCameraViews`, set the canvas `width`/`height` from the displayed width times
       `devicePixelRatio` (capped) instead of the fixed 240, only when it changes.
 - [ ] Browser check with `scripts/preview.py` + Playwright: drag to move and resize with the mouse, reload
       persistence, window resize clamp, no jump while dragging; record in Progress.
@@ -86,3 +86,4 @@ above; design refines `src/style.css` / the handle markup afterwards.
 - 2026-12-13 develop: layout tests
 - 2026-12-13 develop: `#camThumbBox` with a plain resize handle (kept out of the tab order, since keyboard resizing is out of scope); design can restyle it
 - 2026-12-13 develop: drag to move and resize (mouse and touch), saved in `camThumbRect`
+- 2026-12-13 develop: thumbnail canvas drawn at the displayed size (pixel ratio capped at 2)

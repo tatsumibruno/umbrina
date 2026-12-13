@@ -5,7 +5,7 @@ import { GestureDetector, measure } from './gestures.js';
 import { Sound } from './audio.js';
 import { loadAssets } from './assets.js';
 import { STAGES } from './stages.js';
-import { clampThumb, defaultThumb, resizeThumb, parseThumb } from './thumb-layout.js';
+import { THUMB, clampThumb, defaultThumb, resizeThumb, parseThumb } from './thumb-layout.js';
 
 const $ = (id) => document.getElementById(id);
 // optional images from assets/ (anything missing uses the visuals drawn in code)
@@ -313,6 +313,16 @@ for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
   thumbBox.addEventListener(type, (e) => { if (thumbDrag?.id === e.pointerId) endThumbDrag(); });
 }
 
+/** Draws at the size shown on screen, so a big thumbnail stays sharp. */
+function sizeThumbCanvas() {
+  const canvas = $('camThumb');
+  const w = Math.round((thumbRect.w - 2 * THUMB.border) * Math.min(devicePixelRatio || 1, 2));
+  const h = Math.round(w / pose.aspect);
+  // only when it changes: setting the size clears the canvas
+  if (canvas.width !== w) canvas.width = w;
+  if (canvas.height !== h) canvas.height = h;
+}
+
 // ---------- per-frame steps ----------
 const dctx = $('debugCanvas').getContext('2d');
 const tctx = $('camThumb').getContext('2d');
@@ -376,8 +386,7 @@ function drawCameraViews(camOn) {
   if (!thumbOn) endThumbDrag(); // hidden in the middle of a drag (V or Esc)
   else {
     layoutThumb();
-    const tw = 240, th = Math.round(tw / pose.aspect);
-    if ($('camThumb').height !== th) $('camThumb').height = th;
+    sizeThumbCanvas();
     pose.draw(tctx, { ...drawOpts, labels: false });
   }
   if (camOn && !$('debug').classList.contains('hidden')) {
