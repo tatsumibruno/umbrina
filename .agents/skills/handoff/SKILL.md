@@ -5,13 +5,17 @@ description: Use at the end of the design or develop skill (they run it automati
 
 # Hand off a planned feature
 
-Input: the PR and the role that just finished (`design` or `develop`). Whoever finishes last
+Input: the PR, the role that just finished (`design` or `develop`) and its worktree (`$WT`). Whoever finishes last
 turns the PR into "ready for review".
 
 ## 1. Get the latest state
 
+Work in the caller's worktree; never switch branches in the main checkout. Its HEAD is detached,
+so pull and push name the branch:
+
 ```bash
-git fetch origin && git switch <branch> && git pull --rebase
+cd "$WT"
+git pull --rebase origin <branch>
 git status
 ```
 
@@ -53,7 +57,8 @@ gh pr edit <n> --body-file <body file>
 ```bash
 git rm docs/plans/<slug>.md
 git commit -m "Remove the plan for <feature>"
-git pull --rebase && git push
+git pull --rebase origin <branch>
+git push origin HEAD:<branch>
 ```
 
 4. Mark the PR ready for review:
@@ -66,5 +71,7 @@ gh pr ready <n>
 
 Tell the person, in Brazilian Portuguese: the PR URL, whether it is now ready for review or
 still waiting for the other role (and for what), and anything that needs a real person to test.
+
+Don't remove the worktree here: the calling skill does that after `handoff` returns.
 
 Never merge and never push to `main`: publishing the game is the person's decision.

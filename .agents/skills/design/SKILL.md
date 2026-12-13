@@ -8,7 +8,7 @@ description: Use to produce the design part of a planned Umbrina feature (assets
 Input: the number or URL of a draft PR created by `plan`. Output: commits pushed to the PR
 branch with the planned assets, each one also updating the plan file.
 
-## 1. Pick the PR
+## 1. Pick the PR and open a worktree
 
 If no PR was given, list the recent drafts and ask the person which one:
 
@@ -16,16 +16,41 @@ If no PR was given, list the recent drafts and ask the person which one:
 gh pr list --draft --limit 10 --json number,title,headRefName,updatedAt
 ```
 
-Then check out its branch and read the plan:
+Then get its branch:
 
 ```bash
 gh pr view <n> --json headRefName,isDraft,body
-git fetch origin && git switch <branch> && git pull --rebase
+```
+
+### Open your own worktree
+
+Always work in a new worktree created for this run, never in the main checkout or in another
+role's worktree. Design and develop can run at the same time on the same branch, and git checks
+a branch out in only one place, so the worktree uses a detached HEAD at the PR branch:
+
+```bash
+MAIN="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
+WT="$MAIN/.worktrees/design-<slug>"
+git -C "$MAIN" fetch origin <branch>
+git -C "$MAIN" worktree add --detach "$WT" origin/<branch>
+cd "$WT"
+```
+
+`.worktrees/` is git-ignored. If `$WT` already exists (an earlier run stopped halfway), check it as
+in the last step: if it is clean and has nothing unpushed, remove it and create it again; otherwise
+stop and ask the person what to do with what is left there.
+
+From here on every command runs in `$WT`, including `handoff`. Because HEAD is detached, pull and
+push always name the branch:
+
+```bash
+git pull --rebase origin <branch>
+git push origin HEAD:<branch>
 ```
 
 The plan is the file in `docs/plans/` on that branch. Read the whole plan and `AGENTS.md`
 (especially "Images"). If the PR is not a draft, or the plan has no file, stop and tell the person.
-If Design is `not needed` or already `done`, say so and go straight to step 4.
+If Design is `not needed` or already `done`, say so and go straight to step 4 (still in the worktree).
 
 ## 2. Start
 
@@ -50,7 +75,8 @@ For each unchecked item in the Design section:
 ```bash
 git add <the item's files> docs/plans/<slug>.md
 git commit -m "Add <item> for <feature>"
-git pull --rebase && git push
+git pull --rebase origin <branch>
+git push origin HEAD:<branch>
 ```
 
 Rules:
@@ -58,7 +84,7 @@ Rules:
 - Stay in design: don't edit `src/`, `index.html`, `sw.js` or `tests/`. If code is needed to show
   an asset, that is development's job; if the plan forgot it, add an unchecked item to the
   Development section and mention it in Progress.
-- Development may be pushing to the same branch: always `git pull --rebase` before pushing.
+- Development may be pushing to the same branch: always `git pull --rebase origin <branch>` before pushing.
   If the plan conflicts, keep both sides' changes and only touch the Design section.
 - Stage explicit paths only; check `git status` before each commit. Commit messages in English.
 - If you can't produce an item (e.g. no image generation available), leave it unchecked, add
@@ -70,6 +96,24 @@ When every Design item is checked, set `Status: done`, add `- <YYYY-MM-DD> desig
 commit and push. If something is blocked, leave the status `in progress`.
 
 Then **run the `handoff` skill** (`.agents/skills/handoff/SKILL.md`) as role `design` with the
-same PR. Do this automatically, without asking.
+same PR and the same worktree (`$WT`). Do this automatically, without asking. Then go on to step 5.
+
+## 5. Remove the worktree
+
+Always do this when the run ends, also when `handoff` stopped early or an item is blocked, once
+everything is committed and pushed:
+
+```bash
+cd "$WT"
+git status --porcelain                     # must print nothing
+git fetch origin <branch>
+git log --oneline origin/<branch>..HEAD    # must print nothing
+cd "$MAIN"
+git worktree remove "$WT"
+git worktree prune
+```
+
+If either check prints something, commit and push it first. If that isn't possible, keep the
+worktree, never use `--force`, and tell the person its path and what is left in it.
 
 Never push to `main` and never merge.
