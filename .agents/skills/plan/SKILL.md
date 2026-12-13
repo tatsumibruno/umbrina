@@ -79,6 +79,9 @@ Rules for a good plan:
   "Images" section; development owns `src/**`, `index.html`, `sw.js`, `tests/**` and README.
   If design decides the copy, development uses it as written.
 - The game must keep working with no images: plan the code-drawn fallback for every new asset.
+- Every Design asset item names the file design will commit under `assets/` (images, and icons as
+  `.svg` files). Never ask design to put markup or file content in the plan; development loads the
+  file.
 - Respect the project rules: static site, no build, pinned CDN versions, relative paths,
   camera image never leaves the browser.
 - If Design is `not needed`, delete its subsections and keep only the `Status` line.
