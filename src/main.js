@@ -5,6 +5,7 @@ import { GestureDetector, measure } from './gestures.js';
 import { Sound } from './audio.js';
 import { loadAssets } from './assets.js';
 import { STAGES } from './stages.js';
+import { clampThumb, defaultThumb, resizeThumb, parseThumb } from './thumb-layout.js';
 
 const $ = (id) => document.getElementById(id);
 // optional images from assets/ (anything missing uses the visuals drawn in code)
@@ -254,6 +255,64 @@ function downloadLog() {
   flash('log salvo em Downloads', '#93c5fd');
 }
 
+// ---------- camera thumbnail: move and resize ----------
+const thumbBox = $('camThumbBox');
+let thumbWanted = parseThumb(localStorage.getItem('camThumbRect')); // null = default corner
+let thumbRect = null;       // what is on screen now: thumbWanted kept inside the window
+let thumbDrag = null;       // { id, resize, x, y, start, moved }
+
+const viewport = () => ({ width: innerWidth, height: innerHeight });
+
+/** Puts the box where it belongs. Runs every frame, so window and video size changes are followed. */
+function layoutThumb() {
+  const view = viewport();
+  const next = thumbWanted ? clampThumb(thumbWanted, pose.aspect, view) : defaultThumb(pose.aspect, view);
+  if (thumbRect && next.x === thumbRect.x && next.y === thumbRect.y && next.w === thumbRect.w) return;
+  thumbRect = next;
+  Object.assign(thumbBox.style, { left: `${next.x}px`, top: `${next.y}px`, width: `${next.w}px`, bottom: 'auto' });
+}
+
+thumbBox.addEventListener('pointerdown', (e) => {
+  e.stopPropagation();
+  e.preventDefault(); // no focus, text selection or native image drag: Space keeps jumping
+  if (thumbDrag || e.button !== 0 || !thumbRect) return;
+  const resize = !!e.target.closest('#camThumbResize');
+  thumbDrag = { id: e.pointerId, resize, x: e.clientX, y: e.clientY, start: thumbRect, moved: false };
+  thumbBox.setPointerCapture(e.pointerId);
+  thumbBox.classList.add('dragging');
+});
+
+thumbBox.addEventListener('pointermove', (e) => {
+  if (thumbDrag?.id !== e.pointerId) return;
+  e.stopPropagation();
+  const { resize, start } = thumbDrag;
+  const dx = e.clientX - thumbDrag.x, dy = e.clientY - thumbDrag.y;
+  if (!dx && !dy && !thumbDrag.moved) return;
+  thumbDrag.moved = true;
+  if (resize) {
+    // the finger's movement projected on the box diagonal (dragging up or right grows)
+    const grow = (dx - dy / pose.aspect) / (1 + 1 / pose.aspect ** 2);
+    thumbWanted = resizeThumb(start, start.w + grow, pose.aspect, viewport());
+  } else {
+    thumbWanted = clampThumb({ x: start.x + dx, y: start.y + dy, w: start.w }, pose.aspect, viewport());
+  }
+  layoutThumb();
+});
+
+function endThumbDrag() {
+  if (!thumbDrag) return;
+  const { id, moved } = thumbDrag;
+  thumbDrag = null;
+  thumbBox.classList.remove('dragging');
+  if (thumbBox.hasPointerCapture(id)) thumbBox.releasePointerCapture(id);
+  if (!moved) return;
+  const { x, y, w } = thumbWanted;
+  localStorage.setItem('camThumbRect', JSON.stringify({ x, y, w }));
+}
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  thumbBox.addEventListener(type, (e) => { if (thumbDrag?.id === e.pointerId) endThumbDrag(); });
+}
+
 // ---------- per-frame steps ----------
 const dctx = $('debugCanvas').getContext('2d');
 const tctx = $('camThumb').getContext('2d');
@@ -313,8 +372,10 @@ function drawCameraViews(camOn) {
   // poses in player order (P1, P2), for drawing
   const drawOpts = { poses: playerPoses.slice(0, players), detectors };
   const thumbOn = showThumb && camOn && mode !== 'menu';
-  $('camThumbBox').classList.toggle('hidden', !thumbOn);
-  if (thumbOn) {
+  thumbBox.classList.toggle('hidden', !thumbOn);
+  if (!thumbOn) endThumbDrag(); // hidden in the middle of a drag (V or Esc)
+  else {
+    layoutThumb();
     const tw = 240, th = Math.round(tw / pose.aspect);
     if ($('camThumb').height !== th) $('camThumb').height = th;
     pose.draw(tctx, { ...drawOpts, labels: false });

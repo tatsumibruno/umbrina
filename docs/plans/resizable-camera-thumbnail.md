@@ -64,7 +64,7 @@ Status: in progress
       (copy from the Design section); move the fixed positioning and the `hidden` toggle to the container in
       `src/style.css` and `src/main.js` (`drawCameraViews`). Give the box `pointer-events: auto` and
       `touch-action: none`; keep it below the round buttons' z-index.
-- [ ] Drag and resize in `src/main.js`: Pointer Events with `setPointerCapture` for move (body) and resize
+- [x] Drag and resize in `src/main.js`: Pointer Events with `setPointerCapture` for move (body) and resize
       (handle, anchored at the bottom-left corner), `stopPropagation` so game input is untouched; apply the rect
       through `clampThumb`; save `{ x, y, w }` to `localStorage` (`camThumbRect`) on pointer up; restore on load
       and re-clamp on `resize`. Ignore bad saved values.
@@ -85,3 +85,4 @@ above; design refines `src/style.css` / the handle markup afterwards.
 - 2026-12-13 develop: layout helper `src/thumb-layout.js`, added to `sw.js` CORE (cache v3)
 - 2026-12-13 develop: layout tests
 - 2026-12-13 develop: `#camThumbBox` with a plain resize handle (kept out of the tab order, since keyboard resizing is out of scope); design can restyle it
+- 2026-12-13 develop: drag to move and resize (mouse and touch), saved in `camThumbRect`
