@@ -22,17 +22,17 @@ and drag it to another spot. The size and position are remembered between runs a
 - Showing the thumbnail on the menu (it stays hidden there, as today).
 
 ## Acceptance criteria
-- [ ] With the thumbnail visible during a run, dragging the corner handle grows and shrinks it; the video
+- [x] With the thumbnail visible during a run, dragging the corner handle grows and shrinks it; the video
       is never stretched.
-- [ ] Width is clamped between 160 px and `min(640 px, 60% of the window width)`; height follows the aspect.
-- [ ] Dragging the thumbnail moves it; it cannot be dragged partly off screen.
-- [ ] Shrinking the browser window pulls the thumbnail back fully on screen (and smaller if needed).
-- [ ] After reloading the page, the thumbnail comes back with the same size and position.
-- [ ] Without any saved value, the thumbnail looks exactly like today (240 px, bottom-left, 16 px margin).
-- [ ] Dragging the thumbnail never triggers a jump, a crouch or other game input, and works with touch
+- [x] Width is clamped between 160 px and `min(640 px, 60% of the window width)`; height follows the aspect.
+- [x] Dragging the thumbnail moves it; it cannot be dragged partly off screen.
+- [x] Shrinking the browser window pulls the thumbnail back fully on screen (and smaller if needed).
+- [x] After reloading the page, the thumbnail comes back with the same size and position.
+- [x] Without any saved value, the thumbnail looks exactly like today (240 px, bottom-left, 16 px margin).
+- [x] Dragging the thumbnail never triggers a jump, a crouch or other game input, and works with touch
       (no page scroll or zoom while dragging).
-- [ ] The thumbnail and handle never cover the round buttons (sound, camera, recalibrate) in their default spot.
-- [ ] `node --test` passes, including the new layout tests.
+- [x] The thumbnail and handle never cover the round buttons (sound, camera, recalibrate) in their default spot.
+- [x] `node --test` passes, including the new layout tests.
 
 ## Design
 Status: pending
@@ -53,7 +53,7 @@ None: the handle and the hover/drag states are drawn in CSS/SVG inline, in the s
 - [ ] Default look unchanged: 240 px, rounded 12 px corners, `#ffffff55` border, shadow.
 
 ## Development
-Status: in progress
+Status: done
 
 - [x] Pure layout helper: new `src/thumb-layout.js` (no DOM) with `clampThumb({ x, y, w }, aspect, viewport)`
       returning a rect kept on screen and within the size limits, plus the defaults (240 px, 16 px margin,
@@ -70,7 +70,7 @@ Status: in progress
       and re-clamp on `resize`. Ignore bad saved values.
 - [x] Sharp drawing: in `drawCameraViews`, set the canvas `width`/`height` from the displayed width times
       `devicePixelRatio` (capped) instead of the fixed 240, only when it changes.
-- [ ] Browser check with `scripts/preview.py` + Playwright: drag to move and resize with the mouse, reload
+- [x] Browser check with `scripts/preview.py` + Playwright: drag to move and resize with the mouse, reload
       persistence, window resize clamp, no jump while dragging; record in Progress.
 - [x] `sw.js`: add `src/thumb-layout.js` to `CORE`, bump `CACHE`.
 - [x] `README.md`: mention that the camera thumbnail can be moved and resized. `AGENTS.md`: add
@@ -88,3 +88,11 @@ above; design refines `src/style.css` / the handle markup afterwards.
 - 2026-12-13 develop: drag to move and resize (mouse and touch), saved in `camThumbRect`
 - 2026-12-13 develop: thumbnail canvas drawn at the displayed size (pixel ratio capped at 2)
 - 2026-12-13 develop: README and AGENTS.md structure
+- 2026-12-13 develop: browser check in Playwright with a simulated camera (test pattern and landmarks in place of
+  `src/pose.js`): default spot, move, resize, limits, reload, window resize, mouse and touch, no jump while
+  dragging, `V`/`Esc` mid-drag, round buttons clear, offline load with cache `umbrina-v3`. Not tried with a real
+  webcam and person.
+- 2026-12-13 develop: open question for the person: the thumbnail is drawn above the calibration and ending cards
+  (as before), but it now takes clicks, so at maximum size in the default corner it blocks "Correr de novo"
+  (`Enter`, jumping or moving the thumbnail still work). Not changed: the plan doesn't cover it.
+- 2026-12-13 develop: done (node --check, node --test, workflow.py check, browser and offline checks)
