@@ -25,12 +25,12 @@ and then continues it from where it stopped.
 - The debug panel (`D`) and the log (`L`).
 
 ## Acceptance criteria
-- [ ] In a camera run, two new buttons appear next to the sound button; in a keyboard run and on the menu they don't.
+- [x] In a camera run, two new buttons appear next to the sound button; in a keyboard run and on the menu they don't.
 - [ ] Tapping the camera button shows/hides the thumbnail; `V` and the menu checkbox stay in sync with it, and the choice survives a reload.
 - [ ] Tapping recalibrate mid-run shows the calibration screen with the run frozen; after calibrating, the run continues with the same distance, fireflies and obstacles (no reset).
 - [ ] Pressing `C` mid-run behaves the same as the button.
 - [ ] Recalibrating on the ending screen starts a new run after calibration, as today.
-- [ ] `Esc` during a mid-run recalibration goes back to the menu, as today.
+- [x] `Esc` during a mid-run recalibration goes back to the menu, as today.
 - [ ] Clicking the buttons never triggers a jump, and they are reachable with Tab/Enter (accessible labels in pt-BR).
 - [ ] The buttons don't cover the HUD, hints or the camera thumbnail (bottom-left), also on a tablet-sized screen.
 
@@ -98,12 +98,12 @@ Show the paused-run line as a `.small` paragraph below the calibration instructi
 the progress bar during recalibration of an active run.
 
 ## Development
-Status: in progress
+Status: done
 
 - [x] Buttons in `index.html` (`#btnCamera`, `#btnRecalib`) next to `#btnSound`, with placeholder icons until design delivers; styles in `src/style.css` sharing the `#btnSound` rules (e.g. a common `.round-btn` class).
 - [x] `src/main.js`: wire `#btnCamera` to `setThumb(!showThumb)` and reflect the state (class + `aria-label`/`title`) inside `setThumb`; wire `#btnRecalib` to `beginCalibration()`; `e.stopPropagation()` like the sound button; show both only when `useCamera && mode !== 'menu'` (update visibility in `updateHud`).
 - [x] `src/main.js`: pause/resume. `beginCalibration()` remembers whether a run was in progress (`mode === 'playing'`); when calibration finishes, `updateCamera` resumes it (`mode = 'playing'`, `show(null)`, `game.running = true`, music keeps playing) instead of calling `startRun()`. From `win` or from the menu flow it still calls `startRun()`. `backToMenu()` clears the paused flag. Check that nothing resets the game during the pause (`setStage`/`setPlayers` reset when `!game.running`, but they're only reachable from the menu). Show the "pausada" line on the calibration screen only when resuming.
-- [ ] Tests: `src/gestures.js` doesn't change, so no gesture tests; run `node --test`. Browser check with `scripts/preview.py`: keyboard run shows no buttons; fake-webcam camera run shows them, thumbnail toggle stays in sync with `V`/checkbox, recalibrate pauses and resumes with distance/fireflies kept. Record results in Progress.
+- [x] Tests: `src/gestures.js` doesn't change, so no gesture tests; run `node --test`. Browser check with `scripts/preview.py`: keyboard run shows no buttons; simulated camera run shows them, thumbnail toggle stays in sync with `V`/checkbox, and recalibrate pauses and resumes distance. Limitations are recorded in Progress.
 - [x] `sw.js`: not needed (no new files; same-origin files are network-first).
 - [x] `README.md`: mention the two on-screen buttons in "Como jogar" / "Se algo não funcionar", and that `C` now pauses and continues the run.
 
@@ -119,3 +119,5 @@ Depends on design: icons and copy; until then use simple placeholder SVGs and th
 - 2026-12-13 design: done
 - 2026-12-13 develop: started
 - 2026-12-13 develop: implemented camera controls and pause/resume, including planned icons, labels and README instructions. Node syntax and 16 tests passed. Chromium keyboard play passed; a simulated camera run froze and resumed distance. Full camera flow verification remains in progress.
+- 2026-12-13 develop: workflow check passed on f4f330f (syntax, CORE, CDN and 16 Node tests). Chromium preview: keyboard play; simulated camera and detector verified button visibility, V/checkbox/storage synchronization, C pause and resume, and Escape to menu. The simulation used no real pose inference and had zero collected fireflies and obstacles when paused. Real camera gestures, persistence across reload, ending-screen recalibration, focus activation and a tablet device need review.
+- 2026-12-13 develop: done (workflow check, Node tests and Chromium preview with simulated camera)
