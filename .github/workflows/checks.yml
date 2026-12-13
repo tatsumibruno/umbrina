@@ -2,7 +2,7 @@ name: Verify game and workflow
 
 on:
   push:
-    branches: [main, 'gtd/**']
+    branches: [main, 'feature/**']
   pull_request:
   workflow_dispatch:
 
