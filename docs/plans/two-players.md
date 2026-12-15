@@ -51,7 +51,7 @@ broken.
 Status: in progress
 
 ### Assets
-- [ ] `assets/explorer-back-2.png`: painted back view of player 2's shadow (same hair and cape as `explorer-back.png`,
+- [x] `assets/explorer-back-2.png`: painted back view of player 2's shadow (same hair and cape as `explorer-back.png`,
       scarf in the player 2 color). Transparent PNG, portrait, same size and framing as `explorer-back.png` so it lines up
       on the 3D body. Shared across all stages, like `explorer-back.png`. Prompt: follow `docs/images/bosque.md`
       (explorer entry), changing only the scarf color. Code fallback: without it, player 2 uses the code-drawn costume
@@ -62,7 +62,7 @@ Status: in progress
 - [x] Thumbnail skeleton colors and labels: confirm a skeleton/label color for each kid that matches their scarf and
       stays readable over a live camera picture (today: cyan `#22d3ee` and pink `#f472b6`). Describe the label style
       (size relative to the thumbnail, outline or background pill) under Visual notes.
-- [ ] `docs/images/README.md` (and the explorer entry in `docs/images/bosque.md`): add the `explorer-back-2.png` slot.
+- [x] `docs/images/README.md` (and the explorer entry in `docs/images/bosque.md`): add the `explorer-back-2.png` slot.
 
 ### Copy (pt-BR)
 Only when 2 kids play. Design confirms or adjusts each text; development uses what's written here.
@@ -140,3 +140,5 @@ without it (code-drawn costume with the player 2 scarf).
 - 2026-12-15 design: confirmed the thumbnail labels.
 
 - 2026-12-15 design: reviewed the existing two-player instructions and messages; retain them as written.
+
+- 2026-12-15 design: added the transparent player 2 explorer sprite and documented both shared explorer slots and prompts.
