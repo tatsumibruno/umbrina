@@ -98,7 +98,7 @@ Status: in progress
       in `src/game.js` / `src/props.js` (lanes, obstacle widths, firefly lanes, weather clearance around both shadows,
       holding-hands link, lighthouse, win animation, stage/player switching and disposal). List each issue found and
       its fix in Progress.
-- [ ] Thumbnail for 2 kids: in `PoseTracker.draw` (`src/pose.js`), take the per-player colors from one shared place
+- [x] Thumbnail for 2 kids: in `PoseTracker.draw` (`src/pose.js`), take the per-player colors from one shared place
       that matches the scarf colors (exported next to `SHADOW_COLOR` in `src/shadow.js`, or passed in from
       `src/main.js`), and draw the Design label ("Criança {n}") in the Design style instead of "J{n}", scaled with the
       thumbnail and kept inside the canvas. Called from `drawCameraViews` in `src/main.js`; the debug panel keeps working.
@@ -115,6 +115,7 @@ Depends on design: the scarf color, the thumbnail colors and label style, and th
 without it (code-drawn costume with the player 2 scarf).
 
 ## Progress
+- 2026-12-15 develop: matched outlined skeletons and clamped labels to the scarf colors in the thumbnail and debug view.
 - 2026-12-15 develop: wired the mint scarf and optional shared player 2 portrait, with a code-drawn fallback; registered both additions for offline use.
 - 2026-12-15 develop: tested selection, mirrored sides, third-person exclusion, and proximity hysteresis.
 - 2026-12-15 develop: extracted camera player assignment and proximity hysteresis into a pure module; added it to offline core.

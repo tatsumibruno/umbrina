@@ -139,7 +139,7 @@ export class PoseTracker {
    * detectors: one per player, for the reference lines (jump / base / crouch).
    * People in the picture who aren't playing are drawn in grey.
    */
-  draw(ctx, { poses = [], detectors = [], lines = true, labels = true } = {}) {
+  draw(ctx, { poses = [], detectors = [], lines = true, labels = true, colors = ['#ffae74', '#75e5d1'] } = {}) {
     const { width: w, height: h } = ctx.canvas;
     ctx.save();
     ctx.translate(w, 0);
@@ -150,24 +150,26 @@ export class PoseTracker {
     const X = (p) => (1 - p.x) * w;
     const Y = (p) => p.y * h;
     const s = w / 320; // strokes scale with the canvas size
-    const colors = ['#22d3ee', '#f472b6'];
 
-    const skeleton = (lm, color, dot) => {
-      ctx.strokeStyle = color; ctx.lineWidth = 3 * s; ctx.lineCap = 'round';
-      for (const [a, b] of CONNECTIONS) {
-        if ((lm[a].visibility ?? 1) < 0.4 || (lm[b].visibility ?? 1) < 0.4) continue;
-        ctx.beginPath(); ctx.moveTo(X(lm[a]), Y(lm[a])); ctx.lineTo(X(lm[b]), Y(lm[b])); ctx.stroke();
+    const skeleton = (lm, color) => {
+      ctx.lineCap = 'round';
+      for (const [stroke, width] of [['#2b2147', 6], [color, 3]]) {
+        ctx.strokeStyle = stroke; ctx.lineWidth = width * s;
+        for (const [a, b] of CONNECTIONS) {
+          if ((lm[a].visibility ?? 1) < 0.4 || (lm[b].visibility ?? 1) < 0.4) continue;
+          ctx.beginPath(); ctx.moveTo(X(lm[a]), Y(lm[a])); ctx.lineTo(X(lm[b]), Y(lm[b])); ctx.stroke();
+        }
       }
-      ctx.fillStyle = dot;
       for (const i of [0, 11, 12, 15, 16, 23, 24]) {
         if ((lm[i].visibility ?? 1) < 0.4) continue;
-        ctx.beginPath(); ctx.arc(X(lm[i]), Y(lm[i]), 4 * s, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(X(lm[i]), Y(lm[i]), 4 * s, 0, Math.PI * 2);
+        ctx.fillStyle = color; ctx.fill(); ctx.strokeStyle = '#2b2147'; ctx.lineWidth = 2 * s; ctx.stroke();
       }
     };
 
     // people in the picture who aren't players
     for (const lm of this.landmarksList) {
-      if (!poses.includes(lm)) skeleton(lm, '#9ca3afaa', '#9ca3afaa');
+      if (!poses.includes(lm)) skeleton(lm, '#9ca3afaa');
     }
 
     poses.forEach((lm, k) => {
@@ -189,12 +191,22 @@ export class PoseTracker {
         }
       }
 
-      skeleton(lm, color, '#fff');
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath(); ctx.arc(mx, my, 7 * s, 0, Math.PI * 2); ctx.fill();
-      ctx.font = `bold ${14 * s}px system-ui`;
-      ctx.fillStyle = color;
-      ctx.fillText('J' + (k + 1), mx + 10 * s, my - 10 * s);
+      skeleton(lm, color);
+      if (poses.length > 1) {
+        const fontSize = w * 11 / 160;
+        const padX = fontSize * 0.55, pillH = fontSize * 1.45;
+        const label = `Criança ${k + 1}`;
+        ctx.font = `bold ${fontSize}px system-ui`;
+        const pillW = Math.min(w, ctx.measureText(label).width + 2 * padX);
+        const x = Math.max(0, Math.min(w - pillW, mx - pillW / 2));
+        const headY = lm[0] ? Y(lm[0]) : my;
+        const top = headY - pillH - fontSize * 0.5;
+        const y = Math.max(0, Math.min(h - pillH, top >= 0 ? top : headY + fontSize * 0.5));
+        ctx.fillStyle = '#2b2147'; ctx.beginPath(); ctx.roundRect(x, y, pillW, pillH, pillH / 2); ctx.fill();
+        ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(label, x + pillW / 2, y + pillH / 2, pillW - 2 * padX);
+        ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+      }
     });
 
     if (!poses.some(Boolean)) {

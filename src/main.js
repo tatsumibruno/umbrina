@@ -2,6 +2,7 @@
 // Everything the child reads on screen stays in Brazilian Portuguese on purpose.
 import { Game } from './game.js';
 import { pickPlayers, areTogether } from './players.js';
+import { SCARF_COLORS } from './shadow.js';
 import { GestureDetector, measure } from './gestures.js';
 import { Sound } from './audio.js';
 import { loadAssets } from './assets.js';
@@ -360,14 +361,14 @@ function updateCalibrationScreen(now) {
 /** Camera thumbnail (V) and debug panel (D). */
 function drawCameraViews(camOn) {
   // poses in player order (P1, P2), for drawing
-  const drawOpts = { poses: playerPoses.slice(0, players), detectors };
+  const drawOpts = { poses: playerPoses.slice(0, players), detectors, colors: SCARF_COLORS.map((color) => `#${color.toString(16).padStart(6, '0')}`) };
   const thumbOn = showThumb && camOn && mode !== 'menu';
   thumbBox.classList.toggle('hidden', !thumbOn);
   if (!thumbOn) endThumbDrag(); // hidden in the middle of a drag (V or Esc)
   else {
     layoutThumb();
     sizeThumbCanvas();
-    pose.draw(tctx, { ...drawOpts, labels: false });
+    pose.draw(tctx, { ...drawOpts, lines: false, labels: false });
   }
   if (camOn && !$('debug').classList.contains('hidden')) {
     pose.draw(dctx, drawOpts);
