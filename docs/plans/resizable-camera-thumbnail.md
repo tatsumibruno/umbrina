@@ -35,7 +35,7 @@ and drag it to another spot. The size and position are remembered between runs a
 - [x] `node --test` passes, including the new layout tests.
 
 ## Design
-Status: in progress
+Status: done
 
 ### Assets
 - [`assets/icons/camera-resize.svg`](../../assets/icons/camera-resize.svg) — self-contained SVG for the resize handle.
@@ -109,3 +109,4 @@ Status: in progress
 - 2026-12-15 design: reopened Development for integration of the final handle and drag styles
 - 2026-12-15 design: specified the camera frame border and glow for active drags
 - 2026-12-15 design: confirmed the existing default thumbnail frame, border and shadow
+- 2026-12-15 design: done (SVG visually checked in Playwright; all 26 Node tests passed)
