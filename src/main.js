@@ -1,6 +1,7 @@
 // Umbrina · wires the camera (body) and keyboard to the game.
 // Everything the child reads on screen stays in Brazilian Portuguese on purpose.
 import { Game } from './game.js';
+import { pickPlayers, areTogether } from './players.js';
 import { GestureDetector, measure } from './gestures.js';
 import { Sound } from './audio.js';
 import { loadAssets } from './assets.js';
@@ -165,14 +166,6 @@ function beginCalibration() {
   show('calib');
 }
 
-/** Picks the people: 1 player = the closest one (widest shoulders); 2 = the two closest, left to right. */
-function pickPlayers(list, n) {
-  const size = (lm) => Math.abs(lm[11].x - lm[12].x);
-  const chosen = list.slice().sort((a, b) => size(b) - size(a)).slice(0, n);
-  const cx = (lm) => 1 - (lm[11].x + lm[12].x) / 2;
-  return chosen.sort((a, b) => cx(a) - cx(b));
-}
-
 // ---------- menu ----------
 function busy(text) {
   $('btnStart').disabled = !!text;
@@ -328,11 +321,6 @@ const tctx = $('camThumb').getContext('2d');
 /** Reads the new camera frame: picks the players, runs the gesture detectors and checks "together". */
 function updateCamera(now) {
   playerPoses = pickPlayers(pose.landmarksList, players);
-  // with 2 players and only 1 person in the picture we can't tell who is who: go by position
-  if (players === 2 && playerPoses.length === 1) {
-    const cx = 1 - (playerPoses[0][11].x + playerPoses[0][12].x) / 2;
-    playerPoses = cx < 0.5 ? [playerPoses[0], null] : [null, playerPoses[0]];
-  }
   let allCalibrated = true, anyJustCalibrated = false;
   detectors.forEach((d, i) => {
     const lm = playerPoses[i] || null;
@@ -350,13 +338,7 @@ function updateCamera(now) {
     } else startRun();
   }
 
-  // together? (2 players close to each other → holding hands + superjump)
-  if (players === 2 && playerPoses[0] && playerPoses[1]) {
-    const c = (lm) => ({ x: (lm[11].x + lm[12].x) / 2 * pose.aspect, w: Math.abs(lm[11].x - lm[12].x) * pose.aspect });
-    const a = c(playerPoses[0]), b = c(playerPoses[1]);
-    const gap = Math.abs(a.x - b.x) / ((a.w + b.w) / 2);
-    together = together ? gap < 2.9 : gap < 2.2;
-  } else together = false;
+  together = players === 2 && areTogether(playerPoses, together);
 
   if (mode === 'calibrating') updateCalibrationScreen(now);
 }

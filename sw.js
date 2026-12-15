@@ -25,6 +25,7 @@ const CORE = [
   'src/pose.js',
   'src/pose-worker.js',
   'src/gestures.js',
+  'src/players.js',
   'src/audio.js',
   'src/assets.js',
   'src/thumb-layout.js',

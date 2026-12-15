@@ -86,7 +86,7 @@ Status: in progress
 
 - [x] Turn the mode back on: remove `TWO_PLAYERS_ENABLED` and its `playersRow` toggle in `src/main.js`; read the saved
       `players` value as 1 or 2 only (anything else → 1).
-- [ ] Pure player module: move `pickPlayers`, the one-kid-by-side assignment and the "together" gap check with its
+- [x] Pure player module: move `pickPlayers`, the one-kid-by-side assignment and the "together" gap check with its
       hysteresis from `src/main.js` into `src/players.js` (no DOM); `src/main.js` uses it.
 - [ ] Tests: `tests/players.test.mjs` for picking the 2 closest people, left/right order (mirrored camera), one kid on
       either side, a third person in the frame, and the together on/off hysteresis.
@@ -115,6 +115,7 @@ Depends on design: the scarf color, the thumbnail colors and label style, and th
 without it (code-drawn costume with the player 2 scarf).
 
 ## Progress
+- 2026-12-15 develop: extracted camera player assignment and proximity hysteresis into a pure module; added it to offline core.
 - 2026-12-15 develop: restored the player selector and validate the saved choice.
 - 2026-12-15 develop: started.
 - 2026-12-15 design: started.
