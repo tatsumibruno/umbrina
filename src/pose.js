@@ -193,7 +193,8 @@ export class PoseTracker {
 
       skeleton(lm, color);
       if (poses.length > 1) {
-        const fontSize = w * 11 / 160;
+        // The minimum 160 px thumbnail includes a 2 px border on each side.
+        const fontSize = w * 11 / 156;
         const padX = fontSize * 0.55, pillH = fontSize * 1.45;
         const label = `Criança ${k + 1}`;
         ctx.font = `bold ${fontSize}px system-ui`;

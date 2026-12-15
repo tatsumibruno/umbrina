@@ -94,7 +94,7 @@ Status: in progress
       material); `Game.setPlayers` in `src/game.js` gives player 2 its color and `assets.explorer2`, or the code-drawn
       costume when that image is missing. Register `explorer2: ['explorer-back-2.png']` in `src/assets.js` and pass it
       through in `setStage` in `src/main.js` next to `explorer`.
-- [ ] Stage check with 2 players: run all 5 stages with the keyboard, with and without stage images, and fix what's broken
+- [x] Stage check with 2 players: run all 5 stages with the keyboard, with and without stage images, and fix what's broken
       in `src/game.js` / `src/props.js` (lanes, obstacle widths, firefly lanes, weather clearance around both shadows,
       holding-hands link, lighthouse, win animation, stage/player switching and disposal). List each issue found and
       its fix in Progress.
@@ -115,6 +115,7 @@ Depends on design: the scarf color, the thumbnail colors and label style, and th
 without it (code-drawn costume with the player 2 scarf).
 
 ## Progress
+- 2026-12-15 develop: checked both counts in all stages with accelerated keyboard runs and with all optional images absent; checked both firefly lanes, link, weather clearance and stage switching. Fixed redundant shared-image requests in non-path stages. Adjusted label sizing for the thumbnail border.
 - 2026-12-15 develop: documented the restored mode, scarf colors, player module and shared explorer images.
 - 2026-12-15 develop: applied the approved plural ending and calibration copy, restoring singular copy for one player.
 - 2026-12-15 develop: matched outlined skeletons and clamped labels to the scarf colors in the thumbnail and debug view.
