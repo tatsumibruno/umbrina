@@ -82,7 +82,7 @@ Only when 2 kids play. Design confirms or adjusts each text; development uses wh
 - Thumbnail skeleton colors and label style: player 1 peach `#ffae74`, player 2 mint `#75e5d1`. Draw each skeleton with a dark plum `#2b2147` outline beneath its color for contrast over the camera. Above each skeleton, center the label in a rounded opaque dark plum pill with bold matching-color text. At the 160 px minimum thumbnail width use at least 11 CSS px text; scale proportionally above that size. Clamp each pill inside the canvas and move it below the head if there is no room above. Use the same outline for the single-player skeleton without a label.
 
 ## Development
-Status: pending
+Status: in progress
 
 - [ ] Turn the mode back on: remove `TWO_PLAYERS_ENABLED` and its `playersRow` toggle in `src/main.js`; read the saved
       `players` value as 1 or 2 only (anything else → 1).
@@ -115,6 +115,7 @@ Depends on design: the scarf color, the thumbnail colors and label style, and th
 without it (code-drawn costume with the player 2 scarf).
 
 ## Progress
+- 2026-12-15 develop: started.
 - 2026-12-15 design: started.
 - 2026-12-15 plan: created. Decisions from the person: check everything (cause of hiding unknown), different scarf
   color for player 2, plural copy for 2 kids, shared keyboard keys.
