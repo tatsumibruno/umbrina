@@ -59,7 +59,7 @@ Status: in progress
 - [x] Player 2 scarf color: pick one hex color that reads clearly against `SHADOW_COLOR` (`0x2b2147`) and the
       player 1 peach (`0xffae74`) in all five stages, day and night (suggestion: a mint or sky blue). Write it under
       Visual notes; development puts it in `src/shadow.js`.
-- [ ] Thumbnail skeleton colors and labels: confirm a skeleton/label color for each kid that matches their scarf and
+- [x] Thumbnail skeleton colors and labels: confirm a skeleton/label color for each kid that matches their scarf and
       stays readable over a live camera picture (today: cyan `#22d3ee` and pink `#f472b6`). Describe the label style
       (size relative to the thumbnail, outline or background pill) under Visual notes.
 - [ ] `docs/images/README.md` (and the explorer entry in `docs/images/bosque.md`): add the `explorer-back-2.png` slot.
@@ -79,7 +79,7 @@ Only when 2 kids play. Design confirms or adjusts each text; development uses wh
 ### Visual notes
 - Both shadows must be easy to tell apart at running size, from behind, in all stages and at night.
 - Player 2 scarf color: mint `#75e5d1` (player 1: peach `#ffae74`); use the same mint for the painted scarf and the code-drawn fallback.
-- Thumbnail skeleton colors and label style: <design fills in>
+- Thumbnail skeleton colors and label style: player 1 peach `#ffae74`, player 2 mint `#75e5d1`. Draw each skeleton with a dark plum `#2b2147` outline beneath its color for contrast over the camera. Above each skeleton, center the label in a rounded opaque dark plum pill with bold matching-color text. At the 160 px minimum thumbnail width use at least 11 CSS px text; scale proportionally above that size. Clamp each pill inside the canvas and move it below the head if there is no room above. Use the same outline for the single-player skeleton without a label.
 
 ## Development
 Status: pending
@@ -122,3 +122,5 @@ without it (code-drawn costume with the player 2 scarf).
   skeleton labeled and colored like their scarf.
 
 - 2026-12-15 design: selected mint for player 2 scarf.
+
+- 2026-12-15 design: specified matching thumbnail skeleton colors and readable labels.
