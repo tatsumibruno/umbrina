@@ -87,7 +87,7 @@ game.onWin = ({ fireflies, stars }) => {
   const row = $('starsRow');
   row.setAttribute('aria-label', `${stars} de 3 estrelas`);
   Array.from(row.children).forEach((star, i) => star.classList.toggle('unearned', i >= stars));
-  $('final').textContent = `Você juntou ${fireflies} vaga-lume${fireflies === 1 ? '' : 's'} no caminho.`;
+  $('final').textContent = `${players === 2 ? 'Vocês juntaram' : 'Você juntou'} ${fireflies} vaga-lume${fireflies === 1 ? '' : 's'} no caminho.`;
   show('over');
 };
 
@@ -204,6 +204,15 @@ playerMode = LEGACY_PACE[playerMode] || playerMode;
 function setMode(m) { playerMode = m; localStorage.setItem('playerMode', m); game.setDifficulty(m); setChoice('mode', 'mode', m); }
 function setPlayers(n) {
   players = n; localStorage.setItem('players', n);
+  $('over').querySelector('h2').textContent = n === 2 ? 'Vocês chegaram ao Farol!' : 'Você chegou ao Farol!';
+  $('over').querySelector('.story').innerHTML = n === 2
+    ? 'E descobriram um segredo: no escuro a sombra não some…<br><b>ela vira estrela.</b>'
+    : 'E descobriu um segredo: no escuro a sombra não some…<br><b>ela vira estrela.</b>';
+  $('calibPaused').textContent = n === 2
+    ? 'A corrida está pausada. Ela continua quando vocês terminarem!'
+    : 'A corrida está pausada. Ela continua quando você terminar!';
+  $('calib').querySelector('.dim').textContent = n === 2
+    ? 'As sombras já estão imitando vocês lá atrás' : 'Sua sombra já está te imitando lá atrás';
   game.setPlayers(n); setChoice('plr', 'plr', n);
   if (pose) pose.numPoses = n;
   syncStartButton();
@@ -350,7 +359,7 @@ function updateCalibrationScreen(now) {
   const idx = detectors.indexOf(d0);
   const prog = detectors.reduce((s, d) => s + d.calibrationProgress(now), 0) / detectors.length;
   const step = Math.min(3, Math.floor(d0.calibrationProgress(now) * 3) + 1);
-  $('calibStep').textContent = (players === 2 ? `Jogador ${idx + 1} · ` : '') +
+  $('calibStep').textContent = (players === 2 ? `Criança ${idx + 1} · ` : '') +
     `Preparando · passo ${step} de 3`;
   $('calibBar').style.width = `${prog * 100}%`;
   $('calibMsg').textContent = d0.lost

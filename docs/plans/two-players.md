@@ -102,7 +102,7 @@ Status: in progress
       that matches the scarf colors (exported next to `SHADOW_COLOR` in `src/shadow.js`, or passed in from
       `src/main.js`), and draw the Design label ("Criança {n}") in the Design style instead of "J{n}", scaled with the
       thumbnail and kept inside the canvas. Called from `drawCameraViews` in `src/main.js`; the debug panel keeps working.
-- [ ] Plural copy: use the Design copy in `index.html` / `src/main.js` when `players === 2`, and restore the singular
+- [x] Plural copy: use the Design copy in `index.html` / `src/main.js` when `players === 2`, and restore the singular
       text for 1 player (end screen, calibration prefix, paused message, footer).
 - [x] `sw.js`: add `src/players.js` to `CORE` and `assets/explorer-back-2.png` to the optional images; no `CACHE` bump
       needed (no CDN change).
@@ -115,6 +115,7 @@ Depends on design: the scarf color, the thumbnail colors and label style, and th
 without it (code-drawn costume with the player 2 scarf).
 
 ## Progress
+- 2026-12-15 develop: applied the approved plural ending and calibration copy, restoring singular copy for one player.
 - 2026-12-15 develop: matched outlined skeletons and clamped labels to the scarf colors in the thumbnail and debug view.
 - 2026-12-15 develop: wired the mint scarf and optional shared player 2 portrait, with a code-drawn fallback; registered both additions for offline use.
 - 2026-12-15 develop: tested selection, mirrored sides, third-person exclusion, and proximity hysteresis.
