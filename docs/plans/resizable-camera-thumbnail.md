@@ -38,22 +38,23 @@ and drag it to another spot. The size and position are remembered between runs a
 Status: in progress
 
 ### Assets
-None: the handle and the hover/drag states are drawn in CSS/SVG inline, in the style of the round buttons.
+- [`assets/icons/camera-resize.svg`](../../assets/icons/camera-resize.svg) — self-contained SVG for the resize handle.
 
 ### Copy (pt-BR)
 - [x] Thumbnail tooltip (`title`): "Câmera: arraste para mover, puxe o cantinho para mudar o tamanho (V esconde)"
 - [x] Resize handle `aria-label` / `title`: "Mudar o tamanho da câmera"
 
 ### Visual notes
-- [ ] Resize handle: small rounded corner grip (about 28 px, at least 44 px touch area) in the round-button
-      gradient (`#ffd59e` → `#ff9f7a`) with the lilac accent `#b39dff`; visible on hover/focus and always on
-      touch devices; diagonal arrows or three short grip lines.
+- [x] Resize handle: use the 28 px rounded SVG grip with a dark plum double-ended diagonal arrow,
+      a peach gradient (`#ffd59e` → `#ff9f7a`) and a lilac rim (`#b39dff`). Center it in the
+      44 × 44 px button at the thumbnail's top right. Reveal the grip when the thumbnail is hovered,
+      the handle has visible focus, or a drag is active. Keep it visible on touch devices.
 - [ ] Cursors and states: `grab` / `grabbing` on the body, `nesw-resize` on the handle; while dragging, a
       slightly brighter border (`#ffd59e99`) and a soft glow, matching `.round-btn:hover`.
 - [ ] Default look unchanged: 240 px, rounded 12 px corners, `#ffffff55` border, shadow.
 
 ## Development
-Status: done
+Status: in progress
 
 - [x] Pure layout helper: new `src/thumb-layout.js` (no DOM) with `clampThumb({ x, y, w }, aspect, viewport)`
       returning a rect kept on screen and within the size limits, plus the defaults (240 px, 16 px margin,
@@ -76,8 +77,11 @@ Status: done
 - [x] `README.md`: mention that the camera thumbnail can be moved and resized. `AGENTS.md`: add
       `src/thumb-layout.js` to Structure.
 
-Depends on design: the handle look and the copy. Development can start with a plain handle and the copy
-above; design refines `src/style.css` / the handle markup afterwards.
+- [ ] Integrate the final `assets/icons/camera-resize.svg` in `#camThumbResize` in place of the
+      placeholder. Apply the visibility and drag styles from Design, and preserve the existing
+      44 × 44 px hit area, button labels, and default placement. Keep the decorative icon out of
+      the accessibility name. Precache the SVG in `sw.js` and verify hover, visible focus, touch,
+      dragging and offline rendering in the browser.
 
 ## Progress
 - 2026-12-13 plan: created
@@ -99,3 +103,5 @@ above; design refines `src/style.css` / the handle markup afterwards.
 - 2026-12-15 design: started
 - 2026-12-15 design: confirmed the pt-BR thumbnail tooltip in the markup
 - 2026-12-15 design: confirmed the pt-BR resize handle label and tooltip in the markup
+- 2026-12-15 design: added `assets/icons/camera-resize.svg` and inspected it at 28 px on light and dark backgrounds in Playwright
+- 2026-12-15 design: reopened Development for integration of the final handle and drag styles

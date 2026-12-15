@@ -148,6 +148,12 @@ New image (not in the list yet): register the name in `ASSETS` (`src/assets.js`)
 | `explorer-back.png` | painted back view of the shadow (hair, cape and scarf) while she runs | transparent PNG, portrait |
 | `logo.png` | "Umbrina" title in the menu | transparent PNG, landscape, e.g. 1200×400 |
 
+### Interface icons
+
+| File | Where it shows up | Format and design |
+|---|---|---|
+| `assets/icons/camera-resize.svg` | Top-right handle on the camera thumbnail | Self-contained 28 × 28 SVG with a rounded peach-to-coral face, a lilac rim and a dark plum diagonal double arrow. Center it in a 44 × 44 px touch target. |
+
 ### Style prompt (send before the prompts for each image)
 
 ```
