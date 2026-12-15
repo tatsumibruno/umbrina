@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 
 export const ASSETS = {
+  explorer2:  ['explorer-back-2.png'],
   explorer:   ['explorer-back.png'],             // hair, cape and scarf of the illustrated version
   skyDay:     ['sky-day.jpg', 'sky-day.png'],     // sunset sky (2:1 panorama)
   skyNight:   ['sky-night.jpg', 'sky-night.png'], // night sky (2:1 panorama)
@@ -48,7 +49,10 @@ export function loadAssets(stage = 'path') {
 }
 async function loadStageAssets(stage) {
   const folder = stage === 'path' ? 'assets/' : `assets/${stage}/`;
-  const entries = await Promise.all(Object.entries(ASSETS).map(async ([k, files]) => [k, await tryLoad(files, folder)]));
+  // Shared images only live in the root assets folder.
+  const shared = new Set(['explorer', 'explorer2', 'logo']);
+  const entries = await Promise.all(Object.entries(ASSETS).map(async ([k, files]) =>
+    [k, stage !== 'path' && shared.has(k) ? null : await tryLoad(files, folder)]));
   const out = Object.fromEntries(entries);
   const found = entries.filter(([, v]) => v).map(([k]) => k);
   console.info('[Umbrina] images found in assets/:', found.length ? found.join(', ') : 'none (using the visuals drawn in code)');

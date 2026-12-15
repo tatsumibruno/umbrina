@@ -25,6 +25,7 @@ const CORE = [
   'src/pose.js',
   'src/pose-worker.js',
   'src/gestures.js',
+  'src/players.js',
   'src/audio.js',
   'src/assets.js',
   'src/thumb-layout.js',
@@ -43,7 +44,7 @@ const STAGE_IMAGES = [
   'firefly.png', 'star.png', 'lighthouse.png',
 ];
 const IMAGES = [
-  'assets/explorer-back.png', 'assets/logo.png',
+  'assets/explorer-back.png', 'assets/explorer-back-2.png', 'assets/logo.png',
   ...['assets', 'assets/beach', 'assets/forest', 'assets/rain', 'assets/snow']
     .flatMap((folder) => STAGE_IMAGES.map((file) => `${folder}/${file}`)),
 ];

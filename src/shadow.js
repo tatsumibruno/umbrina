@@ -3,20 +3,21 @@
 import * as THREE from 'three';
 import { smooth } from './util.js';
 
-const SHADOW_COLOR = 0x2b2147;
+export const SHADOW_COLOR = 0x2b2147;
+export const SCARF_COLORS = [0xffae74, 0x75e5d1];
 
 // Small, dark, rounded figure. When there is a camera pose, arms, legs and torso
 // lean copy the child (like a mirror). Otherwise it plays a running animation.
 
 const POSE = { LS: 11, RS: 12, LE: 13, RE: 14, LW: 15, RW: 16, LH: 23, RH: 24, LK: 25, RK: 26, LA: 27, RA: 28 };
 
-export function buildShadow(tex, explorer) {
+export function buildShadow(tex, explorer, scarfColor = SCARF_COLORS[0]) {
   // Close tones keep it reading as a shadow, even under night lighting.
   const fabric = (color) => new THREE.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: 0.28 });
   const mat = fabric(SHADOW_COLOR);
   const hair = fabric(0x42203f), curls = fabric(0x562b50);
   const plum = fabric(0x863856), lining = fabric(0xad5068), leather = fabric(0x58324c);
-  const peach = fabric(0xffae74);
+  const peach = fabric(scarfColor);
   peach.emissiveIntensity = 0.78;
   const sphere = new THREE.SphereGeometry(1, 20, 16);
   function oval(parent, material, x, y, z, rx, ry, rz) {

@@ -37,6 +37,7 @@ The beach palette is peach, sea-glass teal, rose and lilac; the forest palette i
 | `star.png` | star the shadow turns into at the end | transparent PNG, square, 512×512 |
 | `lighthouse.png` | End-of-Day Lighthouse, at the end of the path | transparent PNG, **very tall**, e.g. 512×1536 |
 | `explorer-back.png` | painted back view of the shadow (hair, cape and scarf) while she runs | transparent PNG, portrait |
+| `explorer-back-2.png` | player 2 painted back view, shared across stages; mint scarf | transparent PNG, 700×768, same framing as `explorer-back.png` |
 | `logo.png` | "Umbrina" title in the menu | transparent PNG, landscape, e.g. 1200×400 |
 
 ## Interface icons

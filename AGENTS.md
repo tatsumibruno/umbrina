@@ -81,6 +81,7 @@ src/util.js         small shared helpers
 src/pose.js         camera + MediaPipe Pose Landmarker (up to 2 people) + skeleton drawing for debug
 src/pose-worker.js  runs MediaPipe in a Worker, so the game doesn't freeze while loading or on each frame
 src/gestures.js     jump/crouch detection with calibration and automatic tuning (pure, no DOM)
+src/players.js      player assignment and proximity detection (pure, no DOM)
 src/audio.js        music and sound effects generated with Web Audio (no audio files)
 src/assets.js       list of optional images in assets/ (anything missing uses the visuals drawn in code)
 src/thumb-layout.js  size and position of the camera thumbnail: limits, default corner, saved value (pure, no DOM)
@@ -118,7 +119,8 @@ All visuals are drawn in code; the images in `assets/` are optional and only rep
   the console for it is normal). A missing stage image never falls back to the Bosque image.
 - Bosque (path stage) uses `assets/`; Praia, Floresta, Chuva and Neve use the same file names in
   `assets/beach/`, `assets/forest/`, `assets/rain/` and `assets/snow/`. Names are slots, not subjects:
-  `puddle.png` is always the jump obstacle and `bat.png` the duck obstacle. Logo and explorer are shared.
+  `puddle.png` is always the jump obstacle and `bat.png` the duck obstacle. The logo and both explorer images
+  (`explorer-back.png` and `explorer-back-2.png`) are shared.
 - A new slot is registered in `ASSETS` (`src/assets.js`) and used in `src/game.js` with a code-drawn fallback.
 - The Umbrina character stays 3D on purpose (she mirrors the camera pose); her color is `SHADOW_COLOR`
   in `src/shadow.js`.

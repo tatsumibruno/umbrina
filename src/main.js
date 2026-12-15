@@ -1,6 +1,8 @@
 // Umbrina · wires the camera (body) and keyboard to the game.
 // Everything the child reads on screen stays in Brazilian Portuguese on purpose.
 import { Game } from './game.js';
+import { pickPlayers, areTogether } from './players.js';
+import { SCARF_COLORS } from './shadow.js';
 import { GestureDetector, measure } from './gestures.js';
 import { Sound } from './audio.js';
 import { loadAssets } from './assets.js';
@@ -44,7 +46,7 @@ async function setStage(id) {
   const art = await loadAssets(selected);
   if (request !== stageRequest) return;
   renderStory(art);
-  game.setStage(selected, { ...art, explorer: assets.explorer }); sound.setStage(selected);
+  game.setStage(selected, { ...art, explorer: assets.explorer, explorer2: assets.explorer2 }); sound.setStage(selected);
   $('btnStart').disabled = $('btnKeys').disabled = false;
 }
 
@@ -52,9 +54,8 @@ let pose = null;            // PoseTracker (loaded only when the camera is used)
 let mode = 'menu';          // menu | calibrating | playing | win
 let useCamera = false;
 let resumeAfterCalibration = false;
-// The 2-kids mode is hidden for now. Set to true to bring back the "Quem joga" choice in the menu.
-const TWO_PLAYERS_ENABLED = false;
-let players = TWO_PLAYERS_ENABLED ? +(localStorage.getItem('players') || 1) : 1;
+const savedPlayers = localStorage.getItem('players');
+let players = savedPlayers === '2' ? 2 : 1;
 let detectors = [];         // one per player (camera)
 const keys = { crouch: false };
 let gestureCrouch = [false, false];
@@ -86,7 +87,7 @@ game.onWin = ({ fireflies, stars }) => {
   const row = $('starsRow');
   row.setAttribute('aria-label', `${stars} de 3 estrelas`);
   Array.from(row.children).forEach((star, i) => star.classList.toggle('unearned', i >= stars));
-  $('final').textContent = `Você juntou ${fireflies} vaga-lume${fireflies === 1 ? '' : 's'} no caminho.`;
+  $('final').textContent = `${players === 2 ? 'Vocês juntaram' : 'Você juntou'} ${fireflies} vaga-lume${fireflies === 1 ? '' : 's'} no caminho.`;
   show('over');
 };
 
@@ -166,14 +167,6 @@ function beginCalibration() {
   show('calib');
 }
 
-/** Picks the people: 1 player = the closest one (widest shoulders); 2 = the two closest, left to right. */
-function pickPlayers(list, n) {
-  const size = (lm) => Math.abs(lm[11].x - lm[12].x);
-  const chosen = list.slice().sort((a, b) => size(b) - size(a)).slice(0, n);
-  const cx = (lm) => 1 - (lm[11].x + lm[12].x) / 2;
-  return chosen.sort((a, b) => cx(a) - cx(b));
-}
-
 // ---------- menu ----------
 function busy(text) {
   $('btnStart').disabled = !!text;
@@ -211,6 +204,15 @@ playerMode = LEGACY_PACE[playerMode] || playerMode;
 function setMode(m) { playerMode = m; localStorage.setItem('playerMode', m); game.setDifficulty(m); setChoice('mode', 'mode', m); }
 function setPlayers(n) {
   players = n; localStorage.setItem('players', n);
+  $('over').querySelector('h2').textContent = n === 2 ? 'Vocês chegaram ao Farol!' : 'Você chegou ao Farol!';
+  $('over').querySelector('.story').innerHTML = n === 2
+    ? 'E descobriram um segredo: no escuro a sombra não some…<br><b>ela vira estrela.</b>'
+    : 'E descobriu um segredo: no escuro a sombra não some…<br><b>ela vira estrela.</b>';
+  $('calibPaused').textContent = n === 2
+    ? 'A corrida está pausada. Ela continua quando vocês terminarem!'
+    : 'A corrida está pausada. Ela continua quando você terminar!';
+  $('calib').querySelector('.dim').textContent = n === 2
+    ? 'As sombras já estão imitando vocês lá atrás' : 'Sua sombra já está te imitando lá atrás';
   game.setPlayers(n); setChoice('plr', 'plr', n);
   if (pose) pose.numPoses = n;
   syncStartButton();
@@ -227,7 +229,6 @@ setThumb(showThumb);
 document.querySelectorAll('.stage').forEach((b) => (b.onclick = () => setStage(b.dataset.stage)));
 document.querySelectorAll('.mode').forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
 document.querySelectorAll('.plr').forEach((b) => (b.onclick = () => setPlayers(+b.dataset.plr)));
-$('playersRow').classList.toggle('hidden', !TWO_PLAYERS_ENABLED);
 setMode(playerMode);
 setPlayers(players);
 await setStage(stage);
@@ -330,11 +331,6 @@ const tctx = $('camThumb').getContext('2d');
 /** Reads the new camera frame: picks the players, runs the gesture detectors and checks "together". */
 function updateCamera(now) {
   playerPoses = pickPlayers(pose.landmarksList, players);
-  // with 2 players and only 1 person in the picture we can't tell who is who: go by position
-  if (players === 2 && playerPoses.length === 1) {
-    const cx = 1 - (playerPoses[0][11].x + playerPoses[0][12].x) / 2;
-    playerPoses = cx < 0.5 ? [playerPoses[0], null] : [null, playerPoses[0]];
-  }
   let allCalibrated = true, anyJustCalibrated = false;
   detectors.forEach((d, i) => {
     const lm = playerPoses[i] || null;
@@ -352,13 +348,7 @@ function updateCamera(now) {
     } else startRun();
   }
 
-  // together? (2 players close to each other → holding hands + superjump)
-  if (players === 2 && playerPoses[0] && playerPoses[1]) {
-    const c = (lm) => ({ x: (lm[11].x + lm[12].x) / 2 * pose.aspect, w: Math.abs(lm[11].x - lm[12].x) * pose.aspect });
-    const a = c(playerPoses[0]), b = c(playerPoses[1]);
-    const gap = Math.abs(a.x - b.x) / ((a.w + b.w) / 2);
-    together = together ? gap < 2.9 : gap < 2.2;
-  } else together = false;
+  together = players === 2 && areTogether(playerPoses, together);
 
   if (mode === 'calibrating') updateCalibrationScreen(now);
 }
@@ -369,7 +359,7 @@ function updateCalibrationScreen(now) {
   const idx = detectors.indexOf(d0);
   const prog = detectors.reduce((s, d) => s + d.calibrationProgress(now), 0) / detectors.length;
   const step = Math.min(3, Math.floor(d0.calibrationProgress(now) * 3) + 1);
-  $('calibStep').textContent = (players === 2 ? `Jogador ${idx + 1} · ` : '') +
+  $('calibStep').textContent = (players === 2 ? `Criança ${idx + 1} · ` : '') +
     `Preparando · passo ${step} de 3`;
   $('calibBar').style.width = `${prog * 100}%`;
   $('calibMsg').textContent = d0.lost
@@ -380,14 +370,14 @@ function updateCalibrationScreen(now) {
 /** Camera thumbnail (V) and debug panel (D). */
 function drawCameraViews(camOn) {
   // poses in player order (P1, P2), for drawing
-  const drawOpts = { poses: playerPoses.slice(0, players), detectors };
+  const drawOpts = { poses: playerPoses.slice(0, players), detectors, colors: SCARF_COLORS.map((color) => `#${color.toString(16).padStart(6, '0')}`) };
   const thumbOn = showThumb && camOn && mode !== 'menu';
   thumbBox.classList.toggle('hidden', !thumbOn);
   if (!thumbOn) endThumbDrag(); // hidden in the middle of a drag (V or Esc)
   else {
     layoutThumb();
     sizeThumbCanvas();
-    pose.draw(tctx, { ...drawOpts, labels: false });
+    pose.draw(tctx, { ...drawOpts, lines: false, labels: false });
   }
   if (camOn && !$('debug').classList.contains('hidden')) {
     pose.draw(dctx, drawOpts);

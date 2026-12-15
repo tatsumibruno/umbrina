@@ -104,6 +104,14 @@ front view, picture-book style. Transparent background, the whole lighthouse in 
 the bottom edge, very tall and narrow image (512x1536). The lit lantern sits near the top.
 ```
 
+### explorer-back.png / explorer-back-2.png
+```
+Back view of the same child-shadow explorer, with dark plum curly hair and a soft purple cape,
+painted in the picture-book style. Transparent background; portrait 700x768. Keep the same
+pose, scale and framing for both players so the image lines up on the 3D body.
+For explorer-back.png, use a peach scarf; for explorer-back-2.png, use a mint scarf (#75e5d1).
+```
+
 ### logo.png
 ```
 Logo with the word "Umbrina" in rounded, cute letters, in a peach, pink and lilac gradient,
