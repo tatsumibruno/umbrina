@@ -42,7 +42,7 @@ None: the handle and the hover/drag states are drawn in CSS/SVG inline, in the s
 
 ### Copy (pt-BR)
 - [x] Thumbnail tooltip (`title`): "Câmera: arraste para mover, puxe o cantinho para mudar o tamanho (V esconde)"
-- [ ] Resize handle `aria-label` / `title`: "Mudar o tamanho da câmera"
+- [x] Resize handle `aria-label` / `title`: "Mudar o tamanho da câmera"
 
 ### Visual notes
 - [ ] Resize handle: small rounded corner grip (about 28 px, at least 44 px touch area) in the round-button
@@ -98,3 +98,4 @@ above; design refines `src/style.css` / the handle markup afterwards.
 - 2026-12-13 develop: done (node --check, node --test, workflow.py check, browser and offline checks)
 - 2026-12-15 design: started
 - 2026-12-15 design: confirmed the pt-BR thumbnail tooltip in the markup
+- 2026-12-15 design: confirmed the pt-BR resize handle label and tooltip in the markup
