@@ -45,7 +45,7 @@ async function setStage(id) {
   const art = await loadAssets(selected);
   if (request !== stageRequest) return;
   renderStory(art);
-  game.setStage(selected, { ...art, explorer: assets.explorer }); sound.setStage(selected);
+  game.setStage(selected, { ...art, explorer: assets.explorer, explorer2: assets.explorer2 }); sound.setStage(selected);
   $('btnStart').disabled = $('btnKeys').disabled = false;
 }
 

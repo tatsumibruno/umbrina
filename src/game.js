@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { STAGES } from './stages.js';
 import { smooth } from './util.js';
-import { buildShadow } from './shadow.js';
+import { buildShadow, SCARF_COLORS } from './shadow.js';
 import { IMG_TINT, makeTextures, imageSprite, makePuddle, makeBats, makeLighthouse, makeLink } from './props.js';
 
 const CFG = {
@@ -146,7 +146,7 @@ export class Game {
     for (const s of this.shadows) { this.scene.remove(s.root); disposeObject(s.root); }
     this.shadows = [];
     for (let i = 0; i < n; i++) {
-      const s = buildShadow(this.tex, this.assets.explorer);
+      const s = buildShadow(this.tex, i === 0 ? this.assets.explorer : this.assets.explorer2, SCARF_COLORS[i]);
       this.scene.add(s.root);
       this.shadows.push(s);
     }

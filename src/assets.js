@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 
 export const ASSETS = {
+  explorer2:  ['explorer-back-2.png'],
   explorer:   ['explorer-back.png'],             // hair, cape and scarf of the illustrated version
   skyDay:     ['sky-day.jpg', 'sky-day.png'],     // sunset sky (2:1 panorama)
   skyNight:   ['sky-night.jpg', 'sky-night.png'], // night sky (2:1 panorama)
