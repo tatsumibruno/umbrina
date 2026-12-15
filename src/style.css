@@ -74,9 +74,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; font-family: var(--font)
 #camThumbResize { position: absolute; top: 0; right: 0; width: 44px; height: 44px; margin: 0; padding: 8px;
   background: none; border-radius: 0 12px 0 12px; cursor: nesw-resize; opacity: 0; }
 #camThumbResize:hover { transform: none; }
-#camThumbResize svg { width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round;
-  stroke-linejoin: round; filter: drop-shadow(0 1px 2px #000a); }
-#camThumbBox:hover #camThumbResize, #camThumbBox.dragging #camThumbResize { opacity: 1; }
+#camThumbResize img { display: block; width: 100%; height: 100%; }
+#camThumbBox.dragging #camThumb { border-color: #ffd59e99; box-shadow: 0 4px 18px #ffb36b55; }
+#camThumbBox:hover #camThumbResize, #camThumbResize:focus-visible, #camThumbBox.dragging #camThumbResize { opacity: 1; }
 @media (hover: none), (pointer: coarse) { #camThumbResize { opacity: 1; } }
 #debugInfo { font-family: ui-monospace, monospace; white-space: pre; line-height: 1.35; }
 
