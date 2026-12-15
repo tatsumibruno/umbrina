@@ -56,7 +56,7 @@ Status: in progress
       on the 3D body. Shared across all stages, like `explorer-back.png`. Prompt: follow `docs/images/bosque.md`
       (explorer entry), changing only the scarf color. Code fallback: without it, player 2 uses the code-drawn costume
       with the player 2 scarf color.
-- [ ] Player 2 scarf color: pick one hex color that reads clearly against `SHADOW_COLOR` (`0x2b2147`) and the
+- [x] Player 2 scarf color: pick one hex color that reads clearly against `SHADOW_COLOR` (`0x2b2147`) and the
       player 1 peach (`0xffae74`) in all five stages, day and night (suggestion: a mint or sky blue). Write it under
       Visual notes; development puts it in `src/shadow.js`.
 - [ ] Thumbnail skeleton colors and labels: confirm a skeleton/label color for each kid that matches their scarf and
@@ -78,7 +78,7 @@ Only when 2 kids play. Design confirms or adjusts each text; development uses wh
 
 ### Visual notes
 - Both shadows must be easy to tell apart at running size, from behind, in all stages and at night.
-- Player 2 scarf color: <design fills in>
+- Player 2 scarf color: mint `#75e5d1` (player 1: peach `#ffae74`); use the same mint for the painted scarf and the code-drawn fallback.
 - Thumbnail skeleton colors and label style: <design fills in>
 
 ## Development
@@ -120,3 +120,5 @@ without it (code-drawn costume with the player 2 scarf).
   color for player 2, plural copy for 2 kids, shared keyboard keys.
 - 2026-12-15 plan: added the camera thumbnail for 2 kids. The person chose to keep one thumbnail, with each kid's
   skeleton labeled and colored like their scarf.
+
+- 2026-12-15 design: selected mint for player 2 scarf.
