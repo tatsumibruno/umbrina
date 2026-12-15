@@ -108,13 +108,14 @@ Status: in progress
       needed (no CDN change).
 - [x] `README.md`: remove the "esse modo está escondido" note in "Duas crianças" and mention the scarf colors;
       `AGENTS.md`: add `src/players.js` to Structure and the new explorer slot to Images.
-- [ ] Verify: `node --test`, preview with Playwright (both player counts × 5 stages, console clean, screenshots), record
+- [x] Verify: `node --test`, preview with Playwright (both player counts × 5 stages, console clean, screenshots), record
       the results here. A camera test with two real kids is noted for the person reviewing the PR.
 
 Depends on design: the scarf color, the thumbnail colors and label style, and the copy. `assets/explorer-back-2.png` is optional; the code must work
 without it (code-drawn costume with the player 2 scarf).
 
 ## Progress
+- 2026-12-15 develop: Node 22: 29 tests pass. Playwright: both player counts in five stages, screenshots and accelerated runs to the lighthouse; repeated with optional images unavailable, and checked offline keyboard play. No unexpected console errors after shared-image lookup fix; missing-image 404s are expected. A reviewer must test two real people, calibration, proximity, and thumbnail labels with the camera. Full natural-speed play and complete visual obstacle/weather coverage remain for review.
 - 2026-12-15 develop: checked both counts in all stages with accelerated keyboard runs and with all optional images absent; checked both firefly lanes, link, weather clearance and stage switching. Fixed redundant shared-image requests in non-path stages. Adjusted label sizing for the thumbnail border.
 - 2026-12-15 develop: documented the restored mode, scarf colors, player module and shared explorer images.
 - 2026-12-15 develop: applied the approved plural ending and calibration copy, restoring singular copy for one player.
