@@ -22,10 +22,13 @@ broken.
   for two. Move that logic into a pure module so it can be tested.
 - Player 2's shadow gets a different scarf color (code-drawn) and its own painted back image (optional asset).
 - Plural on-screen copy when 2 kids play (end screen, calibration). The 1-player copy stays as it is.
+- Camera thumbnail with 2 kids: it stays one thumbnail (same move/resize/save behavior), showing the whole picture
+  with both skeletons. Each skeleton gets a kid-friendly label, and its color matches that kid's scarf.
 
 ## Out of scope
 - Separate keyboard keys per player: in keyboard mode, `Space`/`↑` and `↓` keep controlling both shadows.
 - More than 2 players, or competition/scores per player.
+- One thumbnail per kid (cropped or not): the person chose to keep a single thumbnail.
 - New per-stage art other than the player 2 explorer image.
 
 ## Acceptance criteria
@@ -37,6 +40,9 @@ broken.
 - [ ] Player 2's shadow has a different scarf color from player 1's, with and without `assets/explorer-back-2.png`.
 - [ ] Camera, 2 players: left kid controls the left shadow; if only one kid is visible, they control the shadow on their
       side; close together → holding-hands light + "Juntinhas! Superpulo" + superjump; calibration waits for both kids.
+- [ ] Camera thumbnail with 2 players: still one thumbnail. Each kid's skeleton is drawn in their scarf color with the
+      label "Criança 1" / "Criança 2" (instead of "J1"/"J2"); the label stays readable at the smallest thumbnail size.
+      With 1 player the thumbnail shows the player 1 color and no label is needed. The debug panel (D) still works.
 - [ ] With 2 players, the end screen and calibration screen use the plural copy below; with 1 player nothing changes.
 - [ ] 1-player mode behaves exactly as today in every stage.
 - [ ] `node --test` passes, including new tests for player picking and the "together" check.
@@ -53,6 +59,9 @@ Status: pending
 - [ ] Player 2 scarf color: pick one hex color that reads clearly against `SHADOW_COLOR` (`0x2b2147`) and the
       player 1 peach (`0xffae74`) in all five stages, day and night (suggestion: a mint or sky blue). Write it under
       Visual notes; development puts it in `src/shadow.js`.
+- [ ] Thumbnail skeleton colors and labels: confirm a skeleton/label color for each kid that matches their scarf and
+      stays readable over a live camera picture (today: cyan `#22d3ee` and pink `#f472b6`). Describe the label style
+      (size relative to the thumbnail, outline or background pill) under Visual notes.
 - [ ] `docs/images/README.md` (and the explorer entry in `docs/images/bosque.md`): add the `explorer-back-2.png` slot.
 
 ### Copy (pt-BR)
@@ -63,12 +72,14 @@ Only when 2 kids play. Design confirms or adjusts each text; development uses wh
 - [ ] Calibration step prefix: "Criança {n} · Preparando · passo {s} de 3" (replaces "Jogador {n} · …", to match the "1 criança / 2 crianças" menu)
 - [ ] Calibration, paused run (`#calibPaused`): "A corrida está pausada. Ela continua quando vocês terminarem!"
 - [ ] Calibration footer (`#calib .dim`): "As sombras já estão imitando vocês lá atrás"
+- [ ] Thumbnail labels above each kid's skeleton: "Criança 1" / "Criança 2"
 - [ ] Check that the existing 2-player texts still read well: menu how-to ("Dois jogadores: fiquem lado a lado…"),
       "Preciso ver as duas crianças, lado a lado." and "Juntinhas! Superpulo".
 
 ### Visual notes
 - Both shadows must be easy to tell apart at running size, from behind, in all stages and at night.
 - Player 2 scarf color: <design fills in>
+- Thumbnail skeleton colors and label style: <design fills in>
 
 ## Development
 Status: pending
@@ -87,6 +98,10 @@ Status: pending
       in `src/game.js` / `src/props.js` (lanes, obstacle widths, firefly lanes, weather clearance around both shadows,
       holding-hands link, lighthouse, win animation, stage/player switching and disposal). List each issue found and
       its fix in Progress.
+- [ ] Thumbnail for 2 kids: in `PoseTracker.draw` (`src/pose.js`), take the per-player colors from one shared place
+      that matches the scarf colors (exported next to `SHADOW_COLOR` in `src/shadow.js`, or passed in from
+      `src/main.js`), and draw the Design label ("Criança {n}") in the Design style instead of "J{n}", scaled with the
+      thumbnail and kept inside the canvas. Called from `drawCameraViews` in `src/main.js`; the debug panel keeps working.
 - [ ] Plural copy: use the Design copy in `index.html` / `src/main.js` when `players === 2`, and restore the singular
       text for 1 player (end screen, calibration prefix, paused message, footer).
 - [ ] `sw.js`: add `src/players.js` to `CORE` and `assets/explorer-back-2.png` to the optional images; no `CACHE` bump
@@ -96,9 +111,11 @@ Status: pending
 - [ ] Verify: `node --test`, preview with Playwright (both player counts × 5 stages, console clean, screenshots), record
       the results here. A camera test with two real kids is noted for the person reviewing the PR.
 
-Depends on design: the scarf color and the copy. `assets/explorer-back-2.png` is optional; the code must work
+Depends on design: the scarf color, the thumbnail colors and label style, and the copy. `assets/explorer-back-2.png` is optional; the code must work
 without it (code-drawn costume with the player 2 scarf).
 
 ## Progress
 - 2026-12-15 plan: created. Decisions from the person: check everything (cause of hiding unknown), different scarf
   color for player 2, plural copy for 2 kids, shared keyboard keys.
+- 2026-12-15 plan: added the camera thumbnail for 2 kids. The person chose to keep one thumbnail, with each kid's
+  skeleton labeled and colored like their scarf.
