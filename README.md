@@ -46,7 +46,7 @@ pouquinho com a internet ligada antes de sair. Quando houver internet, as novida
 
 ### Duas crianças
 
-*Por enquanto esse modo está escondido no menu. Para trazer de volta, mude `TWO_PLAYERS_ENABLED` para `true` em `src/main.js`.*
+Escolham **2 crianças** no menu. A primeira sombra usa cachecol pêssego e a segunda usa cachecol verde-menta.
 
 Fiquem lado a lado: quem está à esquerda controla a sombra da esquerda. Quando ficam **pertinho uma da outra**, as
 sombras **dão as mãos** (aparece um fio de luz) e ganham **superpulo**: quando uma pula, as duas pulam mais alto.
@@ -91,6 +91,7 @@ src/shadow.js       a personagem Umbrina, que imita a pose da câmera
 src/props.js        poças, morcegos, o farol e outros objetos
 src/util.js         funções pequenas compartilhadas
 src/gestures.js     detecção de pulo/agachamento com preparação guiada e ajuste automático (sem DOM)
+src/players.js      escolha das crianças e detecção de proximidade (sem DOM)
 src/pose.js         câmera + MediaPipe Pose Landmarker + desenho do esqueleto
 src/pose-worker.js  roda o MediaPipe num Worker, pra o jogo nunca travar
 src/audio.js        música original e efeitos com Web Audio

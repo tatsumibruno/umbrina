@@ -106,7 +106,7 @@ Status: in progress
       text for 1 player (end screen, calibration prefix, paused message, footer).
 - [x] `sw.js`: add `src/players.js` to `CORE` and `assets/explorer-back-2.png` to the optional images; no `CACHE` bump
       needed (no CDN change).
-- [ ] `README.md`: remove the "esse modo está escondido" note in "Duas crianças" and mention the scarf colors;
+- [x] `README.md`: remove the "esse modo está escondido" note in "Duas crianças" and mention the scarf colors;
       `AGENTS.md`: add `src/players.js` to Structure and the new explorer slot to Images.
 - [ ] Verify: `node --test`, preview with Playwright (both player counts × 5 stages, console clean, screenshots), record
       the results here. A camera test with two real kids is noted for the person reviewing the PR.
@@ -115,6 +115,7 @@ Depends on design: the scarf color, the thumbnail colors and label style, and th
 without it (code-drawn costume with the player 2 scarf).
 
 ## Progress
+- 2026-12-15 develop: documented the restored mode, scarf colors, player module and shared explorer images.
 - 2026-12-15 develop: applied the approved plural ending and calibration copy, restoring singular copy for one player.
 - 2026-12-15 develop: matched outlined skeletons and clamped labels to the scarf colors in the thumbnail and debug view.
 - 2026-12-15 develop: wired the mint scarf and optional shared player 2 portrait, with a code-drawn fallback; registered both additions for offline use.
