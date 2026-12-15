@@ -53,7 +53,7 @@ Status: in progress
       While moving or resizing, use a `#ffd59e99` border and a `0 4px 18px #ffb36b55` glow
       on the camera frame, matching `.round-btn:hover`. Keep the border width fixed
       and restore the resting border and shadow when the drag ends.
-- [ ] Default look unchanged: 240 px, rounded 12 px corners, `#ffffff55` border, shadow.
+- [x] Default frame: 240 px in the bottom-left corner with a 16 px margin, 12 px corner radius, `#ffffff55` border, shadow.
 
 ## Development
 Status: in progress
@@ -108,3 +108,4 @@ Status: in progress
 - 2026-12-15 design: added `assets/icons/camera-resize.svg` and inspected it at 28 px on light and dark backgrounds in Playwright
 - 2026-12-15 design: reopened Development for integration of the final handle and drag styles
 - 2026-12-15 design: specified the camera frame border and glow for active drags
+- 2026-12-15 design: confirmed the existing default thumbnail frame, border and shadow
