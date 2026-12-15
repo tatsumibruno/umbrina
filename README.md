@@ -111,8 +111,8 @@ tests/              testes da detecção de pulo/agachamento
   mais longe. Detalhes no começo de `src/gestures.js`.
 - **Imagens:** todo o visual funciona sem imagens, desenhado em código. Arquivos em `assets/` com os nomes certos
   substituem esse visual. As imagens da Praia ficam em `assets/beach/`, as da Floresta em `assets/forest/`, as da Chuva em `assets/rain/` e as da Neve em `assets/snow/`, com os mesmos nomes
-  (`puddle.png` é sempre o obstáculo de pular e `bat.png` o de abaixar). Os nomes, tamanhos e prompts de cada imagem estão na seção Images do
-  **[AGENTS.md](AGENTS.md)**, que também traz as regras do projeto para agentes de código.
+  (`puddle.png` é sempre o obstáculo de pular e `bat.png` o de abaixar). Os nomes, tamanhos e prompts de cada imagem estão no
+  **[guia de imagens](docs/images/README.md)**, e as regras do projeto para agentes de código no **[AGENTS.md](AGENTS.md)**.
 
 ## Licença
 

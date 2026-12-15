@@ -57,7 +57,7 @@ function disposeObject(root) {
 }
 
 export class Game {
-  /** assets = optional images from the assets/ folder (see src/assets.js and the Images section of AGENTS.md). */
+  /** assets = optional images from the assets/ folder (see src/assets.js and docs/images/README.md). */
   constructor(canvas, assets = {}) {
     this.cfg = { ...CFG };
     this.stage = 'path';

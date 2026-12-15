@@ -1,6 +1,6 @@
 // Optional game images. Put the files in the assets/ folder with these exact
 // names. Whatever exists is used; anything missing keeps the visuals drawn in
-// code. The full guide is in the Images section of AGENTS.md.
+// code. The full guide is in docs/images/README.md.
 import * as THREE from 'three';
 
 export const ASSETS = {
