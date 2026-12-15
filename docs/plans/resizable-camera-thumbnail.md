@@ -41,7 +41,7 @@ Status: in progress
 None: the handle and the hover/drag states are drawn in CSS/SVG inline, in the style of the round buttons.
 
 ### Copy (pt-BR)
-- [ ] Thumbnail tooltip (`title`): "Câmera: arraste para mover, puxe o cantinho para mudar o tamanho (V esconde)"
+- [x] Thumbnail tooltip (`title`): "Câmera: arraste para mover, puxe o cantinho para mudar o tamanho (V esconde)"
 - [ ] Resize handle `aria-label` / `title`: "Mudar o tamanho da câmera"
 
 ### Visual notes
@@ -97,3 +97,4 @@ above; design refines `src/style.css` / the handle markup afterwards.
   (`Enter`, jumping or moving the thumbnail still work). Not changed: the plan doesn't cover it.
 - 2026-12-13 develop: done (node --check, node --test, workflow.py check, browser and offline checks)
 - 2026-12-15 design: started
+- 2026-12-15 design: confirmed the pt-BR thumbnail tooltip in the markup
