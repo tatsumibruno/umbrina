@@ -48,8 +48,9 @@ git pull --rebase origin <branch>
 git push origin HEAD:<branch>
 ```
 
-The plan is the file in `docs/plans/` on that branch. Read the whole plan and `AGENTS.md`
-(especially "Images"). If the PR is not a draft, or the plan has no file, stop and tell the person.
+The plan is the file in `docs/plans/` on that branch. Read the whole plan, `AGENTS.md` and, when
+the plan has images, `docs/images/README.md` plus only the stage file the images belong to
+(`bosque.md`, `beach-forest.md` or `rain-snow.md`). If the PR is not a draft, or the plan has no file, stop and tell the person.
 If Design is `not needed` or already `done`, say so and go straight to step 4 (still in the worktree).
 
 ## 2. Start
@@ -63,7 +64,7 @@ For each unchecked item in the Design section:
 
 1. Produce it. Assets are delivered as **real files committed under `assets/`**, never as
    content pasted into the plan. The plan only lists, ticks and links them.
-   - Images: follow AGENTS.md "Images": exact file name and folder, format and size, real alpha
+   - Images: follow `docs/images/README.md` and the stage file: exact file name and folder, format and size, real alpha
      for sprites, the object touching the bottom edge where required, seamless tiles and skies,
      the same picture-book style and the stage palette. Look at each image before committing it.
    - Copy: Brazilian Portuguese, simple and friendly for kids and families. Write the exact text
@@ -72,7 +73,8 @@ For each unchecked item in the Design section:
      `assets/icons/camera-on.svg`, `assets/icons/camera-off.svg`), self-contained (its own
      `viewBox`, colors and gradients, no CSS classes from the page). Development references the
      file and decides how to load it. Never put SVG markup, base64 or other file content in the plan.
-   - New images or prompts: update the tables and prompts in AGENTS.md "Images".
+   - New images or prompts: update the Files table in `docs/images/README.md` and the prompts in
+     the stage file (a new stage gets its own file there, linked from the AGENTS.md Images table).
    - The plan item names an asset without a file path, or asks for the content in the plan: still
      deliver a file under `assets/`, write its path in the item, and add an unchecked Development
      item to wire it in (noted in Progress).
@@ -82,7 +84,7 @@ For each unchecked item in the Design section:
    asset files themselves: if `git status` shows only the plan, the item isn't done.
 
 ```bash
-git add assets/<the item's files> docs/plans/<slug>.md   # copy items: only the plan
+git add assets/<the item's files> docs/images/<file>.md docs/plans/<slug>.md   # copy items: only the plan
 git commit -m "Add <item> for <feature>"
 git pull --rebase origin <branch>
 git push origin HEAD:<branch>

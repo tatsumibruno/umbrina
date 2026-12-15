@@ -13,6 +13,7 @@ Do not write game code or assets here.
 
 - Read `AGENTS.md`, `README.md` and the code the feature touches (`src/`, `index.html`, `sw.js`,
   `assets/`). Find the real files and functions involved; don't guess.
+  If the feature touches images, also read `docs/images/README.md` and the stage file involved.
 - If the goal, the scope or a visible decision is ambiguous, ask the person before writing the plan.
   Ask everything in one round.
 - Decide whether design work is needed. It is needed when the feature adds or changes anything the
@@ -50,7 +51,7 @@ Branch: `feature/<slug>`
 Status: pending            <!-- pending | in progress | done | not needed -->
 
 ### Assets
-- [ ] `assets/<path>.png`: where it shows up; format and size; prompt (follow AGENTS.md "Images")
+- [ ] `assets/<path>.png`: where it shows up; format and size; prompt (follow `docs/images/`)
 
 ### Copy (pt-BR)
 - [ ] <where>: "<exact text>"
@@ -75,8 +76,8 @@ Depends on design: <no | which items; the code must keep working without the ima
 Rules for a good plan:
 
 - Every checklist item is small enough to be one commit, and says which files it touches.
-- Keep design and development separate: design owns `assets/**`, the copy and the AGENTS.md
-  "Images" section; development owns `src/**`, `index.html`, `sw.js`, `tests/**` and README.
+- Keep design and development separate: design owns `assets/**`, the copy and the image guide
+  in `docs/images/`; development owns `src/**`, `index.html`, `sw.js`, `tests/**` and README.
   If design decides the copy, development uses it as written.
 - The game must keep working with no images: plan the code-drawn fallback for every new asset.
 - Every Design asset item names the file design will commit under `assets/` (images, and icons as

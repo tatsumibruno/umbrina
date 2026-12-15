@@ -49,7 +49,7 @@ git push origin HEAD:<branch>
 ```
 
 The plan is the file in `docs/plans/` on that branch. Read the whole plan, `AGENTS.md` and the
-code it names. If the PR is not a draft, or the plan has no file, stop and tell the person.
+code it names (plus `docs/images/README.md` when wiring images: slots and sizes in code). If the PR is not a draft, or the plan has no file, stop and tell the person.
 If Development is already `done`, go straight to step 4 (still in the worktree).
 
 ## 2. Start
