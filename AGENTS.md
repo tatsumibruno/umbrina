@@ -83,6 +83,7 @@ src/pose-worker.js  runs MediaPipe in a Worker, so the game doesn't freeze while
 src/gestures.js     jump/crouch detection with calibration and automatic tuning (pure, no DOM)
 src/audio.js        music and sound effects generated with Web Audio (no audio files)
 src/assets.js       list of optional images in assets/ (anything missing uses the visuals drawn in code)
+src/thumb-layout.js  size and position of the camera thumbnail: limits, default corner, saved value (pure, no DOM)
 src/style.css       styles
 sw.js               service worker (offline / installable PWA); registered at the end of src/main.js
 manifest.webmanifest  PWA manifest (name, icons, colors); icons in assets/icons/
@@ -146,6 +147,12 @@ New image (not in the list yet): register the name in `ASSETS` (`src/assets.js`)
 | `lighthouse.png` | End-of-Day Lighthouse, at the end of the path | transparent PNG, **very tall**, e.g. 512×1536 |
 | `explorer-back.png` | painted back view of the shadow (hair, cape and scarf) while she runs | transparent PNG, portrait |
 | `logo.png` | "Umbrina" title in the menu | transparent PNG, landscape, e.g. 1200×400 |
+
+### Interface icons
+
+| File | Where it shows up | Format and design |
+|---|---|---|
+| `assets/icons/camera-resize.svg` | Top-right handle on the camera thumbnail | Self-contained 28 × 28 SVG with a rounded peach-to-coral face, a lilac rim and a dark plum diagonal double arrow. Center it in a 44 × 44 px touch target. |
 
 ### Style prompt (send before the prompts for each image)
 

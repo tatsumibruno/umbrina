@@ -8,7 +8,7 @@
 // - On install everything is downloaded once. The game files must all succeed; the camera files
 //   (MediaPipe, ~30 MB) are best effort, and are also cached the first time camera mode is used.
 
-const CACHE = 'umbrina-v2';
+const CACHE = 'umbrina-v4';
 const NETWORK_TIMEOUT_MS = 4000;
 
 const CORE = [
@@ -27,7 +27,9 @@ const CORE = [
   'src/gestures.js',
   'src/audio.js',
   'src/assets.js',
+  'src/thumb-layout.js',
   'assets/fonts/fredoka.ttf',
+  'assets/icons/camera-resize.svg',
   'assets/icons/icon-192.png',
   'assets/icons/icon-512.png',
   'assets/icons/icon-maskable-512.png',
