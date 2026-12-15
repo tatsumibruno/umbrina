@@ -73,7 +73,7 @@ Only when 2 kids play. Design confirms or adjusts each text; development uses wh
 - [x] Calibration, paused run (`#calibPaused`): "A corrida está pausada. Ela continua quando vocês terminarem!"
 - [x] Calibration footer (`#calib .dim`): "As sombras já estão imitando vocês lá atrás"
 - [x] Thumbnail labels above each kid's skeleton: "Criança 1" / "Criança 2"
-- [ ] Check that the existing 2-player texts still read well: menu how-to ("Dois jogadores: fiquem lado a lado…"),
+- [x] Check that the existing 2-player texts still read well: menu how-to ("Dois jogadores: fiquem lado a lado…"),
       "Preciso ver as duas crianças, lado a lado." and "Juntinhas! Superpulo".
 
 ### Visual notes
@@ -138,3 +138,5 @@ without it (code-drawn costume with the player 2 scarf).
 - 2026-12-15 design: confirmed the plural calibration footer.
 
 - 2026-12-15 design: confirmed the thumbnail labels.
+
+- 2026-12-15 design: reviewed the existing two-player instructions and messages; retain them as written.
