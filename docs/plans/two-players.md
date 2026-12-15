@@ -88,7 +88,7 @@ Status: in progress
       `players` value as 1 or 2 only (anything else → 1).
 - [x] Pure player module: move `pickPlayers`, the one-kid-by-side assignment and the "together" gap check with its
       hysteresis from `src/main.js` into `src/players.js` (no DOM); `src/main.js` uses it.
-- [ ] Tests: `tests/players.test.mjs` for picking the 2 closest people, left/right order (mirrored camera), one kid on
+- [x] Tests: `tests/players.test.mjs` for picking the 2 closest people, left/right order (mirrored camera), one kid on
       either side, a third person in the frame, and the together on/off hysteresis.
 - [ ] Player 2 look: `buildShadow(tex, explorer, scarfColor)` in `src/shadow.js` (scarf color for the peach scarf
       material); `Game.setPlayers` in `src/game.js` gives player 2 its color and `assets.explorer2`, or the code-drawn
@@ -115,6 +115,7 @@ Depends on design: the scarf color, the thumbnail colors and label style, and th
 without it (code-drawn costume with the player 2 scarf).
 
 ## Progress
+- 2026-12-15 develop: tested selection, mirrored sides, third-person exclusion, and proximity hysteresis.
 - 2026-12-15 develop: extracted camera player assignment and proximity hysteresis into a pure module; added it to offline core.
 - 2026-12-15 develop: restored the player selector and validate the saved choice.
 - 2026-12-15 develop: started.
