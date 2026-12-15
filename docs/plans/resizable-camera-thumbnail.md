@@ -79,7 +79,7 @@ Status: in progress
 - [x] `README.md`: mention that the camera thumbnail can be moved and resized. `AGENTS.md`: add
       `src/thumb-layout.js` to Structure.
 
-- [ ] (blocked: browser drag and keyboard gameplay verification still needed) Integrate the final `assets/icons/camera-resize.svg` in `#camThumbResize` in place of the
+- [x] Integrate the final `assets/icons/camera-resize.svg` in `#camThumbResize` in place of the
       placeholder. Apply the visibility and drag styles from Design, and preserve the existing
       44 × 44 px hit area, button labels, and default placement. Keep the decorative icon out of
       the accessibility name. Precache the SVG in `sw.js` and verify hover, visible focus, touch,
@@ -112,3 +112,4 @@ Status: in progress
 - 2026-12-15 design: done (SVG visually checked in Playwright; all 26 Node tests passed)
 
 - 2026-12-15 develop: integrated the final resize icon, active frame styling and cache v4; Node tests pass. Playwright verified hover, focus, touch visibility, icon loading and offline SVG fetch, but the live drag and keyboard gameplay checks remain unverified.
+- 2026-12-15 develop: Playwright checked the final handle in a run with simulated camera: moving, resizing, active border, no jump or crouch from dragging, and Space and Down controls. Real camera and physical touch device remain to be checked by a person.
