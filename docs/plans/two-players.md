@@ -69,7 +69,7 @@ Only when 2 kids play. Design confirms or adjusts each text; development uses wh
 - [x] End screen title (`#over h2`): "Vocês chegaram ao Farol!"
 - [x] End screen story (`#over .story`): "E descobriram um segredo: no escuro a sombra não some…<br><b>ela vira estrela.</b>"
 - [x] End screen count (`#final`): "Vocês juntaram {n} vaga-lumes no caminho." / with 1: "Vocês juntaram 1 vaga-lume no caminho."
-- [ ] Calibration step prefix: "Criança {n} · Preparando · passo {s} de 3" (replaces "Jogador {n} · …", to match the "1 criança / 2 crianças" menu)
+- [x] Calibration step prefix: "Criança {n} · Preparando · passo {s} de 3" (replaces "Jogador {n} · …", to match the "1 criança / 2 crianças" menu)
 - [ ] Calibration, paused run (`#calibPaused`): "A corrida está pausada. Ela continua quando vocês terminarem!"
 - [ ] Calibration footer (`#calib .dim`): "As sombras já estão imitando vocês lá atrás"
 - [ ] Thumbnail labels above each kid's skeleton: "Criança 1" / "Criança 2"
@@ -130,3 +130,5 @@ without it (code-drawn costume with the player 2 scarf).
 - 2026-12-15 design: confirmed the plural end story.
 
 - 2026-12-15 design: confirmed singular and plural firefly counts.
+
+- 2026-12-15 design: confirmed the calibration step prefix.
