@@ -84,7 +84,7 @@ Only when 2 kids play. Design confirms or adjusts each text; development uses wh
 ## Development
 Status: in progress
 
-- [ ] Turn the mode back on: remove `TWO_PLAYERS_ENABLED` and its `playersRow` toggle in `src/main.js`; read the saved
+- [x] Turn the mode back on: remove `TWO_PLAYERS_ENABLED` and its `playersRow` toggle in `src/main.js`; read the saved
       `players` value as 1 or 2 only (anything else → 1).
 - [ ] Pure player module: move `pickPlayers`, the one-kid-by-side assignment and the "together" gap check with its
       hysteresis from `src/main.js` into `src/players.js` (no DOM); `src/main.js` uses it.
@@ -115,6 +115,7 @@ Depends on design: the scarf color, the thumbnail colors and label style, and th
 without it (code-drawn costume with the player 2 scarf).
 
 ## Progress
+- 2026-12-15 develop: restored the player selector and validate the saved choice.
 - 2026-12-15 develop: started.
 - 2026-12-15 design: started.
 - 2026-12-15 plan: created. Decisions from the person: check everything (cause of hiding unknown), different scarf
