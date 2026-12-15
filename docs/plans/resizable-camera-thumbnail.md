@@ -56,7 +56,7 @@ Status: done
 - [x] Default frame: 240 px in the bottom-left corner with a 16 px margin, 12 px corner radius, `#ffffff55` border, shadow.
 
 ## Development
-Status: in progress
+Status: done
 
 - [x] Pure layout helper: new `src/thumb-layout.js` (no DOM) with `clampThumb({ x, y, w }, aspect, viewport)`
       returning a rect kept on screen and within the size limits, plus the defaults (240 px, 16 px margin,
@@ -113,3 +113,4 @@ Status: in progress
 
 - 2026-12-15 develop: integrated the final resize icon, active frame styling and cache v4; Node tests pass. Playwright verified hover, focus, touch visibility, icon loading and offline SVG fetch, but the live drag and keyboard gameplay checks remain unverified.
 - 2026-12-15 develop: Playwright checked the final handle in a run with simulated camera: moving, resizing, active border, no jump or crouch from dragging, and Space and Down controls. Real camera and physical touch device remain to be checked by a person.
+- 2026-12-15 develop: done (workflow.py check, Node tests, Playwright simulated camera and offline checks); real camera and physical touch device require human verification.
