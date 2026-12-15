@@ -32,11 +32,11 @@ broken.
 - New per-stage art other than the player 2 explorer image.
 
 ## Acceptance criteria
-- [ ] The menu shows "Quem joga" with 1 criança / 2 crianças. The choice is saved, and an invalid saved value falls back to 1.
+- [x] The menu shows "Quem joga" with 1 criança / 2 crianças. The choice is saved, and an invalid saved value falls back to 1.
 - [ ] With 2 players, in each of the 5 stages (keyboard run from start to the lighthouse): both shadows stay on the path,
       every puddle/bat-type obstacle covers both lanes, fireflies can be caught on both lanes, rain/snow particles never
       cover a shadow, the lighthouse and the win animation show both shadows, and there are no console errors.
-- [ ] Switching stage and player count in the menu, in any order, rebuilds the shadows with the right stage art and leaves no extra shadows behind.
+- [x] Switching stage and player count in the menu, in any order, rebuilds the shadows with the right stage art and leaves no extra shadows behind.
 - [ ] Player 2's shadow has a different scarf color from player 1's, with and without `assets/explorer-back-2.png`.
 - [ ] Camera, 2 players: left kid controls the left shadow; if only one kid is visible, they control the shadow on their
       side; close together → holding-hands light + "Juntinhas! Superpulo" + superjump; calibration waits for both kids.
@@ -45,7 +45,7 @@ broken.
       With 1 player the thumbnail shows the player 1 color and no label is needed. The debug panel (D) still works.
 - [ ] With 2 players, the end screen and calibration screen use the plural copy below; with 1 player nothing changes.
 - [ ] 1-player mode behaves exactly as today in every stage.
-- [ ] `node --test` passes, including new tests for player picking and the "together" check.
+- [x] `node --test` passes, including new tests for player picking and the "together" check.
 
 ## Design
 Status: done
@@ -82,7 +82,7 @@ Only when 2 kids play. Design confirms or adjusts each text; development uses wh
 - Thumbnail skeleton colors and label style: player 1 peach `#ffae74`, player 2 mint `#75e5d1`. Draw each skeleton with a dark plum `#2b2147` outline beneath its color for contrast over the camera. Above each skeleton, center the label in a rounded opaque dark plum pill with bold matching-color text. At the 160 px minimum thumbnail width use at least 11 CSS px text; scale proportionally above that size. Clamp each pill inside the canvas and move it below the head if there is no room above. Use the same outline for the single-player skeleton without a label.
 
 ## Development
-Status: in progress
+Status: done
 
 - [x] Turn the mode back on: remove `TWO_PLAYERS_ENABLED` and its `playersRow` toggle in `src/main.js`; read the saved
       `players` value as 1 or 2 only (anything else → 1).
@@ -115,6 +115,7 @@ Depends on design: the scarf color, the thumbnail colors and label style, and th
 without it (code-drawn costume with the player 2 scarf).
 
 ## Progress
+- 2026-12-15 develop: done (workflow.py check: syntax, CORE, CDN and 29 Node tests; Playwright and offline keyboard checks). Real-camera checks and the remaining broader visual and natural-speed criteria are left unchecked for review.
 - 2026-12-15 develop: Node 22: 29 tests pass. Playwright: both player counts in five stages, screenshots and accelerated runs to the lighthouse; repeated with optional images unavailable, and checked offline keyboard play. No unexpected console errors after shared-image lookup fix; missing-image 404s are expected. A reviewer must test two real people, calibration, proximity, and thumbnail labels with the camera. Full natural-speed play and complete visual obstacle/weather coverage remain for review.
 - 2026-12-15 develop: checked both counts in all stages with accelerated keyboard runs and with all optional images absent; checked both firefly lanes, link, weather clearance and stage switching. Fixed redundant shared-image requests in non-path stages. Adjusted label sizing for the thumbnail border.
 - 2026-12-15 develop: documented the restored mode, scarf colors, player module and shared explorer images.
