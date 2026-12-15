@@ -48,7 +48,7 @@ broken.
 - [ ] `node --test` passes, including new tests for player picking and the "together" check.
 
 ## Design
-Status: pending
+Status: in progress
 
 ### Assets
 - [ ] `assets/explorer-back-2.png`: painted back view of player 2's shadow (same hair and cape as `explorer-back.png`,
@@ -115,6 +115,7 @@ Depends on design: the scarf color, the thumbnail colors and label style, and th
 without it (code-drawn costume with the player 2 scarf).
 
 ## Progress
+- 2026-12-15 design: started.
 - 2026-12-15 plan: created. Decisions from the person: check everything (cause of hiding unknown), different scarf
   color for player 2, plural copy for 2 kids, shared keyboard keys.
 - 2026-12-15 plan: added the camera thumbnail for 2 kids. The person chose to keep one thumbnail, with each kid's
