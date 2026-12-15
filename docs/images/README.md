@@ -1,6 +1,6 @@
 # Images guide
 
-How the optional images in `assets/` work: file slots, how to add or swap one, gotchas and where
+How the optional images in `assets/` work: file slots, interface icons, how to add or swap one, gotchas and where
 their sizes live in code. Prompts and per-stage art direction are in separate files:
 
 | Stage | Folder | Prompts and art direction |
@@ -38,6 +38,12 @@ The beach palette is peach, sea-glass teal, rose and lilac; the forest palette i
 | `lighthouse.png` | End-of-Day Lighthouse, at the end of the path | transparent PNG, **very tall**, e.g. 512×1536 |
 | `explorer-back.png` | painted back view of the shadow (hair, cape and scarf) while she runs | transparent PNG, portrait |
 | `logo.png` | "Umbrina" title in the menu | transparent PNG, landscape, e.g. 1200×400 |
+
+## Interface icons
+
+| File | Where it shows up | Format and design |
+|---|---|---|
+| `assets/icons/camera-resize.svg` | Top-right handle on the camera thumbnail | Self-contained 28 × 28 SVG with a rounded peach-to-coral face, a lilac rim and a dark plum diagonal double arrow. Center it in a 44 × 44 px touch target. |
 
 ## How to swap an image
 
