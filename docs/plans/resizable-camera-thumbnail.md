@@ -35,7 +35,7 @@ and drag it to another spot. The size and position are remembered between runs a
 - [x] `node --test` passes, including the new layout tests.
 
 ## Design
-Status: pending
+Status: in progress
 
 ### Assets
 None: the handle and the hover/drag states are drawn in CSS/SVG inline, in the style of the round buttons.
@@ -96,3 +96,4 @@ above; design refines `src/style.css` / the handle markup afterwards.
   (as before), but it now takes clicks, so at maximum size in the default corner it blocks "Correr de novo"
   (`Enter`, jumping or moving the thumbnail still work). Not changed: the plan doesn't cover it.
 - 2026-12-13 develop: done (node --check, node --test, workflow.py check, browser and offline checks)
+- 2026-12-15 design: started
