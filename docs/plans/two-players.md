@@ -48,7 +48,7 @@ broken.
 - [ ] `node --test` passes, including new tests for player picking and the "together" check.
 
 ## Design
-Status: in progress
+Status: done
 
 ### Assets
 - [x] `assets/explorer-back-2.png`: painted back view of player 2's shadow (same hair and cape as `explorer-back.png`,
@@ -142,3 +142,5 @@ without it (code-drawn costume with the player 2 scarf).
 - 2026-12-15 design: reviewed the existing two-player instructions and messages; retain them as written.
 
 - 2026-12-15 design: added the transparent player 2 explorer sprite and documented both shared explorer slots and prompts.
+
+- 2026-12-15 design: done.
